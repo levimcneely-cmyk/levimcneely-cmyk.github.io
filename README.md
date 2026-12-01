@@ -23,6 +23,12 @@ Apex `levimcneely.com`, A records:
 
 Then in repo Settings → Pages: source = `main` / root, custom domain = `levimcneely.com`, and tick **Enforce HTTPS** once the certificate is issued.
 
+## Design
+
+The three cards hang off a one-line diagram: a gold bus under the name, with a breaker (ANSI device 52) tapping it for each card. On load the bus energizes and the breakers close in turn; with reduced motion they're simply closed. On narrow screens the bus runs down the left edge.
+
+Archivo (variable, weight and width axes) is self-hosted in `fonts/` (SIL OFL). `social-card.png` is the link preview; `apple-touch-icon.png` is the home-screen icon.
+
 ## Editing
 
-All content is in `index.html`. The career list, the side projects and the race log are plain HTML lists. Add a year to the race log by copying an `<li>` (use `class="dnf"` for a DNF and move `class="now"` to the latest year).
+All content is in `index.html`. Herd Co. and Bluff Road prices mirror herdcoindy.com and bluffroadbikeco.com, so update them here when those change. The career list, the side projects and the race log are plain HTML lists. Add a year to the race log by copying an `<li>` (use `class="dnf"` for a DNF, move `class="now"` to the latest finished year, and `class="next"` marks the race up next).
