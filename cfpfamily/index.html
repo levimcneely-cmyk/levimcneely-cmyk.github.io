@@ -74,6 +74,9 @@
   .who button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:#fff;box-shadow:inset 0 -3px 0 #c4c8cd}
   .who button[aria-pressed=true] small{color:#b8bcc2}
   .who button small{text-transform:none;letter-spacing:0}
+  .who button.done,.sublist div.done{background:var(--turf);border-color:var(--turf);color:#fff}
+  .who button.done small,.sublist div.done small{color:#cfe9d8}
+  .who button.done[aria-pressed=true]{background:#0d5a2b;border-color:var(--ink);box-shadow:inset 0 -3px 0 #8fd1a8}
 
   /* bracket */
   .bracket{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:stretch}
@@ -449,7 +452,7 @@ function renderPicks(){
   h += '<div class="who" role="group" aria-label="Who’s picking">';
   PLAYERS.forEach(function(p){
     var sub = submittedInfo(p);
-    h += '<button type="button" data-me="'+esc(p)+'" aria-pressed="'+(p===me)+'">'+esc(p)+'<small>'+esc(sub)+'</small></button>';
+    h += '<button type="button" class="'+(isIn(p)?'done':'')+'" data-me="'+esc(p)+'" aria-pressed="'+(p===me)+'">'+esc(p)+'<small>'+esc(sub)+'</small></button>';
   });
   h += '</div>';
   if (!me){ return h + '<div class="hidden-note">Tap your name above to fill out your bracket.</div>'; }
@@ -493,6 +496,13 @@ function tiebreakOf(p){
   if (row && row.tiebreak !== undefined) return row.tiebreak;
   return S.tiebreak[p];
 }
+function isIn(p){
+  if (S.server){
+    var row = (S.server.picks||[]).filter(function(r){ return r.player === p; })[0];
+    return !!row && row.count >= GAMES.length;
+  }
+  return Object.keys(S.draft[p]||{}).length >= GAMES.length;
+}
 function submittedInfo(p){
   if (S.server){
     var row = (S.server.picks||[]).filter(function(r){ return r.player === p; })[0];
@@ -519,7 +529,7 @@ function renderBoard(){
   var h = '';
   if (!locked()){
     h += '<h2>Who’s in</h2><p class="muted" style="margin-top:-6px">Standings start when picks lock. Until then, here’s who has a bracket in.</p>';
-    h += '<div class="sublist">' + PLAYERS.map(function(p){ return '<div>'+esc(p)+'<small>'+esc(submittedInfo(p))+'</small></div>'; }).join('') + '</div>';
+    h += '<div class="sublist">' + PLAYERS.map(function(p){ return '<div'+(isIn(p)?' class="done"':'')+'>'+esc(p)+'<small>'+esc(submittedInfo(p))+'</small></div>'; }).join('') + '</div>';
   } else {
     var rows = standings(), rank = 0, prev = null;
     h += '<h2>Standings</h2><div class="board">';
