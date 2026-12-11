@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Anderson Cup · 2027 Bracket Challenge</title>
+<meta name="description" content="The Anderson Cup: our 2027 NCAA Tournament bracket challenge.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d1b3a">
+<meta property="og:title" content="The Anderson Cup">
+<meta property="og:description" content="Fill out your 2027 NCAA Tournament bracket and chase the Cup.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Anderson Cup">
+<link rel="preconnect" href="https://a.espncdn.com">
+<link rel="preconnect" href="https://site.api.espn.com">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face{font-family:"Archivo";src:url(/fonts/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+  :root{
+    --navy:#0d1b3a; --navy-2:#1c2e5c; --navy-3:#2c4280;
+    --orange:#e8672a; --orange-d:#c24f17; --orange-2:#fde7da;
+    --maple:#e8d2a4; --paper:#f4efe4; --sheet:#fff; --line:#dcd3c2; --line-2:#ece6d9;
+    --ink:#14161c; --ink-2:#3a3d45; --muted:#6f6a60;
+    --ok:#17803d; --ok-2:#e2f3e7; --bad:#c22a20; --bad-2:#fbe6e3;
+    --wide:"wdth" 68; --semi:"wdth" 80;
+    --H:560px;            /* region bracket height */
+    --colw:156px;
+    --ease:cubic-bezier(.2,.7,.2,1);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:"Archivo",system-ui,sans-serif;font-size:16px;line-height:1.45;padding-bottom:env(safe-area-inset-bottom)}
+  a{color:inherit}
+  button,input,select,textarea{font:inherit;color:inherit}
+  :focus-visible{outline:3px solid var(--orange);outline-offset:2px;border-radius:4px}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+  .wrap.xl{max-width:1480px}
+  [hidden]{display:none!important}
+
+  /* header */
+  header.hd{background:var(--navy);color:#fff;position:relative;overflow:hidden}
+  header.hd .court{position:absolute;right:-90px;top:-150px;width:520px;height:520px;opacity:.16;pointer-events:none}
+  header.hd::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:repeating-linear-gradient(90deg,var(--orange) 0 48px,#f08a52 48px 50px)}
+  .hd .wrap{position:relative;z-index:1;padding-top:18px;padding-bottom:24px}
+  .crumb{font-size:13px;color:#9eabc8;text-decoration:none}
+  .crumb:hover{color:#fff}
+  .kicker{display:block;margin-top:16px;font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--maple)}
+  .hd h1{margin:8px 0 2px;font-weight:900;font-variation-settings:var(--wide);font-size:clamp(42px,8.4vw,84px);line-height:.86;text-transform:uppercase;letter-spacing:.005em}
+  .hd h1 small{display:block;font-size:.34em;letter-spacing:.2em;color:#9eabc8;font-weight:800;margin-bottom:6px}
+  .hd h1 b{color:var(--orange);font-weight:900}
+  .status{display:inline-flex;align-items:center;gap:8px;margin-top:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);padding:6px 12px;border-radius:4px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+  .dot{width:9px;height:9px;border-radius:50%;background:#b9c3d9}
+  .dot.live{background:#4ade80;animation:pulse 1.6s infinite}
+  .dot.lock{background:var(--orange)}
+  @keyframes pulse{50%{opacity:.35}}
+
+  nav.tabs{position:sticky;top:0;z-index:20;background:var(--navy);box-shadow:0 2px 0 rgba(0,0,0,.1)}
+  nav.tabs .wrap{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+  nav.tabs .wrap::-webkit-scrollbar{display:none}
+  nav.tabs button{background:none;border:0;padding:14px 12px 11px;white-space:nowrap;font-weight:800;font-variation-settings:var(--semi);color:#8f9cbb;border-bottom:3px solid transparent;cursor:pointer;text-transform:uppercase;letter-spacing:.06em;font-size:15px}
+  nav.tabs button:hover{color:#fff}
+  nav.tabs button[aria-selected=true]{color:#fff;border-bottom-color:var(--orange)}
+
+  main{padding:22px 0 40px;min-height:50vh}
+  .banner{background:#fbf3df;border:1px solid #e6d29f;padding:10px 14px;border-radius:4px;font-size:14px;margin-bottom:16px}
+  .banner.err{background:var(--bad-2);border-color:#f0b7b1}
+  .banner.info{background:#e8edf8;border-color:#c4cfe7}
+  h2{font-variation-settings:var(--wide);font-weight:900;font-size:30px;line-height:1;margin:0 0 12px;text-transform:uppercase;letter-spacing:.01em}
+  h3{font-variation-settings:var(--semi);font-weight:900;font-size:18px;margin:22px 0 8px;text-transform:uppercase;letter-spacing:.04em}
+  .muted{color:var(--muted)}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .spacer{flex:1}
+
+  .btn{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;border:2px solid var(--navy);background:var(--navy);color:#fff;border-radius:5px;padding:9px 16px;font-weight:800;font-variation-settings:var(--semi);text-transform:uppercase;letter-spacing:.05em;font-size:14px;cursor:pointer;text-decoration:none;transition:transform .12s var(--ease),background .15s}
+  .btn:hover{transform:translateY(-1px)}
+  .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+  .btn.o{background:var(--orange);border-color:var(--orange)}
+  .btn.o:hover{background:var(--orange-d);border-color:var(--orange-d)}
+  .btn.ghost{background:transparent;color:var(--navy)}
+  .btn.sm{padding:6px 11px;font-size:12.5px}
+
+  .card{background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:18px}
+  .hero{display:grid;gap:14px;grid-template-columns:1fr;align-items:center}
+  @media (min-width:760px){.hero{grid-template-columns:1.4fr 1fr}}
+  .hero p{margin:4px 0 0}
+
+  /* my brackets */
+  .mine{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+  .chip{border:2px solid var(--line);background:var(--sheet);border-radius:999px;padding:6px 14px;font-weight:800;font-variation-settings:var(--semi);cursor:pointer;font-size:14px;text-transform:uppercase;letter-spacing:.03em}
+  .chip small{font-weight:600;color:var(--muted);text-transform:none;letter-spacing:0;margin-left:6px}
+  .chip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+  .chip[aria-pressed=true] small{color:#b8c3dc}
+  .chip.add{border-style:dashed;color:var(--navy)}
+  .sumline{display:flex;gap:18px;flex-wrap:wrap;margin:-4px 0 14px;font-size:14px}
+  .sumline b{font-size:20px;font-variation-settings:var(--semi);font-weight:900;display:block;line-height:1.1}
+
+  /* region switcher (narrow) */
+  .seg{display:flex;gap:4px;overflow-x:auto;margin-bottom:12px;scrollbar-width:none}
+  .seg::-webkit-scrollbar{display:none}
+  .seg button{flex:0 0 auto;border:2px solid var(--line);background:var(--sheet);border-radius:5px;padding:7px 12px;font-weight:800;font-variation-settings:var(--semi);text-transform:uppercase;font-size:13px;letter-spacing:.04em;cursor:pointer}
+  .seg button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+  .seg button .n{font-weight:600;opacity:.7;margin-left:4px}
+
+  /* bracket */
+  .bk-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding:4px 2px 18px;margin:0 -2px;scroll-snap-type:x proximity}
+  .bk{display:inline-grid;min-width:100%}
+  .bk.full{--colw:max(108px,calc((min(100vw,1480px) - 40px - 230px - 20px - 96px) / 8));grid-template-columns:auto 230px auto;grid-template-rows:auto auto;column-gap:10px;row-gap:26px}
+  .bk.full .reg[data-r="0"]{grid-column:1;grid-row:1}
+  .bk.full .reg[data-r="1"]{grid-column:1;grid-row:2}
+  .bk.full .reg[data-r="2"]{grid-column:3;grid-row:1}
+  .bk.full .reg[data-r="3"]{grid-column:3;grid-row:2}
+  .bk.full .center{grid-column:2;grid-row:1/3;align-self:center}
+  .reg-h{font-variation-settings:var(--wide);font-weight:900;text-transform:uppercase;font-size:22px;letter-spacing:.02em;margin:0 0 4px;color:var(--navy)}
+  .reg.mir .reg-h{text-align:right}
+  .cols{display:flex}
+  .reg.mir .cols{flex-direction:row-reverse}
+  .col{width:var(--colw);flex:0 0 auto;scroll-snap-align:start}
+  .col + .col{margin-left:16px}
+  .reg.mir .col + .col{margin-left:0;margin-right:16px}
+  .col-h{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);height:20px}
+  .reg.mir .col-h{text-align:right}
+  .col-b{height:var(--H);display:flex;flex-direction:column;justify-content:space-around}
+  .pair{flex:1;display:flex;flex-direction:column;justify-content:space-around;position:relative}
+  .pair::after{content:"";position:absolute;top:25%;bottom:25%;right:-9px;width:8px;border:1.5px solid #b9ae98;border-left:0;border-radius:0 4px 4px 0}
+  .reg.mir .pair::after{right:auto;left:-9px;border-left:1.5px solid #b9ae98;border-right:0;border-radius:4px 0 0 4px}
+  .col.r1 .g::before,.col.r2 .g::before,.col.r3 .g::before{content:"";position:absolute;top:50%;left:-8px;width:7px;border-top:1.5px solid #b9ae98}
+  .reg.mir .col.r1 .g::before,.reg.mir .col.r2 .g::before,.reg.mir .col.r3 .g::before{left:auto;right:-8px}
+
+  .g{position:relative;background:var(--sheet);border:1px solid var(--line);border-radius:5px;box-shadow:0 1px 0 rgba(0,0,0,.04)}
+  .tm{display:flex;align-items:center;gap:5px;width:100%;height:27px;padding:0 6px;border:0;background:none;text-align:left;font-size:13px;font-weight:600;cursor:default;border-radius:0;transition:background .12s}
+  .tm + .tm{border-top:1px solid var(--line-2)}
+  .tm:first-child{border-radius:4px 4px 0 0}.tm:last-child{border-radius:0 0 4px 4px}
+  button.tm{cursor:pointer}
+  button.tm:hover{background:var(--orange-2)}
+  .tm .sd{width:16px;flex:0 0 16px;font-size:10.5px;color:var(--muted);font-weight:800;text-align:right}
+  .tm img{width:17px;height:17px;flex:0 0 17px;object-fit:contain}
+  .tm .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tm .sc{font-weight:800;font-size:12px;font-variant-numeric:tabular-nums}
+  .tm.tbd .nm{color:#a59d8d;font-weight:500;font-style:italic}
+  .tm.pk{background:var(--navy);color:#fff}
+  .tm.pk .sd{color:#a9b6d4}
+  button.tm.pk:hover{background:var(--navy-3)}
+  .tm.ok{background:var(--ok);color:#fff}.tm.ok .sd{color:#cfe9d8}
+  .tm.bad{background:var(--bad-2);color:var(--bad)}.tm.bad .nm{text-decoration:line-through}
+  .tm.dead{background:var(--bad-2);color:var(--bad)}.tm.dead .nm{text-decoration:line-through}
+  .tm.gone .nm{text-decoration:line-through;color:#a59d8d}
+  .tm.won{font-weight:900}
+  .act{position:absolute;left:4px;right:4px;top:100%;margin-top:1px;font-size:10px;color:var(--ok);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+  .live-tag{position:absolute;right:-1px;top:-8px;background:#d61f1f;color:#fff;font-size:9px;font-weight:900;letter-spacing:.08em;padding:1px 4px;border-radius:3px}
+
+  .center{display:flex;flex-direction:column;align-items:stretch;gap:14px;width:230px;margin:0 auto}
+  .center .lbl{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:3px;text-align:center}
+  .center .g .tm{height:31px;font-size:14px}
+  .champ{background:var(--navy);color:#fff;border-radius:6px;padding:16px 14px;text-align:center;position:relative;overflow:hidden}
+  .champ::before{content:"";position:absolute;inset:auto -30px -60px auto;width:140px;height:140px;border-radius:50%;border:14px solid rgba(232,103,42,.22)}
+  .champ .lbl{color:var(--maple)}
+  .champ .who{font-size:24px;font-weight:900;font-variation-settings:var(--wide);text-transform:uppercase;line-height:1.05;display:flex;align-items:center;justify-content:center;gap:8px;position:relative}
+  .champ .who img{width:34px;height:34px;object-fit:contain;background:#fff;border-radius:50%;padding:3px}
+  .champ.none .who{color:#7f8db0;font-size:17px}
+  .champ.ok{background:var(--ok)} .champ.bad{background:#7c1d17}
+  .tb{background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-size:13px}
+  .tb label{display:block;font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:11.5px;margin-bottom:5px}
+  .tb input{width:100%;font-size:18px;font-weight:800;padding:6px 10px;border:2px solid var(--line);border-radius:5px}
+  .tb input:focus{border-color:var(--navy);outline:0}
+
+  /* narrow: one region at a time */
+  .bk.one .center{width:min(340px,100%)}
+  .bk.one .reg-h{display:none}
+
+  /* save bar */
+  .savebar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--navy);color:#fff;padding:10px 0 calc(10px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(13,27,58,.25);transform:translateY(110%);transition:transform .25s var(--ease)}
+  .savebar.on{transform:none}
+  .savebar .wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .prog{font-weight:800;font-variation-settings:var(--semi);text-transform:uppercase;letter-spacing:.04em;font-size:14px}
+  .prog small{display:block;font-weight:600;color:#a9b6d4;text-transform:none;letter-spacing:0;font-size:12px}
+  .bar{height:5px;width:120px;background:rgba(255,255,255,.15);border-radius:3px;overflow:hidden;margin-top:4px}
+  .bar i{display:block;height:100%;background:var(--orange)}
+  .savebar .btn.ghost{color:#fff;border-color:rgba(255,255,255,.4)}
+  .menu{position:relative}
+  .menu-list{position:absolute;bottom:calc(100% + 8px);left:0;background:#fff;color:var(--ink);border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.25);min-width:220px;overflow:hidden}
+  .menu-list button{display:block;width:100%;text-align:left;background:none;border:0;padding:11px 14px;cursor:pointer;font-weight:700;font-size:14px}
+  .menu-list button small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+  .menu-list button:hover{background:var(--orange-2)}
+
+  /* tables */
+  .tbl{width:100%;border-collapse:collapse;background:var(--sheet);border:1px solid var(--line);border-radius:6px;overflow:hidden;font-size:14.5px}
+  .tbl th{background:var(--navy);color:#fff;text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;padding:9px 10px;font-weight:800;white-space:nowrap}
+  .tbl th.sortable{cursor:pointer}
+  .tbl th.sorted::after{content:" ▾";color:var(--orange)}
+  .tbl td{padding:9px 10px;border-top:1px solid var(--line-2);vertical-align:middle}
+  .tbl tr.click{cursor:pointer}
+  .tbl tr.click:hover td{background:#fbf8f1}
+  .tbl tr.me td{background:#fff6ef}
+  .tbl tr.lead td{background:#fff3e6}
+  .tbl .num{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+  .tbl .pts{font-size:18px;font-weight:900;font-variation-settings:var(--semi)}
+  .tbl .rk{width:34px;font-weight:900;color:var(--muted)}
+  .tbl .bn{font-weight:800}
+  .tbl .bn small{display:block;font-weight:500;color:var(--muted);font-size:12.5px}
+  .tm-inline{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+  .tm-inline img{width:20px;height:20px;object-fit:contain}
+  .tm-inline.dead{color:var(--bad);text-decoration:line-through}
+  .hide-n{display:none}
+  @media (min-width:860px){.hide-n{display:table-cell}}
+  .tblwrap{overflow-x:auto}
+
+  /* group picks */
+  .dist{display:grid;gap:6px}
+  .dist .d{display:grid;grid-template-columns:28px 22px 1fr auto;align-items:center;gap:8px;background:var(--sheet);border:1px solid var(--line);border-radius:5px;padding:7px 10px;position:relative;overflow:hidden;font-weight:700}
+  .dist .d .fill{position:absolute;left:0;top:0;bottom:0;background:var(--orange-2);z-index:0}
+  .dist .d > *:not(.fill){position:relative;z-index:1}
+  .dist .d .sd{color:var(--muted);font-size:12px;text-align:right}
+  .dist .d img{width:22px;height:22px;object-fit:contain}
+  .dist .d .pc{font-variant-numeric:tabular-nums;font-weight:900}
+  .dist .d .pc small{font-weight:600;color:var(--muted);margin-left:6px}
+  .dist .d.dead .nm{text-decoration:line-through;color:var(--muted)}
+  .dist .d.dead .fill{background:#eee6da}
+
+  /* scores */
+  .day{font-weight:900;text-transform:uppercase;letter-spacing:.06em;font-size:14px;margin:22px 0 8px;font-variation-settings:var(--semi)}
+  .games{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+  .sg{background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+  .sg .meta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+  .sg .meta .lv{color:#d61f1f}
+  .sg .t{display:grid;grid-template-columns:20px 24px 1fr auto auto;align-items:center;gap:8px;padding:4px 0;font-weight:700}
+  .sg .t img{width:24px;height:24px;object-fit:contain}
+  .sg .t .sd{font-size:12px;color:var(--muted);text-align:right}
+  .sg .t .sc{font-size:20px;font-weight:900;font-variant-numeric:tabular-nums;min-width:30px;text-align:right}
+  .sg .t .pp{font-size:11.5px;color:var(--muted);min-width:56px;text-align:right}
+  .sg .t.l{color:var(--muted)}
+  .sg .t.w .sc{color:var(--ink)}
+
+  /* chat */
+  .chat{display:flex;flex-direction:column;gap:8px;max-width:720px}
+  .msg{background:var(--sheet);border:1px solid var(--line);border-radius:8px;padding:9px 12px}
+  .msg.me{background:#fff6ef;border-color:#f2cdb7}
+  .msg .who{font-weight:900;font-size:13.5px;text-transform:uppercase;letter-spacing:.03em}
+  .msg .who small{font-weight:500;color:var(--muted);text-transform:none;letter-spacing:0;margin-left:6px}
+  .msg p{margin:2px 0 0;white-space:pre-wrap;word-wrap:break-word}
+  .compose{display:flex;gap:8px;margin-top:12px;max-width:720px}
+  .compose textarea{flex:1;min-height:46px;max-height:140px;padding:10px 12px;border:2px solid var(--line);border-radius:6px;font-size:16px;resize:vertical}
+
+  /* rules */
+  .rules{max-width:760px}
+  .rules p,.rules li{font-size:15.5px}
+  .rules .tbl{max-width:520px}
+
+  /* dialog */
+  dialog{border:0;border-radius:8px;padding:0;max-width:420px;width:calc(100% - 32px);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+  dialog::backdrop{background:rgba(13,27,58,.55)}
+  .dlg-h{background:var(--navy);color:#fff;padding:14px 18px;font-weight:900;font-variation-settings:var(--wide);text-transform:uppercase;font-size:22px;letter-spacing:.02em}
+  .dlg-b{padding:16px 18px 18px;display:grid;gap:12px}
+  .fld label{display:block;font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px}
+  .fld input,.fld select{width:100%;padding:9px 11px;border:2px solid var(--line);border-radius:5px;font-size:16px;background:#fff}
+  .fld input:focus,.fld select:focus{border-color:var(--navy);outline:0}
+  .fld .hint{font-size:12.5px;color:var(--muted);margin-top:4px}
+  .dlg-err{color:var(--bad);font-weight:700;font-size:14px}
+
+  .toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-220%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:6px;font-weight:700;z-index:50;transition:transform .25s var(--ease);font-size:14.5px;max-width:90vw}
+  .toast.on{transform:translate(-50%,0)}
+
+  footer{padding:24px 0 110px;font-size:14px;color:var(--muted)}
+  footer .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  footer img{width:30px;height:auto;display:block}
+  footer a{color:var(--ink-2)}
+
+  @media (max-width:640px){
+    :root{--colw:150px;--H:540px}
+    .wrap{padding:0 14px}
+    h2{font-size:26px}
+    .hd .wrap{padding-top:12px;padding-bottom:16px}
+    .kicker{margin-top:10px;font-size:10.5px;letter-spacing:.14em}
+    .hd h1{font-size:46px}
+    .status{margin-top:10px;font-size:12px}
+    header.hd .court{width:340px;height:340px;right:-120px;top:-90px}
+    .savebar .wrap{flex-wrap:nowrap;gap:8px}
+    .savebar .btn{padding:9px 11px;font-size:13px}
+    .prog{font-size:13px}
+    .bar{width:70px}
+    .hint-p{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="hd">
+  <svg class="court" viewBox="0 0 200 200" aria-hidden="true" fill="none" stroke="#e8672a" stroke-width="3">
+    <circle cx="100" cy="100" r="30"/><circle cx="100" cy="100" r="8"/><circle cx="100" cy="100" r="80"/><path d="M0 100h200M100 0v200"/>
+  </svg>
+  <div class="wrap">
+    <a class="crumb" href="/">← levimcneely.com</a>
+    <span class="kicker">2027 NCAA Tournament bracket challenge</span>
+    <h1><small>The</small>Anderson <b>Cup</b></h1>
+    <div class="status" id="status"><span class="dot"></span><span>Loading…</span></div>
+  </div>
+</header>
+<nav class="tabs" aria-label="Sections">
+  <div class="wrap" role="tablist">
+    <button role="tab" data-tab="bracket" aria-selected="true">My Bracket</button>
+    <button role="tab" data-tab="standings" aria-selected="false">Standings</button>
+    <button role="tab" data-tab="picks" aria-selected="false">Group Picks</button>
+    <button role="tab" data-tab="scores" aria-selected="false">Scores</button>
+    <button role="tab" data-tab="chat" aria-selected="false">Trash Talk</button>
+    <button role="tab" data-tab="rules" aria-selected="false">Rules</button>
+  </div>
+</nav>
+<main id="main"><div class="wrap"><p class="muted">Loading the bracket…</p></div></main>
+
+<div class="savebar" id="savebar" aria-live="polite"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<dialog id="dlg"></dialog>
+
+<footer>
+  <div class="wrap">
+    <a href="https://herdcoindy.com"><img src="/herd-icon.png" alt="Herd Co" width="30" height="20"></a>
+    <span>&copy; <span id="yr">2026</span> <a href="https://herdcoindy.com">Herd Co Indy LLC</a> · Greenwood / Indianapolis, Indiana</span>
+  </div>
+</footer>
+<script src="config.js?v=1"></script>
+<script>
+(function(){
+'use strict';
+
+/* ======================= config ======================= */
+var CFG = window.AC_CONFIG || {};
+var API = CFG.apiUrl || '';
+var TEST = !API;
+var QS = new URLSearchParams(location.search);
+var ROUNDS = ['Round of 64','Round of 32','Sweet 16','Elite Eight','Final Four','Championship'];
+var RSHORT = ['Round of 64','Round of 32','Sweet 16','Elite 8','Final Four','Title'];
+var REACH = ['Round of 32','Sweet 16','Elite Eight','Final Four','Title game','Champion'];
+var SEEDPAIRS = [[1,16],[8,9],[5,12],[4,13],[6,11],[3,14],[7,10],[2,15]];
+var ESPN_DATES = '20270316-20270406';
+var NGAMES = 63;
+
+/* game tree: r0..r5, each game r-n has kids (r-1)-(2n) and (r-1)-(2n+1) */
+var GAMES = [], G = {};
+[32,16,8,4,2,1].forEach(function(cnt, r){
+  for (var n = 0; n < cnt; n++){
+    var g = { id: 'r'+r+'-'+n, r: r, n: n };
+    if (r <= 3) g.region = Math.floor(n / (8 >> r));
+    else g.region = -1;
+    if (r === 0){ var k = n % 8; g.slots = [g.region+'-'+SEEDPAIRS[k][0], g.region+'-'+SEEDPAIRS[k][1]]; }
+    else g.kids = ['r'+(r-1)+'-'+(2*n), 'r'+(r-1)+'-'+(2*n+1)];
+    GAMES.push(g); G[g.id] = g;
+  }
+});
+
+/* ======================= storage ======================= */
+var NS = 'ac27_' + (TEST ? 'test_' : '');
+function load(k){ try { return JSON.parse(localStorage.getItem(NS+k)); } catch(e){ return null; } }
+function store(k,v){ try { localStorage.setItem(NS+k, JSON.stringify(v)); } catch(e){} }
+
+/* ======================= state ======================= */
+var S = {
+  tab: 'bracket',
+  server: load('server') || null,
+  espn: load('espn') || { events: [] },
+  mine: load('mine') || [],          // [{id, pin}]
+  sel: load('sel') || null,          // selected bracket id
+  my: {},                            // id -> {picks, tb, saved(json), loaded}
+  view: null,                        // bracket id being viewed (someone else's)
+  region: 0,                         // narrow-screen region tab (0-3 regions, 4 = Final Four)
+  pickRound: 5,
+  sortBy: 'pts',
+  err: '',
+  menu: false
+};
+var SET, SLOTS = {}, LOOK = { id: {}, nm: {} }, R = {}, ELIM = {}, EV = {}, PLAYIN = {}, SLOTTEAM = {};
+
+function settings(){
+  var s = (S.server && S.server.settings) || {};
+  function arr(v, d){ if (Array.isArray(v) && v.length) return v; if (typeof v === 'string' && v.trim()) return v.split(',').map(function(x){ return x.trim(); }); return d; }
+  var pts = arr(s.points, CFG.points || [1,2,4,8,16,32]).map(Number);
+  while (pts.length < 6) pts.push(pts[pts.length-1]*2 || 1);
+  var lock = new Date((S.server && S.server.lockAt) || s.lockAt || CFG.lockAt || '2027-03-18T12:00:00-04:00');
+  return {
+    points: pts.slice(0,6),
+    bonus: String(s.bonus || CFG.bonus || 'none').toLowerCase(),
+    maxBrackets: Number(s.maxBrackets || CFG.maxBrackets || 3),
+    requirePin: s.requirePin != null ? !(s.requirePin === false || String(s.requirePin).toLowerCase() === 'false') : CFG.requirePin !== false,
+    regions: arr(s.regions, CFG.regions || ['East','South','West','Midwest']).slice(0,4),
+    lockAt: lock
+  };
+}
+function isLocked(){
+  if (TEST && (QS.has('lock') || QS.has('sim'))) return true;
+  if (S.server && S.server.locked) return true;
+  return Date.now() >= SET.lockAt.getTime();
+}
+
+/* ======================= field ======================= */
+function demoTeams(){
+  var out = [];
+  SET.regions.forEach(function(reg){
+    for (var s = 1; s <= 16; s++){
+      if (s === 16 || (s === 11 && reg !== SET.regions[3]) || (s === 12 && reg === SET.regions[3])){
+        out.push({ region: reg, seed: s, name: reg+' '+s+'A', short: reg.slice(0,1)+s+'A' });
+        out.push({ region: reg, seed: s, name: reg+' '+s+'B', short: reg.slice(0,1)+s+'B' });
+      } else out.push({ region: reg, seed: s, name: reg+' '+s+'-seed', short: reg.slice(0,1)+s });
+    }
+  });
+  return out;
+}
+function norm(s){
+  return String(s||'').toLowerCase().replace(/&/g,'and').replace(/\bsaint\b/g,'st').replace(/\bstate\b/g,'st')
+    .replace(/\buniversity\b|\bof\b|\bthe\b/g,'').replace(/[^a-z0-9]/g,'');
+}
+function buildField(){
+  var teams = (S.server && S.server.teams && S.server.teams.length) ? S.server.teams : ((TEST || QS.has('demo')) ? demoTeams() : []);
+  S.demo = !(S.server && S.server.teams && S.server.teams.length) && teams.length > 0;
+  SLOTS = {}; LOOK = { id: {}, nm: {} };
+  teams.forEach(function(t){
+    var ri = SET.regions.map(norm).indexOf(norm(t.region));
+    var seed = parseInt(t.seed, 10);
+    if (ri < 0 || !(seed >= 1 && seed <= 16)) return;
+    var id = ri+'-'+seed;
+    var team = { name: String(t.name||'').trim(), short: String(t.short||t.name||'').trim(), espn: t.espn ? String(t.espn) : '' };
+    if (!team.name) return;
+    var sl = SLOTS[id] || (SLOTS[id] = { id: id, region: ri, seed: seed, teams: [] });
+    if (sl.teams.length < 2) sl.teams.push(team);
+    var ref = { slot: id, team: team };
+    if (team.espn) LOOK.id[team.espn] = ref;
+    LOOK.nm[norm(team.name)] = ref;
+    if (team.short) LOOK.nm[norm(team.short)] = LOOK.nm[norm(team.short)] || ref;
+  });
+  S.hasField = Object.keys(SLOTS).length === 64;
+}
+function lookupName(name){ return LOOK.nm[norm(name)] || null; }
+function slotTeam(id){
+  var sl = SLOTS[id]; if (!sl) return null;
+  if (sl.teams.length === 1) return sl.teams[0];
+  return SLOTTEAM[id] || null;
+}
+function slotName(id, shortish){
+  var sl = SLOTS[id]; if (!sl) return null;
+  var t = slotTeam(id);
+  if (t) return shortish && t.name.length > 16 && t.short ? t.short : t.name;
+  return sl.teams.map(function(x){ return x.short || x.name; }).join(' / ');
+}
+function seedOf(id){ return SLOTS[id] ? SLOTS[id].seed : parseInt(String(id).split('-')[1],10); }
+function logoUrl(id){
+  var t = slotTeam(id);
+  return t && t.espn ? 'https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/'+t.espn+'.png&w=64&h=64' : '';
+}
+function logo(id, cls){ var u = logoUrl(id); return u ? '<img src="'+u+'" alt="" loading="lazy" decoding="async"'+(cls?' class="'+cls+'"':'')+' onerror="this.style.visibility=\'hidden\'">' : ''; }
+function teamInline(id){
+  if (!id) return '<span class="muted">—</span>';
+  return '<span class="tm-inline'+(ELIM[id]!=null?' dead':'')+'">'+logo(id)+'<span>'+esc(slotName(id))+'</span><span class="muted" style="font-size:12px">('+seedOf(id)+')</span></span>';
+}
+
+/* ======================= ESPN ======================= */
+function fetchEspn(){
+  if (TEST && !QS.has('espn')) return Promise.resolve();
+  var url = 'https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=100&limit=500&dates='+ESPN_DATES;
+  return fetch(url).then(function(r){ return r.json(); }).then(function(j){
+    var evs = [];
+    (j.events || []).forEach(function(ev){
+      var comp = ev.competitions && ev.competitions[0]; if (!comp) return;
+      var st = (comp.status || ev.status || {}).type || {};
+      var bc = (comp.broadcasts||[])[0];
+      var e = { id: ev.id, date: ev.date, done: !!st.completed, live: st.state === 'in', pre: st.state === 'pre', detail: st.shortDetail || '',
+        tv: bc && bc.names ? bc.names.join('/') : '', note: ((comp.notes||[])[0]||{}).headline || '', c: [] };
+      (comp.competitors || []).forEach(function(c){
+        var t = c.team || {};
+        e.c.push({ espn: String(t.id||''), names: [t.location, t.shortDisplayName, t.displayName, t.abbreviation, t.name], disp: t.shortDisplayName || t.location || t.displayName || '',
+          logo: t.logo || '', score: c.score != null && c.score !== '' ? Number(c.score) : null, winner: !!c.winner, seed: (c.curatedRank||{}).current, home: c.homeAway });
+      });
+      evs.push(e);
+    });
+    S.espn = { events: evs, at: Date.now() }; store('espn', S.espn);
+  }).catch(function(){ /* scores are a bonus; the Results tab in the Sheet still works */ });
+}
+function espnRef(c){
+  if (c.espn && LOOK.id[c.espn]) return LOOK.id[c.espn];
+  for (var i = 0; i < c.names.length; i++){ var h = c.names[i] && LOOK.nm[norm(c.names[i])]; if (h) return h; }
+  return null;
+}
+function pairKey(a,b){ return a < b ? a+'|'+b : b+'|'+a; }
+
+/* ======================= results ======================= */
+function computeResults(){
+  R = {}; ELIM = {}; EV = {}; PLAYIN = {}; SLOTTEAM = {};
+  var ov = (S.server && S.server.results) || {};
+  if (TEST && QS.has('sim')) ov = simResults();
+  // ESPN events -> slots
+  (S.espn.events || []).forEach(function(e){
+    var refs = e.c.map(espnRef);
+    if (e.c.length !== 2 || !refs[0] || !refs[1]) return;
+    e.slots = [refs[0].slot, refs[1].slot];
+    e.teams = [refs[0].team, refs[1].team];
+    if (refs[0].slot === refs[1].slot){                       // Opening Round game
+      e.playin = true; PLAYIN[refs[0].slot] = e;
+      if (e.done){ var wi = e.c[0].winner ? 0 : (e.c[1].winner ? 1 : -1); if (wi >= 0) SLOTTEAM[refs[0].slot] = refs[wi].team; }
+      return;
+    }
+    refs.forEach(function(rf){ if (SLOTS[rf.slot] && SLOTS[rf.slot].teams.length === 2 && !SLOTTEAM[rf.slot]) SLOTTEAM[rf.slot] = rf.team; });
+    e.winSlot = e.c[0].winner ? refs[0].slot : (e.c[1].winner ? refs[1].slot : null);
+    EV[pairKey(refs[0].slot, refs[1].slot)] = e;
+  });
+  // manual overrides by team name also settle play-in slots
+  Object.keys(ov).forEach(function(gid){
+    var h = lookupName(ov[gid]); if (h && SLOTS[h.slot] && SLOTS[h.slot].teams.length === 2) SLOTTEAM[h.slot] = h.team;
+  });
+  GAMES.forEach(function(g){
+    var p = actualParts(g); if (!p[0] || !p[1]) return;
+    var w = null;
+    if (ov[g.id]){ var h = lookupName(ov[g.id]); if (h && p.indexOf(h.slot) >= 0) w = h.slot; }
+    if (!w){ var e = EV[pairKey(p[0],p[1])]; if (e && e.done && e.winSlot) w = e.winSlot; }
+    if (w){ R[g.id] = w; ELIM[p[0] === w ? p[1] : p[0]] = g.r; }
+  });
+  var fin = actualParts(G['r5-0']); var fe = fin[0] && fin[1] ? EV[pairKey(fin[0],fin[1])] : null;
+  S.titleTotal = (S.server && S.server.titleTotal != null && S.server.titleTotal !== '') ? Number(S.server.titleTotal)
+    : (fe && fe.done ? (fe.c[0].score||0) + (fe.c[1].score||0) : null);
+}
+function actualParts(g){ return g.r === 0 ? g.slots : [R[g.kids[0]] || null, R[g.kids[1]] || null]; }
+function pickParts(g, picks){ return g.r === 0 ? g.slots : [picks[g.kids[0]] || null, picks[g.kids[1]] || null]; }
+function eventFor(g){ var p = actualParts(g); return p[0] && p[1] ? EV[pairKey(p[0],p[1])] || null : null; }
+
+/* ======================= scoring ======================= */
+function val(r, slot){
+  var p = SET.points[r], s = seedOf(slot) || 0;
+  if (SET.bonus === 'add') return p + s;
+  if (SET.bonus === 'multiply') return p * s;
+  return p;
+}
+function score(picks){
+  var o = { pts: 0, max: 0, correct: 0, byRound: [0,0,0,0,0,0], decided: 0 };
+  var poss = 0;
+  GAMES.forEach(function(g){
+    var p = picks && picks[g.id]; var w = R[g.id];
+    if (w) o.decided++;
+    if (!p) return;
+    if (w){ if (p === w){ var v = val(g.r, p); o.pts += v; o.correct++; o.byRound[g.r] += v; } }
+    else if (ELIM[p] == null) poss += val(g.r, p);
+  });
+  o.max = o.pts + poss;
+  return o;
+}
+function standings(){
+  var ents = (S.server && S.server.entries) || [];
+  var rows = ents.map(function(e){
+    var sc = score(e.picks || {});
+    sc.e = e; sc.champ = e.picks ? e.picks['r5-0'] : null;
+    sc.tbDiff = (S.titleTotal != null && e.tb !== '' && e.tb != null) ? Math.abs(Number(e.tb) - S.titleTotal) : null;
+    return sc;
+  });
+  rows.sort(function(a,b){
+    if (S.sortBy === 'max' && b.max !== a.max) return b.max - a.max;
+    if (b.pts !== a.pts) return b.pts - a.pts;
+    if (a.tbDiff != null || b.tbDiff != null){ var x = a.tbDiff == null ? 1e9 : a.tbDiff, y = b.tbDiff == null ? 1e9 : b.tbDiff; if (x !== y) return x - y; }
+    if (b.max !== a.max) return b.max - a.max;
+    return String(a.e.name).localeCompare(String(b.e.name));
+  });
+  var rank = 0;
+  rows.forEach(function(r, i){
+    var prev = rows[i-1];
+    if (!prev || prev.pts !== r.pts || prev.tbDiff !== r.tbDiff || S.sortBy === 'max') rank = i + 1;
+    r.rank = rank; r.tie = prev && prev.pts === r.pts && prev.tbDiff === r.tbDiff && S.sortBy !== 'max';
+  });
+  rows.forEach(function(r, i){ if (rows[i+1] && rows[i+1].tie) r.tie = true; });
+  return rows;
+}
+
+/* ======================= picks ======================= */
+function prune(picks){
+  GAMES.forEach(function(g){
+    if (g.r === 0 || !picks[g.id]) return;
+    if (pickParts(g, picks).indexOf(picks[g.id]) < 0) delete picks[g.id];
+  });
+  return picks;
+}
+function countPicks(p){ return GAMES.filter(function(g){ return p && p[g.id]; }).length; }
+function quickFill(picks, mode){
+  GAMES.forEach(function(g){
+    if (picks[g.id]) return;
+    var p = pickParts(g, picks); if (!p[0] || !p[1]) return;
+    var a = seedOf(p[0]), b = seedOf(p[1]), pick;
+    if (mode === 'fav') pick = a <= b ? p[0] : p[1];
+    else { var wa = 17 - a, wb = 17 - b; pick = Math.random() * (wa + wb) < wa ? p[0] : p[1]; }
+    picks[g.id] = pick;
+  });
+  return picks;
+}
+function myRec(id){ return S.my[id] || (S.my[id] = { picks: {}, tb: '', saved: '{}|', loaded: false }); }
+function dirty(id){ var m = S.my[id]; return m && m.loaded && (JSON.stringify(m.picks) + '|' + m.tb) !== m.saved; }
+
+/* ======================= server ======================= */
+function fetchServer(){
+  if (TEST){ S.server = testState(); return Promise.resolve(); }
+  return fetch(API).then(function(r){ return r.json(); }).then(function(j){
+    if (j && j.ok){ S.server = j; S.err = ''; store('server', j); }
+  }).catch(function(){ S.err = 'Couldn’t reach the bracket server. Showing the last copy saved on this device.'; });
+}
+function api(body){
+  if (TEST) return new Promise(function(res){ setTimeout(function(){ res(testApi(body)); }, 150); });
+  return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+    .then(function(r){ return r.json(); })
+    .catch(function(){ return { ok: false, error: 'Couldn’t reach the server. Check your connection and try again.' }; });
+}
+
+/* ---- test mode: a fake server in localStorage ---- */
+function tdb(){ return load('db') || { entries: [], messages: [] }; }
+function tsave(d){ store('db', d); }
+function rng(seed){ return function(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function simPicks(rand){
+  var p = {};
+  GAMES.forEach(function(g){ var q = pickParts(g, p); var a = seedOf(q[0]), b = seedOf(q[1]); var wa = 17-a, wb = 17-b; p[g.id] = rand()*(wa+wb) < wa ? q[0] : q[1]; });
+  return p;
+}
+function simResults(){
+  var upto = Math.min(6, parseInt(QS.get('sim'),10) || 2), rand = rng(7), res = {}, act = {};
+  GAMES.forEach(function(g){
+    if (g.r >= upto) return;
+    var q = g.r === 0 ? g.slots : [act[g.kids[0]], act[g.kids[1]]];
+    var a = seedOf(q[0]), b = seedOf(q[1]); var wa = 17-a, wb = 17-b; var w = rand()*(wa+wb) < wa ? q[0] : q[1];
+    act[g.id] = w; var sl = SLOTS[w]; res[g.id] = sl.teams[sl.teams.length === 2 ? Math.floor(rand()*2) : 0].name;
+  });
+  // keep chosen play-in teams consistent
+  var seen = {}; Object.keys(res).forEach(function(k){ var h = lookupName(res[k]); if (!h) return; if (seen[h.slot]) res[k] = seen[h.slot]; else seen[h.slot] = res[k]; });
+  return res;
+}
+function testState(){
+  var d = tdb(), locked = isLockedRaw();
+  var ents = d.entries.map(function(e){
+    var o = { id: e.id, owner: e.owner, name: e.name, count: countPicks(e.picks), tbSet: e.tb !== '' };
+    if (locked){ o.picks = e.picks; o.tb = e.tb; }
+    return o;
+  });
+  if (QS.has('sim')){
+    var names = ['Ali','Deacon','Brady','Hillary','DJ','Beck','Griff','Ivy','JC','Nate','Mattie'];
+    names.forEach(function(n, i){ var rand = rng(100+i); ents.push({ id: 'sim'+i, owner: n, name: n+'’s Bracket', count: 63, picks: simPicks(rand), tb: 130 + Math.floor(rand()*40) }); });
+  }
+  return { ok: true, locked: locked, lockAt: CFG.lockAt, settings: {}, teams: [], entries: ents, results: {}, messages: d.messages.slice(-100) };
+}
+function isLockedRaw(){ return QS.has('lock') || QS.has('sim') || Date.now() >= new Date(CFG.lockAt).getTime(); }
+function testApi(b){
+  var d = tdb(); var e;
+  function find(){ return d.entries.filter(function(x){ return x.id === b.id; })[0]; }
+  function auth(x){ return x && (!SET.requirePin || x.pin === String(b.pin)); }
+  if (b.action === 'create'){
+    var owner = String(b.owner||'').trim(), name = String(b.name||'').trim();
+    if (!owner || !name) return { ok: false, error: 'Enter your name and a bracket name.' };
+    if (d.entries.some(function(x){ return x.name.toLowerCase() === name.toLowerCase(); })) return { ok: false, error: 'That bracket name is taken.' };
+    if (d.entries.filter(function(x){ return x.owner.toLowerCase() === owner.toLowerCase(); }).length >= SET.maxBrackets) return { ok: false, error: 'You already have '+SET.maxBrackets+' brackets.' };
+    if (isLockedRaw()) return { ok: false, error: 'Brackets are locked.' };
+    e = { id: 'b'+Date.now().toString(36), owner: owner, name: name, pin: String(b.pin||''), picks: {}, tb: '' };
+    d.entries.push(e); tsave(d); return { ok: true, id: e.id };
+  }
+  e = find();
+  if (!auth(e)) return { ok: false, error: 'Wrong PIN.' };
+  if (b.action === 'load') return { ok: true, picks: e.picks, tb: e.tb, owner: e.owner, name: e.name };
+  if (b.action === 'save'){ if (isLockedRaw()) return { ok: false, error: 'Picks are locked.' }; e.picks = b.picks; e.tb = b.tiebreak; tsave(d); return { ok: true }; }
+  if (b.action === 'chat'){ d.messages.push({ t: new Date().toISOString(), name: e.owner, text: String(b.text).slice(0,500) }); tsave(d); return { ok: true }; }
+  return { ok: false, error: 'Unknown action' };
+}
+
+/* ======================= helpers ======================= */
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]; }); }
+function $(s, el){ return (el||document).querySelector(s); }
+function fmtET(d, opts){ return new Date(d).toLocaleString('en-US', Object.assign({ timeZone: 'America/New_York' }, opts)); }
+function lockText(){ return fmtET(SET.lockAt, { weekday: 'short', month: 'short', day: 'numeric' }) + ' at ' + fmtET(SET.lockAt, { hour: 'numeric', minute: '2-digit' }) + ' ET'; }
+function ago(t){ var s = (Date.now() - new Date(t).getTime())/1000; if (s < 60) return 'just now'; if (s < 3600) return Math.floor(s/60)+'m ago'; if (s < 86400) return Math.floor(s/3600)+'h ago'; return fmtET(t, { month: 'short', day: 'numeric' }); }
+function toast(msg){ var t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(function(){ t.classList.remove('on'); }, 2600); }
+function entryById(id){ return ((S.server && S.server.entries) || []).filter(function(e){ return e.id === id; })[0] || null; }
+function isMine(id){ return S.mine.some(function(m){ return m.id === id; }); }
+function pinFor(id){ var m = S.mine.filter(function(x){ return x.id === id; })[0]; return m ? m.pin : ''; }
+function wide(){ return window.innerWidth >= 1340; }
+function anyLive(){ return (S.espn.events||[]).some(function(e){ return e.live; }); }
+
+/* ======================= header ======================= */
+function renderStatus(){
+  var el = $('#status'), n = ((S.server && S.server.entries) || []).length;
+  var txt, dot = '';
+  if (!isLocked()){
+    var ms = SET.lockAt - Date.now(), d = Math.floor(ms/864e5), h = Math.floor(ms%864e5/36e5), m = Math.floor(ms%36e5/6e4);
+    txt = 'Picks lock in ' + (d ? d+'d ' : '') + h + 'h ' + (d ? '' : m+'m') + ' · ' + n + ' bracket' + (n===1?'':'s');
+  } else if (anyLive()){ dot = 'live'; txt = 'Games live now · ' + n + ' brackets'; }
+  else { dot = 'lock'; txt = (R['r5-0'] ? 'Final · ' : 'Locked · ') + n + ' brackets'; }
+  el.innerHTML = '<span class="dot '+dot+'"></span><span>'+esc(txt)+'</span>';
+}
+
+/* ======================= bracket rendering ======================= */
+function teamRow(g, slot, picks, mode, i){
+  var pick = picks[g.id], w = R[g.id];
+  if (!slot){
+    var lbl = g.r === 0 ? '' : (mode === 'edit' ? 'Pick ' + (g.r === 1 ? 'above' : 'earlier game') : '—');
+    return '<div class="tm tbd"><span class="sd"></span><span class="nm">'+esc(lbl)+'</span></div>';
+  }
+  var have = !!SLOTS[slot];
+  var cls = 'tm';
+  if (!have) cls += ' tbd';
+  if (pick === slot){
+    if (w) cls += w === slot ? ' ok' : ' bad';
+    else if (ELIM[slot] != null) cls += ' dead';
+    else cls += ' pk';
+  } else if (ELIM[slot] != null && ELIM[slot] < g.r) cls += ' gone';
+  if (w === slot && pick !== slot) cls += ' won';
+  var e = eventFor(g), sc = '';
+  if (e && e.slots && e.slots.indexOf(slot) >= 0 && pickParts(g, picks).indexOf(e.slots[0]) >= 0 && pickParts(g, picks).indexOf(e.slots[1]) >= 0 && !e.pre){
+    var c = e.c[e.slots.indexOf(slot)]; if (c && c.score != null) sc = c.score;
+  }
+  var name = have ? slotName(slot, true) : (SET.regions[+slot.split('-')[0]] + ' ' + seedOf(slot) + ' seed');
+  var inner = '<span class="sd">'+seedOf(slot)+'</span>'+logo(slot)+'<span class="nm">'+esc(name)+'</span>'+(sc !== '' ? '<span class="sc">'+sc+'</span>' : '');
+  var canPick = mode === 'edit' && have;
+  return canPick ? '<button type="button" class="'+cls+'" data-g="'+g.id+'" data-s="'+slot+'" aria-pressed="'+(pick===slot)+'" title="'+esc(slotName(slot))+'">'+inner+'</button>'
+                 : '<div class="'+cls+'" title="'+esc(have ? slotName(slot) : '')+'">'+inner+'</div>';
+}
+function gameBox(g, picks, mode){
+  var parts = pickParts(g, picks);
+  var html = '<div class="g" data-gid="'+g.id+'">' + teamRow(g, parts[0], picks, mode, 0) + teamRow(g, parts[1], picks, mode, 1);
+  var w = R[g.id], pick = picks[g.id];
+  if (mode !== 'edit' && w && pick && pick !== w) html += '<div class="act">Won: '+esc(slotName(w, true))+'</div>';
+  var e = eventFor(g); if (e && e.live) html += '<span class="live-tag">LIVE</span>';
+  return html + '</div>';
+}
+function regionHTML(ri, picks, mode, mirror){
+  var h = '<div class="reg'+(mirror?' mir':'')+'" data-r="'+ri+'"><div class="reg-h">'+esc(SET.regions[ri])+'</div><div class="cols">';
+  for (var r = 0; r <= 3; r++){
+    var gs = GAMES.filter(function(g){ return g.r === r && g.region === ri; });
+    h += '<div class="col r'+r+'"><div class="col-h">'+RSHORT[r]+'</div><div class="col-b">';
+    if (r < 3){ for (var i = 0; i < gs.length; i += 2) h += '<div class="pair">'+gameBox(gs[i], picks, mode)+gameBox(gs[i+1], picks, mode)+'</div>'; }
+    else h += gameBox(gs[0], picks, mode);
+    h += '</div></div>';
+  }
+  return h + '</div></div>';
+}
+function centerHTML(picks, mode, rec){
+  var ch = picks['r5-0'], w = R['r5-0'];
+  var ccls = 'champ' + (!ch ? ' none' : (w ? (w === ch ? ' ok' : ' bad') : (ELIM[ch] != null ? ' bad' : '')));
+  var h = '<div class="center">';
+  h += '<div><div class="lbl">'+esc(SET.regions[0])+' vs. '+esc(SET.regions[1])+'</div>'+gameBox(G['r4-0'], picks, mode)+'</div>';
+  h += '<div><div class="lbl">National championship</div>'+gameBox(G['r5-0'], picks, mode)+'</div>';
+  h += '<div class="'+ccls+'"><div class="lbl">'+(mode==='edit' ? 'Your champion' : 'Champion pick')+'</div><div class="who">'+(ch ? logo(ch)+'<span>'+esc(slotName(ch))+'</span>' : 'Not picked yet')+'</div></div>';
+  h += '<div><div class="lbl">'+esc(SET.regions[2])+' vs. '+esc(SET.regions[3])+'</div>'+gameBox(G['r4-1'], picks, mode)+'</div>';
+  if (mode === 'edit') h += '<div class="tb"><label for="tb">Tiebreaker: total points in the title game</label><input id="tb" type="number" inputmode="numeric" min="0" max="400" placeholder="e.g. 142" value="'+esc(rec ? rec.tb : '')+'"></div>';
+  else if (rec && rec.tb !== '' && rec.tb != null) h += '<div class="tb"><label>Tiebreaker</label><b style="font-size:18px">'+esc(rec.tb)+'</b> total points'+(S.titleTotal != null ? ' <span class="muted">(actual '+S.titleTotal+')</span>' : '')+'</div>';
+  return h + '</div>';
+}
+function bracketHTML(picks, mode, rec){
+  if (wide()){
+    return '<div class="bk-scroll"><div class="bk full">'+regionHTML(0,picks,mode,false)+regionHTML(1,picks,mode,false)+centerHTML(picks,mode,rec)+regionHTML(2,picks,mode,true)+regionHTML(3,picks,mode,true)+'</div></div>';
+  }
+  var seg = '<div class="seg" role="group" aria-label="Region">';
+  SET.regions.forEach(function(r, i){
+    var n = GAMES.filter(function(g){ return g.region === i && picks[g.id]; }).length;
+    seg += '<button type="button" data-region="'+i+'" aria-pressed="'+(S.region===i)+'">'+esc(r)+(mode==='edit' ? '<span class="n">'+n+'/15</span>' : '')+'</button>';
+  });
+  var ff = GAMES.filter(function(g){ return g.r >= 4 && picks[g.id]; }).length;
+  seg += '<button type="button" data-region="4" aria-pressed="'+(S.region===4)+'">Final Four'+(mode==='edit' ? '<span class="n">'+ff+'/3</span>' : '')+'</button></div>';
+  var body = S.region === 4 ? centerHTML(picks, mode, rec) : regionHTML(S.region, picks, mode, false);
+  return seg + '<div class="bk-scroll"><div class="bk one">'+body+'</div></div>';
+}
+
+/* ======================= views ======================= */
+function viewBracket(){
+  var locked = isLocked(), h = '';
+  if (S.view){
+    var e = entryById(S.view);
+    if (!e || !e.picks){ S.view = null; }
+    else {
+      var sc = score(e.picks);
+      h += '<div class="row" style="margin-bottom:10px"><button class="btn ghost sm" data-act="back">← Standings</button></div>';
+      h += '<h2>'+esc(e.name)+'</h2><div class="sumline"><div><b>'+sc.pts+'</b>points</div><div><b>'+sc.max+'</b>max possible</div><div><b>'+sc.correct+'/'+sc.decided+'</b>correct</div><div><b>'+esc(e.owner)+'</b>owner</div></div>';
+      return h + bracketHTML(e.picks, 'view', { tb: e.tb });
+    }
+  }
+  if (!S.hasField){
+    h += '<div class="banner info"><b>The field is set on Selection Sunday, March 14.</b> Brackets open as soon as the 2027 bracket is announced, and picks lock at the first Round of 64 tip-off, '+esc(lockText())+'. You can create your bracket now so it’s ready.</div>';
+  } else if (S.demo){
+    h += '<div class="banner"><b>Test mode.</b> These are placeholder teams, and brackets save on this device only. The real field loads after Selection Sunday.</div>';
+  }
+  if (!S.mine.length){
+    h += '<div class="card hero"><div><h2>Get in the Cup</h2><p>Pick all 63 games from the Round of 64 through the title game. Up to '+SET.maxBrackets+' brackets per person. '+(locked ? 'Brackets are locked for this year.' : 'Picks lock '+esc(lockText())+'.')+'</p></div>'+
+      '<div class="row" style="justify-content:flex-end">'+(locked ? '' : '<button class="btn o" data-act="new">Create a bracket</button>')+'<button class="btn ghost" data-act="signin">I already have one</button></div></div>';
+    return h;
+  }
+  var sel = S.sel && isMine(S.sel) ? S.sel : S.mine[0].id; S.sel = sel;
+  h += '<div class="mine">';
+  S.mine.forEach(function(m){
+    var e = entryById(m.id), rec = S.my[m.id];
+    var nm = e ? e.name : (rec && rec.name) || 'My bracket';
+    var cnt = rec && rec.loaded ? countPicks(rec.picks) : (e ? e.count : 0);
+    h += '<button class="chip" data-sel="'+esc(m.id)+'" aria-pressed="'+(m.id===sel)+'">'+esc(nm)+'<small>'+(locked && e && e.picks ? score(e.picks).pts+' pts' : cnt+'/63')+'</small></button>';
+  });
+  if (!locked && S.mine.length < SET.maxBrackets) h += '<button class="chip add" data-act="new">+ New bracket</button>';
+  h += '<button class="chip add" data-act="signin">Sign in</button></div>';
+  var rec = myRec(sel), e = entryById(sel);
+  if (!rec.loaded){ loadMine(sel); return h + '<p class="muted">Loading your picks…</p>'; }
+  if (locked){
+    var picks = (e && e.picks) || rec.picks, sc = score(picks), st = standings(), me = st.filter(function(r){ return r.e.id === sel; })[0];
+    h += '<div class="sumline"><div><b>'+sc.pts+'</b>points</div><div><b>'+sc.max+'</b>max possible</div><div><b>'+sc.correct+'/'+sc.decided+'</b>correct</div>'+(me ? '<div><b>'+(me.tie?'T-':'')+me.rank+' of '+st.length+'</b>rank</div>' : '')+'</div>';
+    return h + bracketHTML(picks, 'view', rec);
+  }
+  h += '<p class="muted hint-p" style="margin:-4px 0 12px;font-size:14px">Tap a team to move it on. Change an early pick and any later picks that depend on it clear out. '+(S.hasField ? '' : 'Picking opens when the field is set.')+'</p>';
+  return h + bracketHTML(rec.picks, S.hasField ? 'edit' : 'empty', rec);
+}
+
+function viewStandings(){
+  var ents = (S.server && S.server.entries) || [];
+  var h = '<h2>Standings</h2>';
+  if (!ents.length) return h + '<p class="muted">No brackets yet. Be the first one in.</p>';
+  if (!isLocked()){
+    h += '<p class="muted">Everyone’s picks stay hidden until tip-off, '+esc(lockText())+'. Here’s who’s in so far.</p>';
+    h += '<div class="tblwrap"><table class="tbl"><thead><tr><th>Bracket</th><th class="num">Picks</th><th class="num">Tiebreaker</th></tr></thead><tbody>';
+    ents.slice().sort(function(a,b){ return String(a.name).localeCompare(b.name); }).forEach(function(e){
+      h += '<tr class="'+(isMine(e.id)?'me':'')+'"><td class="bn">'+esc(e.name)+'<small>'+esc(e.owner)+'</small></td><td class="num">'+(e.count===63?'<span style="color:var(--ok)">63/63 ✓</span>':e.count+'/63')+'</td><td class="num">'+(e.tbSet?'✓':'<span class="muted">—</span>')+'</td></tr>';
+    });
+    return h + '</tbody></table></div>';
+  }
+  var rows = standings(), done = rows[0] && rows[0].decided;
+  h += '<p class="muted" style="margin-top:-4px">'+(done ? 'Through '+rows[0].decided+' of 63 games.' : 'No games final yet.')+' Tap a bracket to see it. Max is the most points a bracket can still reach.</p>';
+  h += '<div class="tblwrap"><table class="tbl"><thead><tr><th class="rk">#</th><th>Bracket</th><th>Champion</th><th class="num sortable'+(S.sortBy==='pts'?' sorted':'')+'" data-sort="pts">Pts</th><th class="num sortable'+(S.sortBy==='max'?' sorted':'')+'" data-sort="max">Max</th>';
+  for (var r = 0; r < 6; r++) h += '<th class="num hide-n">'+['R64','R32','S16','E8','F4','Title'][r]+'</th>';
+  h += '<th class="num hide-n">TB</th></tr></thead><tbody>';
+  rows.forEach(function(r){
+    h += '<tr class="click'+(isMine(r.e.id)?' me':'')+(r.rank===1&&S.sortBy==='pts'&&done?' lead':'')+'" data-view="'+esc(r.e.id)+'"><td class="rk">'+(r.tie?'T':'')+r.rank+'</td><td class="bn">'+esc(r.e.name)+'<small>'+esc(r.e.owner)+'</small></td><td>'+teamInline(r.champ)+'</td><td class="num pts">'+r.pts+'</td><td class="num">'+r.max+'</td>';
+    r.byRound.forEach(function(v){ h += '<td class="num hide-n">'+v+'</td>'; });
+    h += '<td class="num hide-n">'+(r.e.tb !== '' && r.e.tb != null ? esc(r.e.tb) : '—')+'</td></tr>';
+  });
+  return h + '</tbody></table></div>';
+}
+
+function viewPicks(){
+  var h = '<h2>Group Picks</h2>';
+  if (!isLocked()) return h + '<p class="muted">How the group picked shows up here at tip-off, '+esc(lockText())+'.</p>';
+  var ents = ((S.server && S.server.entries) || []).filter(function(e){ return e.picks; });
+  if (!ents.length) return h + '<p class="muted">No brackets to show.</p>';
+  h += '<div class="seg">';
+  for (var r = 5; r >= 0; r--) h += '<button type="button" data-pr="'+r+'" aria-pressed="'+(S.pickRound===r)+'">'+REACH[r]+'</button>';
+  h += '</div>';
+  var cnt = {}; var rr = S.pickRound;
+  ents.forEach(function(e){ GAMES.forEach(function(g){ if (g.r === rr && e.picks[g.id]) cnt[e.picks[g.id]] = (cnt[e.picks[g.id]]||0) + 1; }); });
+  var list = Object.keys(cnt).sort(function(a,b){ return cnt[b] - cnt[a] || seedOf(a) - seedOf(b); });
+  h += '<p class="muted" style="font-size:14px">Share of the group’s '+ents.length+' brackets picking each team to '+(rr === 5 ? 'win it all' : 'reach the '+REACH[rr])+'.</p><div class="dist">';
+  list.forEach(function(s){
+    var pc = Math.round(cnt[s] / ents.length * 100);
+    h += '<div class="d'+(ELIM[s] != null && ELIM[s] <= rr ? ' dead' : '')+'"><span class="fill" style="width:'+pc+'%"></span><span class="sd">'+seedOf(s)+'</span>'+(logo(s)||'<span></span>')+'<span class="nm">'+esc(slotName(s))+' <small class="muted">'+esc(SET.regions[SLOTS[s] ? SLOTS[s].region : 0])+'</small></span><span class="pc">'+pc+'%<small>'+cnt[s]+'</small></span></div>';
+  });
+  return h + '</div>';
+}
+
+function viewScores(){
+  var h = '<h2>Scores</h2>';
+  var evs = (S.espn.events || []).filter(function(e){ return e.slots; }).sort(function(a,b){ return new Date(a.date) - new Date(b.date); });
+  if (!evs.length) return h + '<p class="muted">No tournament games yet. Scores show up here starting with the Opening Round on Tuesday, March 16, and update on their own.</p>';
+  var ents = isLocked() ? ((S.server && S.server.entries) || []).filter(function(e){ return e.picks; }) : [];
+  var gidByKey = {}; GAMES.forEach(function(g){ var p = actualParts(g); if (p[0] && p[1]) gidByKey[pairKey(p[0],p[1])] = g; });
+  var day = '';
+  // live first, then by date
+  evs.sort(function(a,b){ return (b.live - a.live) || (new Date(a.date) - new Date(b.date)); });
+  h += '<div>';
+  evs.forEach(function(e){
+    var d = e.live ? 'Live now' : fmtET(e.date, { weekday: 'long', month: 'long', day: 'numeric' });
+    if (d !== day){ if (day) h += '</div>'; h += '<div class="day">'+esc(d)+'</div><div class="games">'; day = d; }
+    var g = e.playin ? null : gidByKey[pairKey(e.slots[0], e.slots[1])];
+    var rnd = e.playin ? 'Opening Round' : (g ? ROUNDS[g.r] : '');
+    var reg = SLOTS[e.slots[0]] && (!g || g.r < 4) ? SET.regions[SLOTS[e.slots[0]].region] : '';
+    var stat = e.live ? '<span class="lv">'+esc(e.detail)+'</span>' : (e.done ? 'Final' : esc(fmtET(e.date, { hour: 'numeric', minute: '2-digit' })+' ET'+(e.tv ? ' · '+e.tv : '')));
+    h += '<div class="sg"><div class="meta"><span>'+esc([rnd, reg].filter(Boolean).join(' · '))+'</span><span>'+stat+'</span></div>';
+    e.c.forEach(function(c, i){
+      var s = e.slots[i], t = e.teams[i];
+      var pp = '';
+      if (g && ents.length){ var n = ents.filter(function(x){ return x.picks[g.id] === s; }).length; pp = Math.round(n/ents.length*100)+'% picked'; }
+      var cls = 't' + (e.done ? (c.winner ? ' w' : ' l') : '');
+      var lg = t.espn ? 'https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/'+t.espn+'.png&w=64&h=64' : c.logo;
+      h += '<div class="'+cls+'"><span class="sd">'+seedOf(s)+'</span>'+(lg ? '<img src="'+esc(lg)+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : '<span></span>')+'<span>'+esc(t.name)+'</span><span class="pp">'+pp+'</span><span class="sc">'+(c.score != null && !e.pre ? c.score : '')+'</span></div>';
+    });
+    h += '</div>';
+  });
+  return h + '</div></div>';
+}
+
+function viewChat(){
+  var msgs = (S.server && S.server.messages) || [];
+  var myNames = S.mine.map(function(m){ var e = entryById(m.id); return e ? e.owner.toLowerCase() : ''; });
+  var h = '<h2>Trash Talk</h2><div class="chat" id="chatlist">';
+  if (!msgs.length) h += '<p class="muted">Quiet in here. Somebody say something.</p>';
+  msgs.forEach(function(m){
+    h += '<div class="msg'+(myNames.indexOf(String(m.name).toLowerCase())>=0?' me':'')+'"><div class="who">'+esc(m.name)+'<small>'+esc(ago(m.t))+'</small></div><p>'+esc(m.text)+'</p></div>';
+  });
+  h += '</div>';
+  if (!S.mine.length) return h + '<p class="muted" style="margin-top:12px">Create or sign in to a bracket to post.</p>';
+  return h + '<form class="compose" id="compose"><textarea id="msg" maxlength="500" placeholder="Talk your talk…" aria-label="Message"></textarea><button class="btn o" type="submit">Post</button></form>';
+}
+
+function viewRules(){
+  var p = SET.points, h = '<div class="rules"><h2>Rules</h2>';
+  h += '<p>Pick the winner of all 63 games, from the Round of 64 through the national championship. Picks lock at the first Round of 64 tip-off, <b>'+esc(lockText())+'</b>. Until then nobody, including the commissioner, can see anyone else’s picks.</p>';
+  h += '<h3>Scoring</h3><table class="tbl"><thead><tr><th>Round</th><th class="num">Games</th><th class="num">Per pick</th><th class="num">Round max</th></tr></thead><tbody>';
+  var tot = 0;
+  [32,16,8,4,2,1].forEach(function(n, r){ tot += n*p[r]; h += '<tr><td>'+ROUNDS[r]+'</td><td class="num">'+n+'</td><td class="num">'+p[r]+'</td><td class="num">'+(n*p[r])+'</td></tr>'; });
+  h += '<tr><td><b>Perfect bracket</b></td><td></td><td></td><td class="num"><b>'+tot+(SET.bonus!=='none'?'+':'')+'</b></td></tr></tbody></table>';
+  if (SET.bonus === 'add') h += '<p><b>Upset bonus:</b> each correct pick also earns the winning team’s seed. A correct 12-seed in the first round is worth '+(p[0]+12)+'.</p>';
+  if (SET.bonus === 'multiply') h += '<p><b>Seed multiplier:</b> each correct pick is worth the round’s points times the winning team’s seed. A correct 12-seed in the first round is worth '+(p[0]*12)+'.</p>';
+  h += '<h3>Tiebreaker</h3><p>Guess the total points scored by both teams in the national championship game. Ties in points go to the closest guess, over or under. If that’s still tied, the higher max possible wins.</p>';
+  h += '<h3>Opening Round</h3><p>2027 is the first 76-team tournament, with 12 Opening Round games on March 16 and 17. Those slots show both teams (like “A / B”). Pick the slot, and you get credit for whichever team wins the play-in.</p>';
+  h += '<h3>Brackets</h3><ul><li>Up to '+SET.maxBrackets+' brackets per person.</li>'+(SET.requirePin ? '<li>Each bracket has a 4-digit PIN you choose, so only you can change it. Use it to sign in on another phone or computer.</li>' : '')+'<li>Results come in automatically from live scores. The commissioner can correct a result if something looks off.</li><li>Max is the most points a bracket can still reach with the teams it has left alive.</li></ul></div>';
+  return h;
+}
+
+/* ======================= render ======================= */
+function render(){
+  SET = settings();
+  buildField(); computeResults(); renderStatus();
+  document.querySelectorAll('nav.tabs button').forEach(function(b){ b.setAttribute('aria-selected', b.dataset.tab === S.tab); });
+  var sx = 0, sc = $('.bk-scroll'); if (sc) sx = sc.scrollLeft;
+  var h = '';
+  if (S.err) h += '<div class="banner err">'+esc(S.err)+'</div>';
+  if (S.tab === 'bracket') h += viewBracket();
+  else if (S.tab === 'standings') h += viewStandings();
+  else if (S.tab === 'picks') h += viewPicks();
+  else if (S.tab === 'scores') h += viewScores();
+  else if (S.tab === 'chat') h += viewChat();
+  else h += viewRules();
+  var main = $('#main');
+  main.innerHTML = '<div class="wrap'+(S.tab === 'bracket' && wide() ? ' xl' : '')+'">'+h+'</div>';
+  var sc2 = $('.bk-scroll'); if (sc2) sc2.scrollLeft = sx;
+  var segOn = $('.seg [aria-pressed=true]'); if (segOn && segOn.parentNode.scrollWidth > segOn.parentNode.clientWidth) segOn.parentNode.scrollLeft = segOn.offsetLeft - 20;
+  renderSaveBar();
+  if (S.tab === 'chat'){ var cl = $('#chatlist'); if (cl && cl.lastElementChild) cl.lastElementChild.scrollIntoView({ block: 'nearest' }); }
+}
+function renderSaveBar(){
+  var bar = $('#savebar');
+  var on = S.tab === 'bracket' && !S.view && S.hasField && !isLocked() && S.sel && S.my[S.sel] && S.my[S.sel].loaded;
+  bar.classList.toggle('on', !!on);
+  if (!on){ bar.innerHTML = ''; return; }
+  var rec = S.my[S.sel], n = countPicks(rec.picks), dt = dirty(S.sel);
+  var note = n < 63 ? (63 - n) + ' to go' : (rec.tb === '' ? 'Add your tiebreaker' : 'Bracket complete');
+  bar.innerHTML = '<div class="wrap"><div class="prog">'+n+' of 63 picks<small>'+esc(note)+(dt ? ' · unsaved changes' : ' · saved')+'</small><div class="bar"><i style="width:'+Math.round(n/63*100)+'%"></i></div></div><span class="spacer"></span>'+
+    '<div class="menu"><button class="btn ghost sm" data-act="menu" aria-expanded="'+S.menu+'">Quick pick ▾</button>'+(S.menu ? '<div class="menu-list"><button data-qp="fav">Favorites<small>Fill empty games with the better seed</small></button><button data-qp="rand">Random<small>Fill empty games, weighted by seed</small></button><button data-qp="clear">Clear all picks</button></div>' : '')+'</div>'+
+    '<button class="btn o" data-act="save"'+(dt ? '' : ' disabled')+'>Save bracket</button></div>';
+}
+
+/* ======================= actions ======================= */
+function loadMine(id){
+  var rec = myRec(id); if (rec.loading) return; rec.loading = true;
+  var draft = load('draft_'+id);
+  api({ action: 'load', id: id, pin: pinFor(id) }).then(function(j){
+    rec.loading = false;
+    if (!j.ok){
+      if (/pin|unknown|not found/i.test(j.error||'')){ S.mine = S.mine.filter(function(m){ return m.id !== id; }); store('mine', S.mine); toast('That bracket needs signing in again.'); }
+      else { rec.loaded = true; S.err = j.error || ''; }
+      render(); return;
+    }
+    rec.picks = j.picks || {}; rec.tb = j.tb == null ? '' : String(j.tb); rec.name = j.name;
+    rec.saved = JSON.stringify(rec.picks) + '|' + rec.tb; rec.loaded = true;
+    if (draft && !isLocked() && (JSON.stringify(draft.picks)+'|'+draft.tb) !== rec.saved){ rec.picks = prune(draft.picks || {}); rec.tb = draft.tb || ''; }
+    render();
+  });
+}
+function saveDraft(){ var rec = S.my[S.sel]; if (rec) store('draft_'+S.sel, { picks: rec.picks, tb: rec.tb }); }
+function save(){
+  var rec = S.my[S.sel]; if (!rec) return;
+  var btn = $('[data-act=save]'); if (btn){ btn.disabled = true; btn.textContent = 'Saving…'; }
+  api({ action: 'save', id: S.sel, pin: pinFor(S.sel), picks: rec.picks, tiebreak: rec.tb }).then(function(j){
+    if (j.ok){
+      rec.saved = JSON.stringify(rec.picks) + '|' + rec.tb; localStorage.removeItem(NS+'draft_'+S.sel);
+      toast(countPicks(rec.picks) === 63 && rec.tb !== '' ? 'Bracket saved. Good luck!' : 'Saved. '+(63 - countPicks(rec.picks))+' picks to go.');
+      fetchServer().then(render);
+    } else { toast(j.error || 'Couldn’t save.'); }
+    render();
+  });
+}
+function openDialog(kind){
+  var d = $('#dlg'), h;
+  if (kind === 'new'){
+    var last = load('owner') || '';
+    h = '<form method="dialog" id="f-new"><div class="dlg-h">New bracket</div><div class="dlg-b">'+
+      '<div class="fld"><label for="f-owner">Your name</label><input id="f-owner" required maxlength="40" autocomplete="name" value="'+esc(last)+'"></div>'+
+      '<div class="fld"><label for="f-name">Bracket name</label><input id="f-name" required maxlength="40" placeholder="Shows on the standings"></div>'+
+      (SET.requirePin ? '<div class="fld"><label for="f-pin">4-digit PIN</label><input id="f-pin" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off"><div class="hint">Only you can change your picks. Use this PIN to open your bracket on another device.</div></div>' : '')+
+      '<div class="dlg-err" id="f-err"></div><div class="row"><span class="spacer"></span><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn o" type="submit">Create</button></div></div></form>';
+  } else {
+    var ents = ((S.server && S.server.entries) || []).filter(function(e){ return !isMine(e.id); }).sort(function(a,b){ return String(a.name).localeCompare(b.name); });
+    h = '<form method="dialog" id="f-in"><div class="dlg-h">Sign in</div><div class="dlg-b">'+
+      (ents.length ? '<div class="fld"><label for="f-ent">Bracket</label><select id="f-ent">'+ents.map(function(e){ return '<option value="'+esc(e.id)+'">'+esc(e.name)+' ('+esc(e.owner)+')</option>'; }).join('')+'</select></div>'+
+      (SET.requirePin ? '<div class="fld"><label for="f-pin2">PIN</label><input id="f-pin2" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off"></div>' : '')
+       : '<p class="muted">No other brackets to sign in to yet.</p>')+
+      '<div class="dlg-err" id="f-err"></div><div class="row"><span class="spacer"></span><button type="button" class="btn ghost" data-close>Cancel</button>'+(ents.length ? '<button class="btn o" type="submit">Open</button>' : '')+'</div></div></form>';
+  }
+  d.innerHTML = h;
+  if (d.showModal) d.showModal(); else d.setAttribute('open','');
+  var nameIn = $('#f-name'), ownIn = $('#f-owner');
+  if (ownIn && nameIn){ var sync = function(){ if (!nameIn.dataset.touched) nameIn.value = ownIn.value ? ownIn.value.trim() + '’s Bracket' + (S.mine.length ? ' ' + (S.mine.length + 1) : '') : ''; }; sync(); ownIn.addEventListener('input', sync); nameIn.addEventListener('input', function(){ nameIn.dataset.touched = 1; }); }
+  d.querySelector('[data-close]').onclick = function(){ d.close(); };
+  d.querySelector('form').onsubmit = function(ev){
+    ev.preventDefault();
+    var err = $('#f-err'), sub = d.querySelector('[type=submit]'); err.textContent = ''; sub.disabled = true;
+    if (kind === 'new'){
+      var owner = $('#f-owner').value.trim(), name = $('#f-name').value.trim(), pin = SET.requirePin ? $('#f-pin').value.trim() : '';
+      if (SET.requirePin && !/^\d{4}$/.test(pin)){ err.textContent = 'PIN must be 4 digits.'; sub.disabled = false; return; }
+      api({ action: 'create', owner: owner, name: name, pin: pin }).then(function(j){
+        sub.disabled = false;
+        if (!j.ok){ err.textContent = j.error || 'Couldn’t create it.'; return; }
+        store('owner', owner);
+        S.mine.push({ id: j.id, pin: pin }); store('mine', S.mine); S.sel = j.id; store('sel', j.id);
+        var rec = myRec(j.id); rec.loaded = true; rec.name = name; rec.saved = '{}|';
+        d.close(); toast('Bracket created. Start picking!'); S.region = 0;
+        fetchServer().then(render); render();
+      });
+    } else {
+      var id = $('#f-ent').value, pin2 = SET.requirePin ? $('#f-pin2').value.trim() : '';
+      api({ action: 'load', id: id, pin: pin2 }).then(function(j){
+        sub.disabled = false;
+        if (!j.ok){ err.textContent = j.error || 'Couldn’t open it.'; return; }
+        S.mine.push({ id: id, pin: pin2 }); store('mine', S.mine); S.sel = id; store('sel', id);
+        var rec = myRec(id); rec.picks = j.picks || {}; rec.tb = j.tb == null ? '' : String(j.tb); rec.saved = JSON.stringify(rec.picks)+'|'+rec.tb; rec.loaded = true;
+        d.close(); toast('Signed in to '+(j.name || 'your bracket')+'.'); render();
+      });
+    }
+  };
+  setTimeout(function(){ var f = d.querySelector('input,select'); if (f) f.focus(); }, 30);
+}
+
+document.addEventListener('click', function(ev){
+  var t = ev.target.closest('button,tr[data-view]'); if (!t) { if (S.menu){ S.menu = false; renderSaveBar(); } return; }
+  if (t.closest('nav.tabs')){ S.tab = t.dataset.tab; S.view = null; S.menu = false; history.replaceState(null, '', '#'+S.tab); render(); window.scrollTo({ top: $('nav.tabs').offsetTop, behavior: 'instant' in window ? 'instant' : 'auto' }); return; }
+  if (t.dataset.g && t.dataset.s){
+    var rec = S.my[S.sel]; if (!rec || isLocked()) return;
+    if (rec.picks[t.dataset.g] === t.dataset.s) return;
+    rec.picks[t.dataset.g] = t.dataset.s; prune(rec.picks); saveDraft();
+    // on a narrow screen, finishing a region's Elite Eight jumps to the next region
+    render(); return;
+  }
+  if (t.dataset.region != null){ S.region = +t.dataset.region; render(); return; }
+  if (t.dataset.sel){ S.sel = t.dataset.sel; store('sel', S.sel); render(); return; }
+  if (t.dataset.view){ S.view = t.dataset.view; S.tab = 'bracket'; S.region = 0; render(); window.scrollTo(0, $('nav.tabs').offsetTop); return; }
+  if (t.dataset.sort){ S.sortBy = t.dataset.sort; render(); return; }
+  if (t.dataset.pr != null){ S.pickRound = +t.dataset.pr; render(); return; }
+  if (t.dataset.qp){
+    var r2 = S.my[S.sel]; S.menu = false;
+    if (t.dataset.qp === 'clear'){ if (confirm('Clear every pick in this bracket?')){ r2.picks = {}; } }
+    else quickFill(r2.picks, t.dataset.qp);
+    saveDraft(); render(); return;
+  }
+  var a = t.dataset.act;
+  if (a === 'menu'){ S.menu = !S.menu; renderSaveBar(); return; }
+  if (a === 'save'){ save(); return; }
+  if (a === 'new'){ openDialog('new'); return; }
+  if (a === 'signin'){ openDialog('signin'); return; }
+  if (a === 'back'){ S.view = null; S.tab = 'standings'; render(); return; }
+  if (S.menu && !t.closest('.menu')){ S.menu = false; renderSaveBar(); }
+});
+document.addEventListener('input', function(ev){
+  if (ev.target.id === 'tb'){ var rec = S.my[S.sel]; if (!rec) return; var v = ev.target.value.replace(/[^0-9]/g,''); rec.tb = v === '' ? '' : String(Math.min(400, +v)); saveDraft(); renderSaveBar(); }
+});
+document.addEventListener('submit', function(ev){
+  if (ev.target.id !== 'compose') return;
+  ev.preventDefault();
+  var ta = $('#msg'), text = ta.value.trim(); if (!text) return;
+  var id = S.sel && isMine(S.sel) ? S.sel : S.mine[0].id;
+  ta.disabled = true;
+  api({ action: 'chat', id: id, pin: pinFor(id), text: text }).then(function(j){
+    ta.disabled = false;
+    if (!j.ok){ toast(j.error || 'Couldn’t post.'); return; }
+    ta.value = ''; fetchServer().then(render);
+  });
+});
+window.addEventListener('beforeunload', function(ev){ if (S.sel && dirty(S.sel)){ ev.preventDefault(); ev.returnValue = ''; } });
+var rz; window.addEventListener('resize', function(){ clearTimeout(rz); rz = setTimeout(function(){ if (S.tab === 'bracket') render(); }, 150); });
+
+/* ======================= boot ======================= */
+$('#yr').textContent = new Date().getFullYear();
+var hash = location.hash.replace('#',''); if (['bracket','standings','picks','scores','chat','rules'].indexOf(hash) >= 0) S.tab = hash;
+SET = settings();
+if (S.server) render();
+Promise.all([fetchServer(), fetchEspn()]).then(render);
+function tick(){
+  var inWindow = Date.now() > new Date('2027-03-16T12:00:00-04:00').getTime() && Date.now() < new Date('2027-04-07T00:00:00-04:00').getTime();
+  var p = [fetchServer()]; if (inWindow || anyLive()) p.push(fetchEspn());
+  Promise.all(p).then(function(){ if (!(S.tab === 'bracket' && S.sel && dirty(S.sel)) && !$('#dlg').open && document.activeElement && document.activeElement.id !== 'msg' && document.activeElement.id !== 'tb') render(); else renderStatus(); });
+  setTimeout(tick, anyLive() ? 30000 : 90000);
+}
+setTimeout(tick, 60000);
+document.addEventListener('visibilitychange', function(){ if (!document.hidden) Promise.all([fetchServer(), fetchEspn()]).then(function(){ if (!(S.sel && dirty(S.sel))) render(); }); });
+setInterval(function(){ if (!isLocked()) renderStatus(); }, 60000);
+})();
+</script>
+</body>
+</html>
