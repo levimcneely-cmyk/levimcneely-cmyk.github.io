@@ -10,6 +10,24 @@ window.AC_CONFIG = {
   // Keep in step with PLAYERS in backend/Code.gs.
   players: ["Levi", "Ali", "Theres", "JC", "DJ", "Hillary", "Adrie", "Nate"],
 
+  // Cup History, from the trophy: [year, winner, national champion, note].
+  history: [
+    [2013, "DJ", "Louisville"],
+    [2014, "Nate", "UConn"],
+    [2015, "Levi", "Duke"],
+    [2016, "DJ", "Villanova"],
+    [2017, "Ali", "North Carolina"],
+    [2018, "Hillary", "Villanova"],
+    [2019, "Levi", "Virginia"],
+    [2020, "", "", "No tournament (COVID)"],
+    [2021, "JC", "Baylor"],
+    [2022, "Levi", "Kansas", "won it with UNC"],
+    [2023, "DJ", "UConn"],
+    [2024, "DJ", "UConn"],
+    [2025, "DJ", "Florida"],
+    [2026, "Theres", "Michigan"]
+  ],
+
   // Final Four pairing order: 1st plays 2nd, 3rd plays 4th. Confirm on Selection Sunday.
   regions: ["East", "South", "West", "Midwest"],
 

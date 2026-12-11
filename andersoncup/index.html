@@ -52,6 +52,8 @@
   .hd h1{margin:8px 0 2px;font-weight:900;font-variation-settings:var(--wide);font-size:clamp(42px,8.4vw,84px);line-height:.86;text-transform:uppercase;letter-spacing:.005em}
   .hd h1 small{display:block;font-size:.34em;letter-spacing:.2em;color:#9eabc8;font-weight:800;margin-bottom:6px}
   .hd h1 b{color:var(--orange);font-weight:900}
+  .defending{color:#b8c3dc;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-top:8px}
+  .defending b{color:#fff}
   .status{display:inline-flex;align-items:center;gap:8px;margin-top:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);padding:6px 12px;border-radius:4px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
   .dot{width:9px;height:9px;border-radius:50%;background:#b9c3d9}
   .dot.live{background:#4ade80;animation:pulse 1.6s infinite}
@@ -342,6 +344,31 @@
   .leaders p span{display:inline-block;width:62px;color:var(--muted)}
   .sc-foot{padding:6px 12px 9px;font-size:12px;color:var(--muted)}
   .compose select{padding:8px;border:2px solid var(--line);border-radius:6px;font-size:15px;background:#fff}
+  /* the Cup */
+  .cup{display:grid;gap:22px;grid-template-columns:1fr}
+  @media (min-width:820px){.cup{grid-template-columns:minmax(260px,380px) 1fr;align-items:start}}
+  .cup-photo{margin:0;background:var(--navy);border-radius:8px;overflow:hidden;box-shadow:0 10px 30px rgba(13,27,58,.18)}
+  .cup-photo img{display:block;width:100%;height:auto}
+  .cup-photo figcaption{color:#b8c3dc;font-size:13px;padding:10px 14px}
+  .defend{background:var(--navy);color:#fff;border-radius:8px;padding:18px 20px;position:relative;overflow:hidden}
+  .defend::after{content:"";position:absolute;right:-40px;bottom:-70px;width:180px;height:180px;border-radius:50%;border:18px solid rgba(232,103,42,.25)}
+  .defend .lbl{font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--maple)}
+  .defend .nm{font-size:44px;font-weight:900;font-variation-settings:var(--wide);text-transform:uppercase;line-height:1;margin:6px 0 4px}
+  .defend .sub{color:#b8c3dc;font-size:14px}
+  .titles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:14px 0 6px}
+  .titles div{background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:9px 12px;display:flex;justify-content:space-between;align-items:center;font-weight:900;text-transform:uppercase;font-variation-settings:var(--semi)}
+  .titles div b{font-size:22px;color:var(--orange)}
+  .titles div.zero b{color:#b6ad9b}
+  .titles div small{display:block;font-size:11px;color:var(--muted);text-transform:none;font-weight:600;font-variation-settings:normal}
+  .hist{background:var(--sheet);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+  .hist .hr{display:grid;grid-template-columns:58px 1fr auto;gap:10px;align-items:center;padding:9px 14px;border-top:1px solid var(--line-2)}
+  .hist .hr:first-child{border-top:0}
+  .hist .yr{font-weight:900;font-variation-settings:var(--semi);color:var(--muted)}
+  .hist .w{font-weight:900;text-transform:uppercase;letter-spacing:.02em;font-variation-settings:var(--semi);font-size:17px}
+  .hist .t{color:var(--muted);font-size:14px;text-align:right}
+  .hist .hr.void .w{color:#a59d8d;text-transform:none;font-weight:600;font-style:italic;letter-spacing:0}
+  .hist .hr.now{background:#fff6ef}
+  .tcount{color:var(--orange);font-size:11px;font-weight:900;margin-left:5px;letter-spacing:.02em}
 </style>
 </head>
 <body>
@@ -353,6 +380,7 @@
     <a class="crumb" href="/">← levimcneely.com</a>
     <span class="kicker">2027 NCAA Tournament bracket challenge</span>
     <h1><small>The</small>Anderson <b>Cup</b></h1>
+    <div class="defending" id="defending"></div>
     <div class="status" id="status"><span class="dot"></span><span>Loading…</span></div>
   </div>
 </header>
@@ -363,6 +391,7 @@
     <button role="tab" data-tab="picks" aria-selected="false">Group Picks</button>
     <button role="tab" data-tab="scores" aria-selected="false">Scores</button>
     <button role="tab" data-tab="chat" aria-selected="false">Trash Talk</button>
+    <button role="tab" data-tab="cup" aria-selected="false">The Cup</button>
     <button role="tab" data-tab="rules" aria-selected="false">Rules</button>
   </div>
 </nav>
@@ -708,6 +737,7 @@ function anyLive(){ return (S.espn.events||[]).some(function(e){ return e.live &
 
 /* ======================= header ======================= */
 function renderStatus(){
+  var dc = defending(), lv = liveYear(), dEl = $('#defending'); if (dEl) dEl.innerHTML = lv ? '2027 champ: <b>'+esc(lv.w)+'</b>' : (dc ? 'Defending champ: <b>'+esc(dc.w)+'</b> · '+cupTitles(dc.w)+' title'+(cupTitles(dc.w)===1?'':'s') : '');
   var el = $('#status'), n = playerRows().filter(function(r){ return r.count === 63; }).length;
   var txt, dot = '';
   if (!isLocked()){
@@ -836,7 +866,7 @@ function viewStandings(){
   ['R64','R32','S16','E8','F4','Title'].forEach(function(x){ h += '<th class="num hide-n">'+x+'</th>'; });
   h += '<th class="num hide-n">TB</th></tr></thead><tbody>';
   rows.forEach(function(r){
-    h += '<tr class="click'+(r.p===S.me?' me':'')+(r.rank===1&&S.sortBy==='pts'&&done?' lead':'')+'" data-view="'+esc(r.p)+'"><td class="rk">'+(r.tie?'T':'')+r.rank+'</td><td class="bn">'+esc(r.p)+'</td><td>'+teamInline(r.champ)+'</td><td class="num pts">'+r.pts+'</td><td class="num">'+r.max+'</td>';
+    h += '<tr class="click'+(r.p===S.me?' me':'')+(r.rank===1&&S.sortBy==='pts'&&done?' lead':'')+'" data-view="'+esc(r.p)+'"><td class="rk">'+(r.tie?'T':'')+r.rank+'</td><td class="bn">'+esc(r.p)+(cupTitles(r.p) ? '<span class="tcount" title="Anderson Cup titles">🏆'+cupTitles(r.p)+'</span>' : '')+'</td><td>'+teamInline(r.champ)+'</td><td class="num pts">'+r.pts+'</td><td class="num">'+r.max+'</td>';
     r.byRound.forEach(function(v){ h += '<td class="num hide-n">'+v+'</td>'; });
     h += '<td class="num hide-n">'+(r.tb !== '' && r.tb != null ? esc(r.tb) : '—')+'</td></tr>';
   });
@@ -1011,6 +1041,33 @@ function viewRules(){
   return h;
 }
 
+/* ======================= the Cup ======================= */
+var HISTORY = (CFG.history || []).map(function(h){ return { y: h[0], w: h[1], t: h[2], note: h[3] || '' }; });
+function cupTitles(p){ return HISTORY.filter(function(h){ return h.w === p; }).length; }
+function defending(){ var past = HISTORY.filter(function(h){ return h.w; }); return past[past.length-1] || null; }
+function liveYear(){
+  // once the 2027 title game is final, the leader joins the history automatically
+  if (!R['r5-0'] || !isLocked()) return null;
+  var st = standings(); if (!st.length) return null;
+  var t = slotTeam(R['r5-0']);
+  return { y: 2027, w: st[0].p + (st[0].tie ? ' (tie)' : ''), t: t ? t.name : '', now: true };
+}
+function viewCup(){
+  var d = defending(), live = liveYear();
+  var rows = HISTORY.slice(); if (live) rows.push(live);
+  var h = '<h2>The Cup</h2><div class="cup"><figure class="cup-photo"><img src="trophy.jpg" alt="The Anderson Cup trophy: a baby doll in a black basketball uniform holding a ball, on a gold wooden base with every champion written on it" width="900" height="1200"><figcaption>The one and only. Winner keeps it for the year.</figcaption></figure><div>';
+  if (live) h += '<div class="defend"><div class="lbl">2027 champion</div><div class="nm">'+esc(live.w)+'</div><div class="sub">'+esc(live.t ? live.t+' won it all' : '')+'</div></div>';
+  else if (d) h += '<div class="defend"><div class="lbl">Defending champion</div><div class="nm">'+esc(d.w)+'</div><div class="sub">'+d.y+(d.t ? ' · picked it with '+esc(d.t)+' winning it all' : '')+'</div></div>';
+  var counts = PLAYERS.map(function(p){ return { p: p, n: cupTitles(p) }; }).sort(function(a,b){ return b.n - a.n || PLAYERS.indexOf(a.p) - PLAYERS.indexOf(b.p); });
+  h += '<h3>Titles</h3><div class="titles">'+counts.map(function(c){ return '<div class="'+(c.n?'':'zero')+'"><span>'+esc(c.p)+(c.n ? '' : '<small>Still hunting</small>')+'</span><b>'+c.n+'</b></div>'; }).join('')+'</div>';
+  h += '<h3>Every winner</h3><div class="hist">';
+  rows.slice().reverse().forEach(function(r){
+    if (!r.w) h += '<div class="hr void"><span class="yr">'+r.y+'</span><span class="w">'+esc(r.note || 'No winner')+'</span><span class="t"></span></div>';
+    else h += '<div class="hr'+(r.now?' now':'')+'"><span class="yr">'+r.y+'</span><span class="w">'+esc(r.w)+'</span><span class="t">'+esc(r.t)+(r.note ? '<br><small>'+esc(r.note)+'</small>' : '')+'</span></div>';
+  });
+  return h + '</div></div></div>';
+}
+
 /* ======================= render ======================= */
 function render(){
   SET = settings();
@@ -1024,6 +1081,7 @@ function render(){
   else if (S.tab === 'picks') h += viewPicks();
   else if (S.tab === 'scores') h += viewScores();
   else if (S.tab === 'chat') h += viewChat();
+  else if (S.tab === 'cup') h += viewCup();
   else h += viewRules();
   $('#main').innerHTML = '<div class="wrap'+(S.tab === 'bracket' && wide() ? ' xl' : '')+'">'+h+'</div>';
   var sc2 = $('.bk-scroll'); if (sc2) sc2.scrollLeft = sx;
@@ -1159,7 +1217,7 @@ var rz; window.addEventListener('resize', function(){ clearTimeout(rz); rz = set
 
 /* ======================= boot + live updates ======================= */
 $('#yr').textContent = new Date().getFullYear();
-var hash = location.hash.replace('#',''); if (['bracket','standings','picks','scores','chat','rules'].indexOf(hash) >= 0) S.tab = hash;
+var hash = location.hash.replace('#',''); if (['bracket','standings','picks','scores','chat','cup','rules'].indexOf(hash) >= 0) S.tab = hash;
 SET = settings();
 if (S.server) render();
 Promise.all([fetchServer(), fetchEspn()]).then(function(){
