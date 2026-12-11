@@ -41,7 +41,7 @@ const HISTORY = [
   [2021, 'JC', 'Jordan Spieth', '3rd', ''],
   [2022, 'Levi', 'Scottie Scheffler', 'Won', ''],
   [2023, 'DJ', 'Jon Rahm', 'Won', ''],
-  [2024, '', 'Scottie Scheffler', 'Won', 'Name missing on the flag'],
+  [2024, '', 'Scottie Scheffler', 'Won', 'No family winner that year'],
   [2025, 'Ali', 'Rory McIlroy', 'Won', ''],
   [2026, 'Levi', 'Rory McIlroy', 'Won', '']
 ];

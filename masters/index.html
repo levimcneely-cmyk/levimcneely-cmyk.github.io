@@ -308,7 +308,7 @@ var DEMO_HISTORY = [
   [2014,'Adrie','Bubba Watson','Won',''],[2015,'Julia','Jordan Spieth','Won',''],[2016,'Hillary','Jordan Spieth','2nd',''],
   [2017,'Levi','Rory McIlroy','7th',''],[2018,'Levi','Rickie Fowler','2nd',''],[2019,'DJ','Tiger Woods','Won','Tiger’s 15th major'],
   [2020,'Levi','Dustin Johnson','Won','The November Masters'],[2021,'JC','Jordan Spieth','3rd',''],[2022,'Levi','Scottie Scheffler','Won',''],
-  [2023,'DJ','Jon Rahm','Won',''],[2024,'','Scottie Scheffler','Won','Name missing on the flag'],[2025,'Ali','Rory McIlroy','Won',''],[2026,'Levi','Rory McIlroy','Won','']
+  [2023,'DJ','Jon Rahm','Won',''],[2024,'','Scottie Scheffler','Won','No family winner that year'],[2025,'Ali','Rory McIlroy','Won',''],[2026,'Levi','Rory McIlroy','Won','']
 ].map(function(r){ return { year: r[0], winner: r[1], golfer: r[2], finish: r[3], note: r[4] }; });
 function testState(){
   var d = tdb(), t = Date.now();
@@ -721,7 +721,7 @@ function viewHistory(){
   var h = '<h2>The Flag</h2><p class="lede">Every year’s winner goes on the 2014 flag. Here’s who’s on it.</p><div class="flag"><ol>';
   all.forEach(function(r){
     var fin = String(r.finish || '');
-    h += '<li class="'+(r.live?'live':'')+'"><span class="yr">'+r.year+'</span><span><span class="win">'+(r.winner ? esc(r.winner) : '<span class="blank">Name to fill in</span>')+'</span> <span class="gl">– '+esc(r.golfer)+'</span>'+(r.note ? '<span class="note">'+esc(r.note)+'</span>' : '')+'</span><span class="fin'+(/^won$|^1/i.test(fin)?'':' nw')+'">'+esc(fin)+'</span></li>';
+    h += '<li class="'+(r.live?'live':'')+'"><span class="yr">'+r.year+'</span><span><span class="win">'+(r.winner ? esc(r.winner) : '<span class="blank">No winner</span>')+'</span> <span class="gl">– '+esc(r.golfer)+'</span>'+(r.note ? '<span class="note">'+esc(r.note)+'</span>' : '')+'</span><span class="fin'+(/^won$|^1/i.test(fin)?'':' nw')+'">'+esc(fin)+'</span></li>';
   });
   h += '</ol></div>';
   var t = {};
@@ -729,12 +729,13 @@ function viewHistory(){
   var golfers = {}; hist.forEach(function(r){ if (r.golfer) golfers[r.golfer] = (golfers[r.golfer] || 0) + 1; });
   var top = Object.keys(t).sort(function(a,b){ return t[b] - t[a] || a.localeCompare(b); });
   var tg = Object.keys(golfers).sort(function(a,b){ return golfers[b] - golfers[a]; })[0];
-  var picked1 = hist.filter(function(r){ return /^won$|^1/i.test(r.finish || ''); }).length;
+  var withW = hist.filter(function(r){ return r.winner; });
+  var picked1 = withW.filter(function(r){ return /^won$|^1/i.test(r.finish || ''); }).length;
   h += '<h3>Most flags</h3><div class="tally">';
   top.forEach(function(n){ h += '<div><b>'+t[n]+'</b><span>'+esc(n)+'</span></div>'; });
   h += '</div><div class="tally">';
   if (tg) h += '<div><b>'+golfers[tg]+'</b><span>flags for '+esc(tg)+'</span></div>';
-  h += '<div><b>'+picked1+' of '+hist.length+'</b><span>years the flag went to the champion’s picker</span></div></div>';
+  h += '<div><b>'+picked1+' of '+withW.length+'</b><span>years the flag went to the champion’s picker</span></div></div>';
   return h;
 }
 
