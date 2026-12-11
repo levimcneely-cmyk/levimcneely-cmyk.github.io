@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Masters Picks · The Family Flag</title>
+<meta name="description" content="Our family Masters picks: one golfer each, picked in Anderson Cup order. Closest to the green jacket takes the flag.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#00563f">
+<meta property="og:title" content="Masters Picks · The Family Flag">
+<meta property="og:description" content="One golfer each. Closest to the green jacket takes the flag.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Masters Picks">
+<link rel="preconnect" href="https://site.api.espn.com">
+<link rel="preconnect" href="https://a.espncdn.com">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preload" href="/fonts/eb-garamond.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face{font-family:"EB Garamond";src:url(/fonts/eb-garamond.woff2) format("woff2");font-weight:400 800;font-display:swap}
+  @font-face{font-family:"Archivo";src:url(/fonts/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+  :root{
+    --green:#00563f; --green-2:#006747; --green-3:#0b7a55; --green-d:#003b2b; --green-t:#e3efe8;
+    --yellow:#ffdf00; --yellow-2:#fff3a6; --flag:#f6dc3b;
+    --red:#c8102e; --azalea:#d6336c;
+    --cream:#f6f2e6; --sheet:#fff; --line:#d9d3c1; --line-2:#ebe6d7;
+    --ink:#14211b; --ink-2:#34423b; --muted:#6c7269;
+    --serif:"EB Garamond",Garamond,"Times New Roman",serif;
+    --sans:"Archivo",system-ui,sans-serif;
+    --semi:"wdth" 82;
+    --ease:cubic-bezier(.2,.7,.2,1);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.45}
+  a{color:var(--green-2)}
+  button{font:inherit;color:inherit}
+  :focus-visible{outline:3px solid var(--yellow);outline-offset:2px;border-radius:3px}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  .muted{color:var(--muted)}
+  [hidden]{display:none!important}
+
+  /* header: mown-fairway stripes */
+  header.hd{position:relative;overflow:hidden;color:#fff;
+    background:repeating-linear-gradient(115deg,rgba(255,255,255,.035) 0 46px,rgba(0,0,0,.035) 46px 92px),linear-gradient(180deg,var(--green-2),var(--green))}
+  header.hd::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--yellow)}
+  .hd .wrap{position:relative;z-index:1;padding-top:16px;padding-bottom:26px;display:grid;grid-template-columns:1fr auto;gap:16px;align-items:end}
+  .crumb{font-size:13px;color:#b9d3c6;text-decoration:none}
+  .crumb:hover{color:#fff}
+  .kicker{display:block;margin-top:16px;font-family:var(--serif);font-style:italic;font-size:19px;color:var(--yellow)}
+  .hd h1{margin:2px 0 0;font-family:var(--serif);font-weight:600;font-size:clamp(46px,9vw,84px);line-height:.95;letter-spacing:.01em}
+  .hd h1 span{font-variant:small-caps;letter-spacing:.04em}
+  .sub{margin:10px 0 0;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#cfe3d8;font-variation-settings:var(--semi)}
+  .status{display:inline-flex;align-items:center;gap:8px;margin-top:16px;background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.22);padding:6px 12px;border-radius:3px;font-size:13px;font-weight:700;letter-spacing:.04em}
+  .dot{width:9px;height:9px;border-radius:50%;background:#b9d3c6;flex:none}
+  .dot.live{background:var(--yellow);animation:pulse 1.6s infinite}
+  @keyframes pulse{50%{opacity:.35}}
+  .pin{width:clamp(70px,13vw,120px);height:auto;margin-bottom:-26px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.18))}
+
+  nav.tabs{position:sticky;top:0;z-index:5;background:var(--green-d);box-shadow:0 2px 0 rgba(0,0,0,.08)}
+  nav.tabs .wrap{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+  nav.tabs button{background:none;border:0;padding:14px 12px 11px;white-space:nowrap;font-family:var(--serif);font-size:19px;font-weight:600;color:#a9c7b8;border-bottom:3px solid transparent;cursor:pointer}
+  nav.tabs button:hover{color:#fff}
+  nav.tabs button[aria-selected=true]{color:#fff;border-bottom-color:var(--yellow)}
+
+  main{padding:26px 20px 56px}
+  h2{font-family:var(--serif);font-weight:600;font-size:34px;line-height:1.05;margin:0 0 6px;color:var(--green)}
+  h3{font-family:var(--serif);font-weight:600;font-size:24px;margin:28px 0 8px;color:var(--green)}
+  .lede{margin:0 0 18px;color:var(--ink-2);max-width:680px}
+  .banner{margin:0 0 18px;padding:12px 14px;border-radius:3px;background:var(--yellow-2);border:1px solid #e9d66b;font-size:15px}
+  .banner.err{background:#fbe6e3;border-color:#efb7ae}
+
+  /* scoreboard card */
+  .board{background:var(--sheet);border:1px solid var(--line);border-radius:3px;box-shadow:0 1px 0 rgba(0,0,0,.04);overflow:hidden;margin-bottom:22px}
+  .board-hd{background:var(--green);color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .board-hd b{font-family:var(--serif);font-size:22px;font-weight:600;letter-spacing:.02em}
+  .board-hd span{font-size:13px;color:#cfe3d8}
+  table{border-collapse:collapse;width:100%}
+  th{background:var(--green-t);color:var(--green);font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:9px 10px;border-bottom:1px solid var(--line-2);vertical-align:middle}
+  tr:last-child td{border-bottom:0}
+  .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .ctr{text-align:center}
+  .pos{font-weight:800;font-variant-numeric:tabular-nums;width:46px;white-space:nowrap}
+  .sc{display:inline-block;min-width:44px;padding:2px 6px;text-align:center;font-weight:800;font-size:17px;border:1px solid var(--line);background:#fff;font-variant-numeric:tabular-nums;color:var(--ink)}
+  .sc.u{color:var(--red)} .sc.o{color:var(--green-2)}
+  .ru{color:var(--red);font-weight:700} .ro{color:var(--green-2);font-weight:700}
+  .gname{display:flex;align-items:center;gap:10px;min-width:0}
+  .gname img.hs{width:38px;height:28px;object-fit:cover;object-position:top;border-radius:2px;background:var(--green-t);flex:none}
+  .gname img.fl{width:18px;height:12px;flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.1)}
+  .gname .nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gname small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+  .who{font-family:var(--serif);font-size:20px;font-weight:600;white-space:nowrap}
+  tr.lead td{background:var(--yellow-2)}
+  tr.me td:first-child{box-shadow:inset 4px 0 0 var(--yellow)}
+  tr.mc td{color:var(--muted)}
+  .chip{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:2px;background:var(--green-2);color:#fff;white-space:nowrap}
+  .chip.y{background:var(--yellow);color:var(--ink)}
+  .chip.g{background:var(--green-t);color:var(--green)}
+  .chip.r{background:#fbe6e3;color:var(--red)}
+  .tblwrap{overflow-x:auto}
+  .hide-n{}
+
+  /* order + draft */
+  .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:22px;align-items:start}
+  .order td.n{width:36px;font-family:var(--serif);font-size:22px;font-weight:600;color:var(--green);text-align:center}
+  .order tr.up td{background:var(--yellow-2)}
+  .order .ac{font-size:12px;color:var(--muted)}
+  .clock{display:flex;align-items:center;gap:14px;background:var(--green);color:#fff;padding:16px 18px;border-radius:3px;margin-bottom:18px;border-bottom:4px solid var(--yellow)}
+  .clock .lbl{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--yellow);font-weight:800}
+  .clock .nm{font-family:var(--serif);font-size:34px;font-weight:600;line-height:1}
+  .clock .meta{margin-left:auto;text-align:right;font-size:13px;color:#cfe3d8}
+  .names{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 16px}
+  .names button{border:1px solid var(--line);background:#fff;border-radius:3px;padding:7px 12px;font-family:var(--serif);font-size:18px;font-weight:600;cursor:pointer}
+  .names button:hover{border-color:var(--green-2)}
+  .names button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+  .names button.done{opacity:.55}
+  .search{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:3px;font:inherit;background:#fff;margin:0 0 10px}
+  .fld{max-height:620px;overflow:auto}
+  .fld tr.taken td{color:var(--muted)}
+  .fld tr.taken .gname .nm{text-decoration:line-through;text-decoration-color:rgba(0,0,0,.35)}
+  .btn{border:0;border-radius:3px;padding:8px 14px;font-weight:800;letter-spacing:.03em;cursor:pointer;background:var(--green-2);color:#fff;white-space:nowrap}
+  .btn:hover{background:var(--green)}
+  .btn.y{background:var(--yellow);color:var(--ink)} .btn.y:hover{background:#f2d200}
+  .btn.ghost{background:transparent;color:var(--green-2);border:1px solid var(--line)}
+  .btn.sm{padding:5px 10px;font-size:13px}
+  .btn[disabled]{opacity:.45;cursor:default}
+  .qlist{list-style:none;margin:0;padding:0;counter-reset:q}
+  .qlist li{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line-2);counter-increment:q}
+  .qlist li::before{content:counter(q);font-family:var(--serif);font-size:20px;color:var(--green);width:20px;text-align:center}
+  .qlist li .nm{flex:1;font-weight:700}
+  .qlist li.gone .nm{text-decoration:line-through;color:var(--muted)}
+  .qlist button.x{border:0;background:none;cursor:pointer;color:var(--muted);font-size:18px;padding:2px 6px}
+  .pad{padding:14px}
+
+  /* the flag */
+  .flag{position:relative;background:
+      radial-gradient(130% 90% at 20% 10%,rgba(255,255,255,.55),rgba(255,255,255,0) 60%),
+      repeating-linear-gradient(100deg,rgba(0,0,0,.025) 0 14px,rgba(255,255,255,.03) 14px 30px),
+      var(--flag);
+    color:#222;padding:26px 26px 30px 40px;border-radius:2px;box-shadow:0 12px 28px rgba(60,50,0,.18),inset 0 0 0 1px rgba(0,0,0,.05);max-width:760px}
+  .flag::before{content:"";position:absolute;left:12px;top:0;bottom:0;border-left:2px dashed rgba(0,0,0,.12)}
+  .flag::after{content:"";position:absolute;left:10px;top:18px;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#f3e1a0,#b08a2c 60%,#7a5d17);box-shadow:0 1px 1px rgba(0,0,0,.3)}
+  .flag ol{list-style:none;margin:0;padding:0}
+  .flag li{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid rgba(0,0,0,.08);font-family:var(--serif);font-size:22px}
+  .flag li:last-child{border-bottom:0}
+  .flag .yr{font-weight:700;color:var(--green-d);font-variant-numeric:oldstyle-nums}
+  .flag .win{font-weight:600}
+  .flag .gl{color:#3d3d33}
+  .flag .fin{font-family:var(--sans);font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:2px;background:var(--green-2);color:#fff}
+  .flag .fin.nw{background:rgba(0,0,0,.1);color:#333}
+  .flag .note{display:block;font-family:var(--sans);font-size:12px;color:#6b6226;font-style:normal}
+  .flag li.live .yr::after{content:" ●";color:var(--red);font-size:12px;vertical-align:middle}
+  .flag .blank{color:#8a7f3b;font-style:italic}
+  .tally{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 0}
+  .tally div{background:#fff;border:1px solid var(--line);border-radius:3px;padding:10px 14px;min-width:120px}
+  .tally b{display:block;font-family:var(--serif);font-size:30px;line-height:1;color:var(--green)}
+  .tally span{font-size:13px;color:var(--muted)}
+
+  .rules{max-width:720px}
+  .rules li{margin:0 0 8px}
+  .rules p{margin:0 0 12px}
+
+  dialog{border:0;border-radius:4px;padding:0;max-width:440px;width:calc(100% - 32px);box-shadow:0 20px 50px rgba(0,0,0,.3)}
+  dialog::backdrop{background:rgba(0,30,20,.55)}
+  .dlg-hd{background:var(--green);color:#fff;padding:14px 18px;font-family:var(--serif);font-size:24px;font-weight:600;border-bottom:4px solid var(--yellow)}
+  .dlg-bd{padding:16px 18px}
+  .dlg-ft{display:flex;gap:8px;justify-content:flex-end;padding:0 18px 16px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,160%);visibility:hidden;background:var(--ink);color:#fff;padding:10px 16px;border-radius:3px;font-weight:700;transition:transform .3s var(--ease);z-index:20;max-width:calc(100% - 32px)}
+  .toast.on{transform:translate(-50%,0);visibility:visible}
+
+  footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-size:13px}
+  footer .wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  footer img{display:block}
+
+  @media (max-width:820px){
+    .grid2{grid-template-columns:1fr}
+    .hide-n{display:none}
+    .clock .nm{font-size:28px}
+    .flag{padding:20px 16px 22px 32px}
+    .flag li{grid-template-columns:52px 1fr;font-size:19px}
+    .flag li .fin{grid-column:2;justify-self:start}
+    td,th{padding:8px 7px}
+    .gname img.hs{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="hd">
+  <div class="wrap">
+    <div>
+      <a class="crumb" href="/">levimcneely.com</a>
+      <span class="kicker">The family flag, since 2014</span>
+      <h1><span>Masters</span> Picks</h1>
+      <p class="sub" id="sub">2027 · Augusta · April 8–11</p>
+      <div class="status" id="status"><span class="dot"></span><span>Loading…</span></div>
+    </div>
+    <svg class="pin" viewBox="0 0 120 170" aria-hidden="true">
+      <ellipse cx="34" cy="160" rx="26" ry="6" fill="rgba(0,0,0,.22)"/>
+      <rect x="31" y="8" width="5" height="152" rx="2" fill="#f4f1e8"/>
+      <path d="M36 10 C60 4 78 20 112 12 L104 40 L112 66 C80 74 62 58 36 64 Z" fill="#ffdf00"/>
+      <path d="M36 10 C60 4 78 20 112 12 L104 40 L112 66 C80 74 62 58 36 64 Z" fill="url(#sh)" opacity=".5"/>
+      <defs><linearGradient id="sh" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".0"/><stop offset=".5" stop-color="#b89a00" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/></linearGradient></defs>
+    </svg>
+  </div>
+</header>
+<nav class="tabs" aria-label="Sections">
+  <div class="wrap" role="tablist">
+    <button role="tab" data-tab="board" aria-selected="false">Leaderboard</button>
+    <button role="tab" data-tab="draft" aria-selected="true">Picks</button>
+    <button role="tab" data-tab="history" aria-selected="false">The Flag</button>
+    <button role="tab" data-tab="rules" aria-selected="false">Rules</button>
+  </div>
+</nav>
+<main class="wrap" id="main" aria-live="polite"></main>
+<footer>
+  <div class="wrap">
+    <a href="https://herdcoindy.com"><img src="/herd-icon.png" alt="Herd Co." width="30" height="20"></a>
+    <span>&copy; <span id="yr">2026</span> <a href="https://herdcoindy.com">Herd Co Indy LLC</a> · Greenwood / Indianapolis, Indiana · Scores from ESPN. Not affiliated with Augusta National.</span>
+  </div>
+</footer>
+<dialog id="dlg"><form method="dialog" id="dlgf"></form></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="config.js?v=1"></script>
+<script src="/ncaa/config.js?v=1"></script>
+<script>
+(function(){
+'use strict';
+var CFG = window.MP_CONFIG || {};
+var ACFG = window.AC_CONFIG || {};
+var API = (CFG.apiUrl || '').trim();
+var TEST = !API;
+var QS = new URLSearchParams(location.search);
+var YEAR = CFG.year || 2027;
+var NS = 'mp' + String(YEAR).slice(2) + '_' + (TEST ? 'test_' : '');
+var GOLF_URL = 'https://site.api.espn.com/apis/site/v2/sports/golf/pga/scoreboard';
+var NCAA_URL = 'https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=100&limit=500&dates=20270316-20270406';
+var MAXQ = 8;
+
+function load(k){ try { return JSON.parse(localStorage.getItem(NS+k)); } catch(e){ return null; } }
+function store(k,v){ try { localStorage.setItem(NS+k, JSON.stringify(v)); } catch(e){} }
+
+var S = {
+  tab: null,
+  server: load('server') || null,
+  golf: load('golf') || null,
+  ac: null,                 // Anderson Cup order: { status, order:[], info:{player:{...}}, decided }
+  me: load('me') || '',
+  q: {},                    // player -> draft auto-pick list [{id,name}]
+  search: '',
+  err: ''
+};
+
+/* ======================= helpers ======================= */
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]; }); }
+function $(s, el){ return (el||document).querySelector(s); }
+function fmtET(d, o){ return new Date(d).toLocaleString('en-US', Object.assign({ timeZone: 'America/New_York' }, o)); }
+function whenET(d){ return fmtET(d, { weekday: 'short', month: 'short', day: 'numeric' }) + ' at ' + fmtET(d, { hour: 'numeric', minute: '2-digit' }) + ' ET'; }
+function toast(m){ var t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(function(){ t.classList.remove('on'); }, 2800); }
+function norm(s){ return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,''); }
+function ord(n){ var s = ['th','st','nd','rd'], v = n % 100; return n + (s[(v-20)%10] || s[v] || s[0]); }
+function now(){ return Date.now() + (S.skew || 0); }
+
+/* ======================= server ======================= */
+function players(){ return (S.server && S.server.players && S.server.players.length) ? S.server.players : (CFG.players || []); }
+function openAt(){ return new Date((S.server && S.server.openAt) || CFG.openAt); }
+function lockAt(){ return new Date((S.server && S.server.lockAt) || CFG.lockAt); }
+function phase(){
+  var t = now();
+  if (t < openAt().getTime()) return 'pre';
+  if (t < lockAt().getTime()) return 'open';
+  return 'locked';
+}
+function picks(){ return (S.server && S.server.picks) || []; }
+function pickOf(p){ return picks().filter(function(x){ return x.player.toLowerCase() === p.toLowerCase(); })[0] || null; }
+function serverOrder(){ return (S.server && S.server.order) || []; }
+function order(){
+  var so = serverOrder();
+  if (so.length) return so;
+  return S.ac && S.ac.order && S.ac.order.length ? S.ac.order : [];
+}
+function onClock(){
+  if (!serverOrder().length) return null;
+  var o = serverOrder();
+  for (var i = 0; i < o.length; i++) if (!pickOf(o[i])) return o[i];
+  return null;
+}
+function fetchServer(){
+  if (TEST){ S.server = testState(); return Promise.resolve(); }
+  return fetch(API).then(function(r){ return r.json(); }).then(function(j){
+    if (j && j.ok){ S.server = j; S.err = ''; store('server', j); if (j.now) S.skew = new Date(j.now).getTime() - Date.now(); }
+  }).catch(function(){ S.err = 'Couldn’t reach the picks server. Showing the last copy saved on this device.'; });
+}
+function api(body){
+  if (TEST) return Promise.resolve(testApi(body));
+  return fetch(API, { method: 'POST', body: JSON.stringify(body) }).then(function(r){ return r.json(); })
+    .catch(function(){ return { ok: false, error: 'Couldn’t reach the server. Check your connection and try again.' }; });
+}
+
+/* ---------- test mode: a stand-in server in this browser ---------- */
+function tdb(){ return load('db') || { picks: [], queues: {}, order: '' }; }
+function tsave(d){ store('db', d); }
+var DEMO_HISTORY = [
+  [2014,'Adrie','Bubba Watson','Won',''],[2015,'Julia','Jordan Spieth','Won',''],[2016,'Hillary','Jordan Spieth','2nd',''],
+  [2017,'Levi','Rory McIlroy','7th',''],[2018,'Levi','Rickie Fowler','2nd',''],[2019,'DJ','Tiger Woods','Won','Tiger’s 15th major'],
+  [2020,'Levi','Dustin Johnson','Won','The November Masters'],[2021,'John C.','Jordan Spieth','3rd',''],[2022,'Levi','Scottie Scheffler','Won',''],
+  [2023,'DJ','Jon Rahm','Won',''],[2024,'','Scottie Scheffler','Won','Name missing on the flag'],[2025,'Ali','Rory McIlroy','Won',''],[2026,'Levi','Rory McIlroy','Won','']
+].map(function(r){ return { year: r[0], winner: r[1], golfer: r[2], finish: r[3], note: r[4] }; });
+function testState(){
+  var d = tdb(), t = Date.now();
+  var open = QS.has('open') || QS.has('locked') ? new Date(t - 3600e3) : new Date(CFG.openAt);
+  var lock = QS.has('locked') ? new Date(t - 60e3) : (QS.has('open') ? new Date(t + 9 * 3600e3) : new Date(CFG.lockAt));
+  var q = {}; Object.keys(d.queues).forEach(function(k){ if (d.queues[k].length) q[k] = d.queues[k].length; });
+  return { ok: true, players: CFG.players, order: d.order ? d.order.split(',') : [], orderNote: d.order ? 'Set from the Anderson Cup (test)' : '',
+    openAt: open.toISOString(), lockAt: lock.toISOString(), picks: d.picks, queues: q, history: DEMO_HISTORY };
+}
+function testApi(b){
+  var d = tdb(), st = testState();
+  if (b.action === 'setOrder'){ if (!d.order) { d.order = b.order.join(','); tsave(d); } return { ok: true }; }
+  var p = st.players.filter(function(x){ return x.toLowerCase() === String(b.player||'').toLowerCase(); })[0];
+  if (!p) return { ok: false, error: 'Pick your name first.' };
+  var ph = (function(){ var t = Date.now(); return t < new Date(st.openAt).getTime() ? 'pre' : t < new Date(st.lockAt).getTime() ? 'open' : 'locked'; })();
+  if (ph === 'pre') return { ok: false, error: 'Picking hasn’t opened yet.' };
+  if (ph === 'locked') return { ok: false, error: 'Picking is closed. Friday’s round has started.' };
+  if (!d.order) return { ok: false, error: 'The picking order isn’t set yet.' };
+  var ordr = d.order.split(',');
+  function up(){ for (var i = 0; i < ordr.length; i++) if (!d.picks.some(function(x){ return x.player === ordr[i]; })) return ordr[i]; return null; }
+  function taken(g){ return d.picks.some(function(x){ return x.id === g.id || x.golfer === g.name; }); }
+  function runQ(){ for (var k = 0; k < ordr.length; k++){ var u = up(); if (!u) return; var g = (d.queues[u]||[]).filter(function(x){ return !taken(x); })[0]; if (!g) return; d.picks.push({ n: d.picks.length+1, player: u, golfer: g.name, id: g.id, how: 'auto-pick list' }); } }
+  if (b.action === 'pick'){
+    if (d.picks.some(function(x){ return x.player === p; })) return { ok: false, error: p + ' already picked.' };
+    if (up() !== p) return { ok: false, error: 'It’s ' + up() + '’s pick right now.' };
+    if (taken(b.golfer)) return { ok: false, error: b.golfer.name + ' was just taken. Choose again.' };
+    d.picks.push({ n: d.picks.length+1, player: p, golfer: b.golfer.name, id: b.golfer.id, how: 'picked' });
+    runQ(); tsave(d); return { ok: true };
+  }
+  if (b.action === 'queue'){ d.queues[p] = (b.golfers||[]).slice(0, MAXQ); runQ(); tsave(d); return { ok: true, saved: d.queues[p].length }; }
+  return { ok: false, error: 'Unknown action' };
+}
+
+/* ======================= ESPN golf ======================= */
+function parsePar(s){ if (s == null || s === '' || s === '-' || s === '--') return null; if (/^e$/i.test(String(s).trim())) return 0; var n = parseInt(String(s).replace('+',''),10); return isNaN(n) ? null : n; }
+function parStr(n){ return n == null ? '—' : n === 0 ? 'E' : n > 0 ? '+' + n : String(n); }
+function parCls(n){ return n == null || n === 0 ? '' : n < 0 ? 'u' : 'o'; }
+function teeOf(l){
+  try { var st = l.statistics.categories[0].stats; var v = st[st.length-1].displayValue; var d = new Date(v.replace(/ (P|E|C|M)[SD]T /, ' ')); return isNaN(d) ? '' : v; } catch(e){ return ''; }
+}
+function pickEvent(j){
+  var evs = (j && j.events) || [];
+  return evs.filter(function(e){ return /masters/i.test(e.name || '') && !/par.?3/i.test(e.name || '') && String(e.date || '').slice(0,4) === String(YEAR); })[0] || null;
+}
+function parseGolf(ev){
+  var comp = (ev.competitions || [])[0] || {};
+  var st = ((comp.status || ev.status || {}).type) || {};
+  var gs = (comp.competitors || []).map(function(c){
+    var a = c.athlete || {}, r = [null,null,null,null];
+    (c.linescores || []).forEach(function(l){
+      var p = Number(l.period);
+      if (p >= 1 && p <= 4) r[p-1] = { strokes: l.value != null ? Number(l.value) : null, toPar: parsePar(l.displayValue), holes: (l.linescores || []).length, tee: teeOf(l) };
+    });
+    var sn = (((c.status || {}).type || {}).name || '') + ' ' + (((c.status || {}).displayValue) || '');
+    return { id: String(c.id || a.id || ''), name: a.displayName || a.fullName || 'Golfer', short: a.shortName || '', flag: (a.flag || {}).href || '',
+      order: Number(c.order || c.sortOrder) || 999, toPar: parsePar(c.score && c.score.displayValue != null ? c.score.displayValue : c.score), r: r,
+      out: /\b(WD|DQ|withdr|disq)/i.test(sn) ? (/DQ|disq/i.test(sn) ? 'DQ' : 'WD') : '', cutFlag: /CUT/i.test(sn) };
+  });
+  return { id: ev.id, name: ev.name, done: !!st.completed || st.state === 'post', state: st.state || '', golfers: gs, at: Date.now() };
+}
+function fetchGolf(){
+  if (TEST && !QS.has('espn')){ S.golf = demoGolf(); return Promise.resolve(); }
+  function get(u){ return fetch(u).then(function(r){ return r.json(); }); }
+  return get(GOLF_URL + (CFG.espnDate ? '?dates=' + CFG.espnDate : '')).then(function(j){
+    var ev = pickEvent(j); return ev || get(GOLF_URL).then(pickEvent);
+  }).then(function(ev){
+    if (ev){ S.golf = parseGolf(ev); store('golf', S.golf); }
+  }).catch(function(){ /* live scores are a bonus */ });
+}
+/* Works out round, thru, position and the cut from the raw ESPN rows. */
+function board(){
+  var g = S.golf; if (!g || !g.golfers.length) return null;
+  var list = g.golfers.slice().sort(function(a,b){ return a.order - b.order; });
+  var round = 0;
+  list.forEach(function(x){ for (var i = 3; i >= 0; i--) if (x.r[i] && x.r[i].holes > 0){ round = Math.max(round, i+1); break; } });
+  var started = round > 0;
+  // Cut: once round 3 is underway, anyone whose 36-hole score is worse than every player who has teed off in round 3 is out.
+  var cutLine = null;
+  if (round >= 3){
+    list.forEach(function(x){
+      if (x.r[2] && x.r[2].holes > 0){ var t36 = (x.r[0] && x.r[0].toPar || 0) + (x.r[1] && x.r[1].toPar || 0); cutLine = cutLine == null ? t36 : Math.max(cutLine, t36); }
+    });
+  }
+  list.forEach(function(x){
+    var cr = round ? x.r[round-1] : null;
+    var t36 = (x.r[0] && x.r[0].toPar || 0) + (x.r[1] && x.r[1].toPar || 0);
+    x.mc = !x.out && (x.cutFlag || (round >= 3 && !(x.r[2] && x.r[2].holes > 0) && cutLine != null && t36 > cutLine));
+    x.gone = !!(x.mc || x.out);
+    x.thru = !cr ? '' : cr.holes >= 18 ? 'F' : cr.holes > 0 ? String(cr.holes) : (cr.tee ? fmtET(cr.tee.replace(/ (P|E|C|M)[SD]T /,' '), { hour: 'numeric', minute: '2-digit' }) : '');
+    if (x.gone) x.thru = '';
+    x.today = cr && cr.holes > 0 ? cr.toPar : null;
+    x.r1 = x.r[0] && x.r[0].holes >= 18 ? x.r[0].strokes : null;
+  });
+  // positions among players still in, by score; the event's own order breaks a playoff
+  var alive = list.filter(function(x){ return !x.gone && x.toPar != null; });
+  alive.forEach(function(x){
+    var better = alive.filter(function(y){ return y.toPar < x.toPar; }).length;
+    var same = alive.filter(function(y){ return y.toPar === x.toPar; }).length;
+    x.posN = better + 1; x.tie = same > 1;
+  });
+  if (g.done && alive.length){
+    var w = alive.slice().sort(function(a,b){ return a.order - b.order; })[0];
+    alive.forEach(function(x){ if (x !== w && x.posN === 1){ x.posN = 2; x.tie = alive.filter(function(y){ return y !== w && y.toPar === x.toPar; }).length > 1; } });
+    w.posN = 1; w.tie = false;
+  }
+  list.forEach(function(x){
+    if (x.out){ x.pos = x.out; x.rank = 5000 + x.order; }
+    else if (x.mc){ x.pos = 'MC'; x.rank = 3000 + x.order; }
+    else if (x.posN){ x.pos = (x.tie ? 'T' : '') + x.posN; x.rank = x.posN; }
+    else { x.pos = '—'; x.rank = 1000 + x.order; }
+  });
+  list.sort(function(a,b){ return a.rank - b.rank || a.order - b.order; });
+  var byId = {}, byName = {};
+  list.forEach(function(x){ byId[x.id] = x; byName[norm(x.name)] = x; });
+  return { list: list, round: round, started: started, done: g.done, live: g.state === 'in' || (started && !g.done), byId: byId, byName: byName, name: g.name };
+}
+function golferFor(B, p){ return B ? (B.byId[p.id] || B.byName[norm(p.golfer)] || null) : null; }
+
+/* ---------- demo field for test mode ---------- */
+function rng(seed){ return function(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function demoGolf(){
+  var rand = rng(91), rounds = QS.has('locked') ? (Number(QS.get('round')) || 4) : 1, done = QS.has('locked') && !QS.has('round');
+  var flags = ['usa','eng','nir','esp','aus','jpn','kor','swe','irl','can','rsa','nor'];
+  var gs = [];
+  for (var i = 0; i < 90; i++){
+    var r = [], tot = 0, skill = (i / 90) * 3;
+    for (var k = 0; k < 4; k++){
+      var played = k < rounds;
+      var s = Math.round(72 + skill + (rand() - .5) * 8 - 1.5);
+      if (played){ tot += s - 72; r.push({ period: k+1, value: s, displayValue: parStr(s-72), linescores: new Array(18) }); }
+    }
+    gs.push({ id: 'demo' + i, order: 0, score: parStr(tot), athlete: { displayName: 'Demo Golfer ' + (i+1), shortName: 'D. Golfer ' + (i+1), flag: { href: 'https://a.espncdn.com/i/teamlogos/countries/500/' + flags[i % flags.length] + '.png' } }, linescores: r, _t: tot });
+  }
+  // after round 2, the bottom of the field misses the cut
+  if (rounds >= 3){
+    var sorted36 = gs.slice().sort(function(a,b){ return (a.linescores[0].value + a.linescores[1].value) - (b.linescores[0].value + b.linescores[1].value); });
+    var line = sorted36[49].linescores[0].value + sorted36[49].linescores[1].value;
+    gs.forEach(function(x){ if (x.linescores[0].value + x.linescores[1].value > line){ x.linescores = x.linescores.slice(0,2); x._t = x.linescores[0].value + x.linescores[1].value - 144 + 1000; x.score = parStr(x.linescores[0].value + x.linescores[1].value - 144); } });
+  }
+  gs.sort(function(a,b){ return a._t - b._t; }).forEach(function(x, i){ x.order = i + 1; });
+  return parseGolf({ id: 'demo', name: 'Masters Tournament (demo)', competitions: [{ status: { type: { state: done ? 'post' : 'in', completed: done } }, competitors: gs }] });
+}
+
+/* ======================= Anderson Cup order ======================= */
+/* Same scoring as levimcneely.com/ncaa: points per round (+ seed bonus), ties by the title-game total, then max possible. */
+function andersonCup(){
+  if (TEST && !QS.has('ac')) return Promise.resolve(demoAc());
+  var url = (ACFG.apiUrl || '').trim();
+  if (!url) return Promise.resolve({ status: 'none' });
+  return Promise.all([
+    fetch(url).then(function(r){ return r.json(); }),
+    fetch(NCAA_URL).then(function(r){ return r.json(); }).catch(function(){ return { events: [] }; })
+  ]).then(function(res){ return acStandings(res[0], res[1]); }).catch(function(){ return { status: 'error' }; });
+}
+function acStandings(st, espn){
+  if (!st || !st.ok) return { status: 'error' };
+  var set = st.settings || {};
+  var regs = (Array.isArray(set.regions) ? set.regions : String(set.regions || ACFG.regions || 'East,South,West,Midwest').split(',')).map(function(x){ return String(x).trim(); });
+  var pts = (Array.isArray(set.points) ? set.points : String(set.points || '1,2,4,8,16,32').split(',')).map(Number);
+  var bonus = String(set.bonus || 'none').toLowerCase();
+  var PAIRS = [[1,16],[8,9],[5,12],[4,13],[6,11],[3,14],[7,10],[2,15]];
+  var GAMES = [], G = {};
+  [32,16,8,4,2,1].forEach(function(cnt, r){ for (var n = 0; n < cnt; n++){ var g = { id: 'r'+r+'-'+n, r: r }; if (r === 0){ var reg = Math.floor(n/8), k = n % 8; g.slots = [reg+'-'+PAIRS[k][0], reg+'-'+PAIRS[k][1]]; } else g.kids = ['r'+(r-1)+'-'+(2*n), 'r'+(r-1)+'-'+(2*n+1)]; GAMES.push(g); G[g.id] = g; } });
+  function an(s){ return String(s||'').toLowerCase().replace(/&/g,'and').replace(/\bsaint\b/g,'st').replace(/\bstate\b/g,'st').replace(/\buniversity\b|\bof\b|\bthe\b/g,'').replace(/[^a-z0-9]/g,''); }
+  var SLOTS = {}, LID = {}, LNM = {};
+  (st.teams || []).forEach(function(t){
+    var ri = regs.map(an).indexOf(an(t.region)), seed = parseInt(t.seed, 10);
+    if (ri < 0 || !(seed >= 1 && seed <= 16)) return;
+    var id = ri+'-'+seed, ref = { slot: id };
+    SLOTS[id] = SLOTS[id] || { seed: seed };
+    if (t.espn) LID[String(t.espn)] = ref;
+    LNM[an(t.name)] = ref; if (t.short) LNM[an(t.short)] = LNM[an(t.short)] || ref;
+  });
+  function seedOf(s){ return SLOTS[s] ? SLOTS[s].seed : parseInt(String(s).split('-')[1], 10); }
+  function key(a,b){ return a < b ? a+'|'+b : b+'|'+a; }
+  var EV = {};
+  ((espn && espn.events) || []).forEach(function(ev){
+    var comp = (ev.competitions || [])[0]; if (!comp) return;
+    var cs = comp.competitors || []; if (cs.length !== 2) return;
+    var refs = cs.map(function(c){ var t = c.team || {}; if (t.id && LID[String(t.id)]) return LID[String(t.id)]; var ns = [t.location, t.shortDisplayName, t.displayName, t.abbreviation, t.name]; for (var i = 0; i < ns.length; i++){ var h = ns[i] && LNM[an(ns[i])]; if (h) return h; } return null; });
+    if (!refs[0] || !refs[1] || refs[0].slot === refs[1].slot) return;
+    var done = !!(((comp.status || ev.status || {}).type || {}).completed);
+    EV[key(refs[0].slot, refs[1].slot)] = { done: done, win: cs[0].winner ? refs[0].slot : cs[1].winner ? refs[1].slot : null, total: (Number(cs[0].score)||0) + (Number(cs[1].score)||0) };
+  });
+  var R = {}, ELIM = {}, ov = st.results || {};
+  GAMES.forEach(function(g){
+    var p = g.r === 0 ? g.slots : [R[g.kids[0]] || null, R[g.kids[1]] || null];
+    if (!p[0] || !p[1]) return;
+    var w = null;
+    if (ov[g.id]){ var h = LNM[an(ov[g.id])]; if (h && p.indexOf(h.slot) >= 0) w = h.slot; }
+    if (!w){ var e = EV[key(p[0],p[1])]; if (e && e.done && e.win) w = e.win; }
+    if (w){ R[g.id] = w; ELIM[p[0] === w ? p[1] : p[0]] = g.r; }
+    if (g.id === 'r5-0'){ var fe = EV[key(p[0],p[1])]; G.titleTotal = fe && fe.done ? fe.total : null; }
+  });
+  var titleTotal = st.titleTotal != null && st.titleTotal !== '' ? Number(st.titleTotal) : (G.titleTotal != null ? G.titleTotal : null);
+  function val(r, s){ var p = pts[r] || 0, sd = seedOf(s) || 0; return bonus === 'add' ? p + sd : bonus === 'multiply' ? p * sd : p; }
+  var decided = GAMES.filter(function(g){ return R[g.id]; }).length;
+  var rows = (st.entries || []).map(function(e){
+    var pk = e.picks || {}, o = { e: e, pts: 0, max: 0 }, poss = 0;
+    GAMES.forEach(function(g){ var p = pk[g.id], w = R[g.id]; if (!p) return; if (w){ if (p === w) o.pts += val(g.r, p); } else if (ELIM[p] == null) poss += val(g.r, p); });
+    o.max = o.pts + poss;
+    o.tbDiff = titleTotal != null && e.tb !== '' && e.tb != null ? Math.abs(Number(e.tb) - titleTotal) : null;
+    return o;
+  });
+  rows.sort(function(a,b){
+    if (b.pts !== a.pts) return b.pts - a.pts;
+    if (a.tbDiff != null || b.tbDiff != null){ var x = a.tbDiff == null ? 1e9 : a.tbDiff, y = b.tbDiff == null ? 1e9 : b.tbDiff; if (x !== y) return x - y; }
+    if (b.max !== a.max) return b.max - a.max;
+    return String(a.e.name).localeCompare(String(b.e.name));
+  });
+  rows.forEach(function(r, i){ var pv = rows[i-1]; r.rank = pv && pv.pts === r.pts && pv.tbDiff === r.tbDiff ? pv.rank : i + 1; });
+  return toOrder(rows, { decided: decided, locked: !!st.locked });
+}
+/* Each person goes by their best bracket. Anyone without one picks last, in the usual list order. */
+function ownerMatches(player, owner){
+  var o = norm(owner), first = norm(String(owner||'').trim().split(/\s+/)[0]);
+  var names = [player].concat((CFG.andersonCupNames || {})[player] || []);
+  return names.some(function(n){ var k = norm(n); return k === o || k === first; });
+}
+function toOrder(rows, meta){
+  var info = {}, ordr = [];
+  rows.forEach(function(r, i){
+    var p = players().filter(function(pl){ return !info[pl] && ownerMatches(pl, r.e.owner); })[0];
+    if (p){ info[p] = { rank: r.rank, pts: r.pts, bracket: r.e.name, idx: i }; ordr.push(p); }
+  });
+  players().forEach(function(p){ if (!info[p]){ info[p] = { none: true }; ordr.push(p); } });
+  var final = meta.decided >= 63;
+  if (!meta.locked) return { status: 'pre', order: [], info: {}, decided: 0 };
+  return { status: final ? 'final' : meta.locked ? 'live' : 'pre', order: ordr, info: info, decided: meta.decided };
+}
+function demoAc(){
+  var rand = rng(27), pl = players().slice(), rows = [];
+  pl.forEach(function(p, i){ if (i !== 6) rows.push({ e: { owner: p, name: p + '’s bracket' }, pts: Math.round(40 + rand() * 120) }); });
+  rows.sort(function(a,b){ return b.pts - a.pts; });
+  rows.forEach(function(r, i){ var pv = rows[i-1]; r.rank = pv && pv.pts === r.pts ? pv.rank : i + 1; });
+  return toOrder(rows, { decided: 63, locked: true });
+}
+function maybeSetOrder(){
+  if (!S.ac || S.ac.status !== 'final' || serverOrder().length || picks().length || !S.server) return Promise.resolve();
+  return api({ action: 'setOrder', order: S.ac.order, source: 'the final Anderson Cup standings' }).then(function(j){ if (j && j.ok) return fetchServer(); });
+}
+
+/* ======================= views ======================= */
+function scoreBox(n){ return '<span class="sc '+parCls(n)+'">'+parStr(n)+'</span>'; }
+function golferCell(x, sub){
+  var hs = x && /^\d+$/.test(x.id) && x.id.length < 9 ? '<img class="hs" src="https://a.espncdn.com/combiner/i?img=/i/headshots/golf/players/full/'+esc(x.id)+'.png&w=96&h=70" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : '';
+  var fl = x && x.flag ? '<img class="fl" src="'+esc(x.flag)+'" alt="" loading="lazy" onerror="this.remove()">' : '';
+  return '<div class="gname">'+hs+fl+'<div style="min-width:0"><div class="nm">'+esc(x ? x.name : '—')+'</div>'+(sub ? '<small>'+sub+'</small>' : '')+'</div></div>';
+}
+function familyRows(B){
+  var rows = picks().map(function(p){ return { p: p, g: golferFor(B, p) }; });
+  rows.sort(function(a,b){
+    var ra = a.g ? a.g.rank : 1e6, rb = b.g ? b.g.rank : 1e6;
+    if (ra !== rb) return ra - rb;
+    if (B && B.done && a.g && b.g){
+      var la = a.g.r[3] && a.g.r[3].strokes, lb = b.g.r[3] && b.g.r[3].strokes;
+      if (la != null && lb != null && la !== lb) return la - lb;   // better final round
+      return b.p.n - a.p.n;                                        // then the later pick
+    }
+    return a.p.n - b.p.n;
+  });
+  rows.forEach(function(r, i){
+    var pv = rows[i-1];
+    var same = pv && pv.g && r.g && pv.g.rank === r.g.rank && !(B && B.done);
+    r.place = same ? pv.place : i + 1;
+    r.tie = !!same; if (same) pv.tie = true;
+  });
+  return rows;
+}
+function viewBoard(){
+  var B = board();
+  var h = '<h2>Leaderboard</h2>';
+  if (!picks().length){
+    h += '<p class="lede">No picks yet. '+(phase() === 'pre' ? 'Picking opens '+esc(whenET(openAt()))+', after Thursday’s round.' : 'Head to Picks.')+'</p>';
+  } else {
+    var fam = familyRows(B);
+    var note = !B ? 'Scores show up here once the tournament is on ESPN.' : B.done ? 'Final. Closest to the green jacket takes the flag.' : B.round ? 'Round '+B.round+(B.live ? ', live' : '')+'. Updates every minute.' : 'Waiting on the first tee shot.';
+    h += '<p class="lede">'+esc(note)+'</p>';
+    h += '<div class="board"><div class="board-hd"><b>The Family</b><span>'+fam.length+' picks</span></div><div class="tblwrap"><table><thead><tr><th class="pos">#</th><th>Who</th><th>Golfer</th><th class="ctr">Pos</th><th class="ctr">To par</th><th class="ctr hide-n">Today</th><th class="ctr">Thru</th></tr></thead><tbody>';
+    fam.forEach(function(r, i){
+      var g = r.g;
+      var lead = i === 0 && g && !g.gone && B && B.started;
+      h += '<tr class="'+(lead?'lead ':'')+(g && g.gone?'mc ':'')+(S.me === r.p.player?'me':'')+'"><td class="pos">'+(r.tie?'T':'')+r.place+'</td><td class="who">'+esc(r.p.player)+(lead ? ' <span class="chip y">'+(B.done ? 'Flag' : 'Leader')+'</span>' : '')+'</td>';
+      h += '<td>'+golferCell(g || { name: r.p.golfer, id: r.p.id }, 'Pick '+r.p.n+(r.p.how === 'auto-pick list' ? ' · auto' : ''))+'</td>';
+      h += '<td class="ctr pos">'+(g ? esc(g.pos) : '—')+'</td><td class="ctr">'+(g && !g.out ? scoreBox(g.toPar) : '—')+'</td><td class="ctr hide-n">'+(g && g.today != null ? '<span class="'+(g.today<0?'ru':g.today>0?'ro':'')+'">'+parStr(g.today)+'</span>' : '')+'</td><td class="ctr">'+(g ? esc(g.thru) : '')+'</td></tr>';
+    });
+    h += '</tbody></table></div></div>';
+  }
+  if (B){
+    var who = {}; picks().forEach(function(p){ var g = golferFor(B, p); if (g) who[g.id] = p.player; });
+    h += '<div class="board"><div class="board-hd"><b>Leaders</b><span>'+esc(B.name || 'Masters Tournament')+'</span></div><div class="tblwrap"><table><thead><tr><th class="pos">Pos</th><th>Player</th><th class="ctr">To par</th><th class="ctr hide-n">Today</th><th class="ctr">Thru</th>';
+    for (var k = 1; k <= 4; k++) h += '<th class="num hide-n">R'+k+'</th>';
+    h += '</tr></thead><tbody>';
+    B.list.forEach(function(x){
+      h += '<tr class="'+(x.gone?'mc':'')+'"><td class="pos">'+esc(x.pos)+'</td><td>'+golferCell(x, who[x.id] ? '<span class="chip">'+esc(who[x.id])+'</span>' : '')+'</td><td class="ctr">'+(x.out ? '' : scoreBox(x.toPar))+'</td><td class="ctr hide-n">'+(x.today != null ? '<span class="'+(x.today<0?'ru':x.today>0?'ro':'')+'">'+parStr(x.today)+'</span>' : '')+'</td><td class="ctr">'+esc(x.thru)+'</td>';
+      for (var k = 0; k < 4; k++) h += '<td class="num hide-n">'+(x.r[k] && x.r[k].holes >= 18 && x.r[k].strokes ? x.r[k].strokes : '')+'</td>';
+      h += '</tr>';
+    });
+    h += '</tbody></table></div></div>';
+  }
+  return h;
+}
+
+function acLine(p){
+  var i = S.ac && S.ac.info && S.ac.info[p];
+  if (!i) return '';
+  if (i.none) return 'No Anderson Cup bracket';
+  return 'Anderson Cup '+ord(i.rank)+' · '+i.pts+' pts';
+}
+function orderCard(){
+  var ph = phase(), up = onClock(), o = order(), so = serverOrder().length;
+  var head = so ? 'Picking order' : S.ac && S.ac.status === 'final' ? 'Picking order' : 'Projected order';
+  var sub = so ? (S.server.orderNote ? esc(S.server.orderNote.replace(/\. Edit any time\.?$/,'')) : 'Set by the Anderson Cup') :
+    !S.ac || S.ac.status === 'none' ? 'Set by the final Anderson Cup standings' :
+    S.ac.status === 'error' ? 'Couldn’t load the Anderson Cup' :
+    S.ac.status === 'final' ? 'From the final Anderson Cup standings' :
+    S.ac.status === 'live' ? 'If the Anderson Cup ended today · '+S.ac.decided+' of 63 games' : 'Set when the Anderson Cup ends';
+  var h = '<div class="board order"><div class="board-hd"><b>'+head+'</b><span>'+sub+'</span></div>';
+  if (!o.length) return h + '<p class="pad muted">The order fills in from the Anderson Cup standings once that bracket challenge is underway. Levi can also set it on the Settings tab of the Sheet.</p></div>';
+  h += '<table><tbody>';
+  o.forEach(function(p, i){
+    var pk = pickOf(p);
+    h += '<tr class="'+(p === up && ph === 'open' ? 'up ' : '')+(S.me === p ? 'me' : '')+'"><td class="n">'+(i+1)+'</td><td><div class="who">'+esc(p)+'</div><div class="ac">'+esc(acLine(p))+'</div></td><td class="num">'+
+      (pk ? '<b>'+esc(pk.golfer)+'</b>'+(pk.how === 'auto-pick list' ? '<br><span class="ac">from auto-pick list</span>' : '') :
+       p === up && ph === 'open' ? '<span class="chip y">On the clock</span>' :
+       S.server && S.server.queues && S.server.queues[p] ? '<span class="chip g">Auto-pick list ready</span>' : '')+'</td></tr>';
+  });
+  return h + '</tbody></table></div>';
+}
+function namePicker(){
+  var h = '<div class="names" role="group" aria-label="Who are you?">';
+  players().forEach(function(p){ h += '<button type="button" data-me="'+esc(p)+'" aria-pressed="'+(S.me === p)+'" class="'+(pickOf(p)?'done':'')+'">'+esc(p)+'</button>'; });
+  return h + '</div>';
+}
+function takenBy(B, x){
+  var t = null; picks().forEach(function(p){ if ((p.id && p.id === x.id) || norm(p.golfer) === norm(x.name)) t = p.player; }); return t;
+}
+function fieldTable(B, mode){
+  var q = (S.q[S.me] || []), qids = q.map(function(x){ return x.id; });
+  var list = B.list.filter(function(x){ return !x.out && (!S.search || norm(x.name).indexOf(norm(S.search)) >= 0); });
+  var h = '<input class="search" id="search" type="search" placeholder="Find a golfer" value="'+esc(S.search)+'" autocomplete="off">';
+  h += '<div class="board fld"><table><thead><tr><th class="pos">Pos</th><th>Golfer</th><th class="ctr">R1</th><th class="ctr">To par</th><th></th></tr></thead><tbody>';
+  list.forEach(function(x){
+    var by = takenBy(B, x);
+    var act = by ? '<span class="chip g">'+esc(by)+'</span>' :
+      mode === 'pick' ? '<button class="btn sm y" data-take="'+esc(x.id)+'">Take</button>' :
+      mode === 'queue' ? (qids.indexOf(x.id) >= 0 ? '<span class="chip">On list</span>' : '<button class="btn sm ghost" data-q="'+esc(x.id)+'"'+(q.length >= MAXQ ? ' disabled' : '')+'>+ List</button>') : '';
+    h += '<tr class="'+(by?'taken':'')+'"><td class="pos">'+esc(x.pos)+'</td><td>'+golferCell(x)+'</td><td class="ctr">'+(x.r1 || '')+'</td><td class="ctr">'+scoreBox(x.toPar)+'</td><td class="num">'+act+'</td></tr>';
+  });
+  if (!list.length) h += '<tr><td colspan="5" class="muted">No golfers match.</td></tr>';
+  return h + '</tbody></table></div>';
+}
+function queueCard(B){
+  var q = S.q[S.me] || [];
+  var h = '<div class="board"><div class="board-hd"><b>'+esc(S.me)+'’s auto-pick list</b><span>'+q.length+' of '+MAXQ+'</span></div>';
+  h += '<p class="pad" style="margin:0;padding-bottom:6px">Not going to be around when you’re up? List your golfers in order. When your turn comes, the site takes the first one still on the board.</p>';
+  if (q.length){
+    h += '<ul class="qlist">';
+    q.forEach(function(x, i){
+      var gone = B && takenBy(B, x);
+      h += '<li class="'+(gone?'gone':'')+'"><span class="nm">'+esc(x.name)+(gone ? ' <span class="chip g">'+esc(gone)+'</span>' : '')+'</span><button type="button" class="x" data-qup="'+i+'" aria-label="Move up"'+(i?'':' disabled')+'>↑</button><button type="button" class="x" data-qdel="'+i+'" aria-label="Remove">✕</button></li>';
+    });
+    h += '</ul>';
+  } else h += '<p class="pad muted" style="margin:0">Nobody listed yet. Add golfers from the field.</p>';
+  h += '<div class="pad" style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="qsave">Save list</button></div></div>';
+  return h;
+}
+function viewDraft(){
+  var ph = phase(), B = board(), up = onClock(), h = '<h2>Picks</h2>';
+  if (ph === 'pre'){
+    h += '<p class="lede">After Thursday’s round, everyone picks one golfer, one at a time, in Anderson Cup order. No two people can have the same golfer. Picking opens <b>'+esc(whenET(openAt()))+'</b> and closes when Friday’s round starts.</p>';
+    return h + '<div class="grid2"><div>'+orderCard()+'</div><div>'+(B ? '<h3 style="margin-top:0">The field</h3>'+fieldTable(B, 'view') : '<div class="board"><div class="board-hd"><b>The field</b></div><p class="pad muted" style="margin:0">The field and Thursday’s scores show up here Masters week.</p></div>')+'</div></div>';
+  }
+  if (ph === 'locked'){
+    h += '<p class="lede">Picks are in. Friday’s round has started. Follow along on the Leaderboard.</p>';
+    return h + '<div class="grid2"><div>'+orderCard()+'</div><div></div></div>';
+  }
+  // open
+  if (!serverOrder().length){
+    h += '<div class="banner">Waiting on the picking order. It comes from the final Anderson Cup standings, and Levi can set it on the Sheet.</div>';
+    return h + orderCard();
+  }
+  var total = serverOrder().length, n = picks().length;
+  h += up ? '<div class="clock"><div><div class="lbl">On the clock · pick '+(n+1)+' of '+total+'</div><div class="nm">'+esc(up)+'</div></div><div class="meta">Closes '+esc(whenET(lockAt()))+'</div></div>'
+          : '<div class="clock"><div><div class="lbl">All '+total+' picks are in</div><div class="nm">See you Friday</div></div></div>';
+  h += '<p style="margin:0 0 4px;font-weight:700">Who are you?</p>' + namePicker();
+  h += '<div class="grid2"><div>'+orderCard()+'</div><div>';
+  if (!B){ h += '<div class="banner">The field isn’t loading from ESPN right now. Try again in a minute.</div>'; return h + '</div></div>'; }
+  if (!S.me) h += '<p class="muted">Tap your name above to pick.</p>' + fieldTable(B, 'view');
+  else if (pickOf(S.me)) h += '<div class="banner">'+esc(S.me)+' has <b>'+esc(pickOf(S.me).golfer)+'</b>.</div>' + fieldTable(B, 'view');
+  else if (S.me === up) h += '<h3 style="margin-top:0">You’re up, '+esc(S.me)+'</h3><p class="muted" style="margin:0 0 10px">Sorted by Thursday’s leaderboard.</p>' + fieldTable(B, 'pick');
+  else h += queueCard(B) + fieldTable(B, 'queue');
+  return h + '</div></div>';
+}
+
+function viewHistory(){
+  var hist = ((S.server && S.server.history) || DEMO_HISTORY).slice().sort(function(a,b){ return a.year - b.year; });
+  var B = board(), fam = B && picks().length ? familyRows(B) : [];
+  var cur = null;
+  if (!hist.some(function(r){ return r.year === YEAR; }) && fam.length && fam[0].g && B.started){
+    var g = fam[0].g;
+    cur = { year: YEAR, winner: fam[0].p.player + (fam[0].tie ? ' (tied)' : ''), golfer: g.name, finish: B.done ? (g.posN === 1 ? 'Won' : ord(g.posN)) : 'Leading · ' + g.pos, live: !B.done };
+  }
+  var all = cur ? hist.concat([cur]) : hist;
+  var h = '<h2>The Flag</h2><p class="lede">Every year’s winner goes on the 2014 flag. Here’s who’s on it.</p><div class="flag"><ol>';
+  all.forEach(function(r){
+    var fin = String(r.finish || '');
+    h += '<li class="'+(r.live?'live':'')+'"><span class="yr">'+r.year+'</span><span><span class="win">'+(r.winner ? esc(r.winner) : '<span class="blank">Name to fill in</span>')+'</span> <span class="gl">– '+esc(r.golfer)+'</span>'+(r.note ? '<span class="note">'+esc(r.note)+'</span>' : '')+'</span><span class="fin'+(/^won$|^1/i.test(fin)?'':' nw')+'">'+esc(fin)+'</span></li>';
+  });
+  h += '</ol></div>';
+  var t = {};
+  hist.forEach(function(r){ if (r.winner) t[r.winner] = (t[r.winner] || 0) + 1; });
+  var golfers = {}; hist.forEach(function(r){ if (r.golfer) golfers[r.golfer] = (golfers[r.golfer] || 0) + 1; });
+  var top = Object.keys(t).sort(function(a,b){ return t[b] - t[a] || a.localeCompare(b); });
+  var tg = Object.keys(golfers).sort(function(a,b){ return golfers[b] - golfers[a]; })[0];
+  var picked1 = hist.filter(function(r){ return /^won$|^1/i.test(r.finish || ''); }).length;
+  h += '<h3>Most flags</h3><div class="tally">';
+  top.forEach(function(n){ h += '<div><b>'+t[n]+'</b><span>'+esc(n)+'</span></div>'; });
+  h += '</div><div class="tally">';
+  if (tg) h += '<div><b>'+golfers[tg]+'</b><span>flags for '+esc(tg)+'</span></div>';
+  h += '<div><b>'+picked1+' of '+hist.length+'</b><span>years the flag went to the champion’s picker</span></div></div>';
+  return h;
+}
+
+function viewRules(){
+  return '<h2>Rules</h2><div class="rules">'+
+    '<p><b>The goal:</b> pick the golfer who finishes closest to the top. Best finish takes the flag.</p>'+
+    '<ol>'+
+      '<li><b>One golfer each.</b> Nobody can take a golfer someone else already has.</li>'+
+      '<li><b>Anderson Cup order.</b> The Anderson Cup winner picks first, then 2nd place, and so on. Each person goes by their best bracket. Anyone without a bracket picks last.</li>'+
+      '<li><b>Pick after Thursday.</b> Picking opens '+esc(whenET(openAt()))+', after the first round, and closes '+esc(whenET(lockAt()))+', when Friday’s round starts. You get to see Thursday’s scores before you choose.</li>'+
+      '<li><b>No logins.</b> Tap your name and pick. When you’re on the clock, the field is sorted by Thursday’s leaderboard.</li>'+
+      '<li><b>Can’t be there?</b> Set up an auto-pick list. When your turn comes, the site takes the first golfer on your list who’s still available. Other people can see that you have a list, but not who’s on it.</li>'+
+      '<li><b>Scoring.</b> Live from ESPN. A golfer who misses the cut ranks below everyone who made it (by 36-hole score), and a withdrawal ranks last.</li>'+
+      '<li><b>Ties.</b> If two golfers tie, the one with the better Sunday round wins. Still tied? The person who picked later wins, since they had fewer golfers to choose from. A playoff loser finishes 2nd.</li>'+
+    '</ol>'+
+    '<p class="muted">Levi runs the Sheet behind this page: he can fix the order, make a pick for someone, or undo one.</p></div>';
+}
+
+/* ======================= render ======================= */
+function renderStatus(){
+  var ph = phase(), B = board(), el = $('#status'), live = false, txt;
+  if (B && B.done) txt = 'Final';
+  else if (B && B.live && ph === 'locked'){ txt = 'Round ' + B.round + ' · live'; live = true; }
+  else if (ph === 'open'){ var u = onClock(); txt = u ? 'Picking now · ' + u + ' is up' : 'All picks are in'; live = !!u; }
+  else if (ph === 'pre') txt = 'Picks open ' + whenET(openAt());
+  else txt = 'Picks are in';
+  if (TEST) txt += ' · test mode';
+  el.innerHTML = '<span class="dot'+(live?' live':'')+'"></span><span>'+esc(txt)+'</span>';
+}
+function defaultTab(){
+  var ph = phase();
+  return ph === 'locked' && picks().length ? 'board' : 'draft';
+}
+function render(){
+  if (!S.tab) S.tab = defaultTab();
+  document.querySelectorAll('nav.tabs button').forEach(function(b){ b.setAttribute('aria-selected', String(b.dataset.tab === S.tab)); });
+  var h = S.err ? '<div class="banner err">'+esc(S.err)+'</div>' : '';
+  if (TEST) h += '<div class="banner">Test mode: a demo field and order, saved on this device only. Try <a href="?open">?open</a> (picking window) or <a href="?locked&round=3">?locked&amp;round=3</a> (live scoring).</div>';
+  h += ({ board: viewBoard, draft: viewDraft, history: viewHistory, rules: viewRules })[S.tab]();
+  var focus = document.activeElement && document.activeElement.id === 'search';
+  $('#main').innerHTML = h;
+  if (focus){ var s = $('#search'); s.focus(); s.setSelectionRange(s.value.length, s.value.length); }
+  renderStatus();
+}
+
+/* ======================= actions ======================= */
+function fieldGolfer(id){ var B = board(); return B ? B.byId[id] : null; }
+function confirmPick(x){
+  var f = $('#dlgf');
+  f.innerHTML = '<div class="dlg-hd">Take '+esc(x.name)+'?</div><div class="dlg-bd">'+golferCell(x, 'Thursday: '+esc(x.pos)+' · '+parStr(x.toPar))+'<p style="margin:12px 0 0">This is '+esc(S.me)+'’s pick, and it’s final.</p></div><div class="dlg-ft"><button class="btn ghost" value="no">Not yet</button><button class="btn y" value="yes">Take him</button></div>';
+  var d = $('#dlg');
+  d.onclose = function(){
+    if (d.returnValue !== 'yes') return;
+    api({ action: 'pick', player: S.me, golfer: { id: x.id, name: x.name } }).then(function(j){
+      if (!j.ok){ toast(j.error || 'Couldn’t save that pick.'); }
+      else toast(S.me + ' takes ' + x.name + '.');
+      return fetchServer().then(render);
+    });
+  };
+  d.returnValue = ''; d.showModal();
+}
+document.addEventListener('click', function(e){
+  var t = e.target.closest('button, a'); if (!t) return;
+  if (t.dataset.tab){ S.tab = t.dataset.tab; history.replaceState(null, '', '#' + S.tab); render(); window.scrollTo({ top: $('nav.tabs').offsetTop }); return; }
+  if (t.dataset.me){ S.me = S.me === t.dataset.me ? '' : t.dataset.me; store('me', S.me); if (S.me && !S.q[S.me]) S.q[S.me] = load('q_' + S.me) || []; render(); return; }
+  if (t.dataset.take){ var x = fieldGolfer(t.dataset.take); if (x) confirmPick(x); return; }
+  if (t.dataset.q){ var g = fieldGolfer(t.dataset.q), q = S.q[S.me] || (S.q[S.me] = []); if (g && q.length < MAXQ && !q.some(function(y){ return y.id === g.id; })){ q.push({ id: g.id, name: g.name }); store('q_'+S.me, q); render(); } return; }
+  if (t.dataset.qdel){ S.q[S.me].splice(Number(t.dataset.qdel), 1); store('q_'+S.me, S.q[S.me]); render(); return; }
+  if (t.dataset.qup){ var i = Number(t.dataset.qup), l = S.q[S.me]; if (i > 0){ var tmp = l[i-1]; l[i-1] = l[i]; l[i] = tmp; store('q_'+S.me, l); render(); } return; }
+  if (t.id === 'qsave'){
+    t.disabled = true;
+    api({ action: 'queue', player: S.me, golfers: S.q[S.me] || [] }).then(function(j){
+      toast(j.ok ? 'Saved. ' + (j.saved || 0) + ' golfer' + (j.saved === 1 ? '' : 's') + ' on ' + S.me + '’s list.' : (j.error || 'Couldn’t save.'));
+      return fetchServer().then(render);
+    });
+  }
+});
+document.addEventListener('input', function(e){ if (e.target.id === 'search'){ S.search = e.target.value; render(); } });
+
+/* ======================= boot ======================= */
+$('#yr').textContent = new Date().getFullYear();
+var hash = location.hash.replace('#','');
+if (['board','draft','history','rules'].indexOf(hash) >= 0) S.tab = hash;
+if (S.me) S.q[S.me] = load('q_' + S.me) || [];
+if (S.server) render();
+Promise.all([fetchServer(), fetchGolf(), andersonCup().then(function(a){ S.ac = a; })]).then(maybeSetOrder).then(render);
+
+function inTournament(){ var t = now(); return t > new Date(YEAR + '-04-08T07:00:00-04:00').getTime() && t < new Date(YEAR + '-04-12T03:00:00-04:00').getTime(); }
+function tick(){
+  var ph = phase(), p = [fetchServer()];
+  if (inTournament() || TEST) p.push(fetchGolf());
+  if (!serverOrder().length) p.push(andersonCup().then(function(a){ S.ac = a; }).then(maybeSetOrder));
+  Promise.all(p).then(function(){ if (!$('#dlg').open) render(); });
+  setTimeout(tick, ph === 'open' ? 15000 : inTournament() ? 60000 : 180000);
+}
+setTimeout(tick, 15000);
+document.addEventListener('visibilitychange', function(){ if (!document.hidden) Promise.all([fetchServer(), fetchGolf()]).then(function(){ if (!$('#dlg').open) render(); }); });
+})();
+</script>
+</body>
+</html>
