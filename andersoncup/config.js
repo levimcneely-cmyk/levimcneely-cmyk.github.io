@@ -2,7 +2,7 @@
 window.AC_CONFIG = {
   // Paste the Apps Script web app URL here (ends in /exec).
   // Left blank, the page runs in test mode: a demo field, and picks save on this device only.
-  apiUrl: "",
+  apiUrl: "https://script.google.com/macros/s/AKfycbyOtCSr5OHbRqSraGzua0JYmuhnnyEhiYvLiSQ0Je3Ky6FKr3CLU_B8G5h2G8vJu-Oy8A/exec",
 
   // Picks lock at the first Round of 64 tip-off: Thu Mar 18, 2027 (Eastern time; DST starts Mar 14).
   lockAt: "2027-03-18T12:00:00-04:00",
