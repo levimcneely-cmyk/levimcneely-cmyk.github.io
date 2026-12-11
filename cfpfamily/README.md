@@ -2,7 +2,9 @@
 
 A 2026–27 College Football Playoff bracket challenge for 16 of us (names live in config.js and backend/Code.gs).
 
-- `index.html`: the whole page, with no build step. Results and live scores come from ESPN's public scoreboard.
+- `index.html`: the whole page, with no build step. It's built iPhone-first: bottom tab bar, one round per page with swipe, autosave. On desktop it shows a two-sided CFP bracket with connector lines. Results, live scores, and box scores come from ESPN's public API.
+- `manifest.webmanifest`, `icon.svg`, `apple-touch-icon.png`, `icon-512.png`: home-screen install.
+- `social-card.png`: the preview card shown when the link is texted or shared.
 - `config.js`: the Apps Script URL, the lock time, and the player names.
 - `backend/Code.gs`: the Apps Script for the Google Sheet "CFP Family Bracket 2026-27" (levi@herdcoindy.com Drive).
 
