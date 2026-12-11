@@ -5,15 +5,13 @@
  *  1. In the "CFP Family Bracket 2026-27" Google Sheet: Extensions → Apps Script.
  *  2. Replace everything in Code.gs with this file and save.
  *  3. Run setup() once (approve the permissions prompt). It creates the tabs.
- *  4. Optional: put a 4-digit PIN next to each name on the Players tab.
- *     Blank PIN = anyone can save that person's picks.
- *  5. Deploy → New deployment → Web app. Execute as: Me. Who has access: Anyone.
- *  6. Copy the /exec URL into cfpfamily/config.js (apiUrl).
+ *  4. Deploy → New deployment → Web app. Execute as: Me. Who has access: Anyone.
+ *  5. Copy the /exec URL into cfpfamily/config.js (apiUrl).
  *  After editing this code later: Deploy → Manage deployments → edit → New version (keeps the URL).
  *
  * Tabs
  *  Picks    — one row per player, written by the site. Don't edit by hand unless fixing something.
- *  Players  — Player | PIN
+ *  Players  — the list of names (edit PLAYERS below to change who can play)
  *  Results  — Game | Winner  (manual override; ESPN fills results automatically on the site)
  *             Game ids: r1a r1b r1c r1d qfa qfb qfc qfd sfa sfb fin
  *             Winner codes: UGA UTAH ND WAKE TEX TENN MIA BYU IU TTU IOWA BSU
@@ -36,9 +34,8 @@ function setup() {
     return sh;
   };
   tab('Picks', ['Player', 'Picks', 'Champion', 'Tiebreak', 'Updated']);
-  const players = tab('Players', ['Player', 'PIN']);
-  if (players.getLastRow() === 1) PLAYERS.forEach(p => players.appendRow([p, '']));
-  players.getRange('B:B').setNumberFormat('@');
+  const players = tab('Players', ['Player']);
+  if (players.getLastRow() === 1) PLAYERS.forEach(p => players.appendRow([p]));
   tab('Results', ['Game', 'Winner', 'Note']);
   const settings = tab('Settings', ['Key', 'Value']);
   if (settings.getLastRow() === 1) {
@@ -58,7 +55,6 @@ function doPost(e) {
   try { body = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false, error: 'Bad request' }); }
   const player = String(body.player || '');
   if (PLAYERS.indexOf(player) < 0) return out_({ ok: false, error: 'Unknown player' });
-  if (!pinOk_(player, body.pin)) return out_({ ok: false, error: 'pin', message: 'That PIN doesn’t match.' });
 
   if (body.action === 'load') {
     const row = findRow_(player);
@@ -104,8 +100,6 @@ function state_() {
     const g = String(r[0]).trim(), w = String(r[1]).trim().toUpperCase();
     if (GAME_IDS.indexOf(g) >= 0 && TEAM_CODES.indexOf(w) >= 0) results[g] = w;
   });
-  const pinPlayers = ss.getSheetByName('Players').getDataRange().getValues().slice(1)
-    .filter(r => String(r[1]).trim() !== '').map(r => r[0]);
   const tt = setting_('TitleTotal');
   return {
     ok: true,
@@ -113,8 +107,7 @@ function state_() {
     lockAt: lockAt_().toISOString(),
     picks,
     results,
-    titleTotal: tt === '' ? null : Number(tt),
-    pinPlayers
+    titleTotal: tt === '' ? null : Number(tt)
   };
 }
 
@@ -129,13 +122,6 @@ function setting_(key) {
   if (!sh) return '';
   const row = sh.getDataRange().getValues().find(r => r[0] === key);
   return row ? row[1] : '';
-}
-
-function pinOk_(player, pin) {
-  const row = SpreadsheetApp.getActive().getSheetByName('Players').getDataRange().getValues()
-    .find(r => r[0] === player);
-  const want = row ? String(row[1]).trim() : '';
-  return want === '' || String(pin || '').trim() === want;
 }
 
 function findRow_(player) {

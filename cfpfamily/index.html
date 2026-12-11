@@ -6,7 +6,7 @@
 <title>CFP Family Bracket · 2026–27</title>
 <meta name="description" content="The McNeely family College Football Playoff bracket challenge.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#14202b">
+<meta name="theme-color" content="#0a0a0b">
 <meta property="og:title" content="CFP Family Bracket">
 <meta property="og:description" content="Sixteen of us pick the 2026–27 College Football Playoff.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -17,10 +17,11 @@
 <style>
   @font-face{font-family:"Archivo";src:url(/fonts/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
   :root{
-    --ink:#14202b; --ink-2:#34434f; --muted:#5a6873;
-    --paper:#eef1f0; --sheet:#fff; --line:#cdd5d8; --line-2:#e3e8ea;
-    --signal:#e9bd37; --turf:#1f6b3a; --turf-2:#e3f1e7; --miss:#b3261e; --miss-2:#fbe9e7;
-    --wide:"wdth" 125; --semi:"wdth" 108;
+    --ink:#0a0a0b; --ink-2:#2b2d31; --muted:#686c73;
+    --paper:#eceded; --sheet:#fff; --line:#cfd1d4; --line-2:#e6e7e9;
+    --signal:#c9a54c; --chrome:linear-gradient(180deg,#ffffff 0%,#d9dce0 45%,#9da2a9 55%,#e6e8eb 100%);
+    --turf:#147a3c; --turf-2:#e2f3e8; --miss:#c0261d; --miss-2:#fbe8e6;
+    --wide:"wdth" 66; --semi:"wdth" 78;
     --ease:cubic-bezier(.2,.7,.2,1);
   }
   *{box-sizing:border-box}
@@ -33,27 +34,31 @@
 
   /* header */
   header.hd{background:var(--ink);color:#fff;position:relative;overflow:hidden}
-  header.hd::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),rgba(255,255,255,.06) calc(10% - 1px) 10%);pointer-events:none}
+  header.hd{background:radial-gradient(120% 140% at 85% 0%,#2a2c31 0%,#0a0a0b 55%)}
+  header.hd::before{content:"";position:absolute;right:-60px;top:-40px;width:360px;height:360px;border:28px solid rgba(255,255,255,.05);transform:rotate(45deg)}
+  header.hd::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--chrome)}
   .hd .wrap{position:relative;z-index:1;padding-top:18px;padding-bottom:22px}
-  .crumb{font-size:13px;color:#b9c4cc;text-decoration:none}
+  .crumb{font-size:13px;color:#9a9fa6;text-decoration:none}
   .crumb:hover{color:#fff}
-  .hd h1{margin:10px 0 2px;font-weight:800;font-variation-settings:var(--wide);font-size:clamp(30px,6vw,56px);line-height:.95;letter-spacing:-.01em}
-  .hd h1 b{color:var(--signal);font-weight:800}
-  .sub{color:#c9d3da;font-size:15px;margin:6px 0 0}
-  .status{display:inline-flex;align-items:center;gap:8px;margin-top:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);padding:6px 12px;border-radius:999px;font-size:14px}
-  .dot{width:9px;height:9px;border-radius:50%;background:var(--signal)}
+  .hd h1{margin:12px 0 4px;font-weight:900;font-variation-settings:var(--wide);font-size:clamp(40px,8vw,76px);line-height:.88;letter-spacing:.005em;text-transform:uppercase}
+  .hd h1 b{font-weight:900;background:var(--chrome);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .kicker{display:block;margin-top:14px;font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--signal)}
+  .sub{color:#b8bcc2;font-size:15px;margin:8px 0 0;text-transform:uppercase;letter-spacing:.08em;font-weight:700;font-variation-settings:var(--semi)}
+  .status{display:inline-flex;align-items:center;gap:8px;margin-top:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);padding:6px 12px;border-radius:4px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+  .dot{width:9px;height:9px;border-radius:50%;background:#c4c8cd}
   .dot.live{background:#4ade80;animation:pulse 1.6s infinite}
   @keyframes pulse{50%{opacity:.35}}
 
-  nav.tabs{position:sticky;top:0;z-index:5;background:var(--sheet);border-bottom:1px solid var(--line)}
+  nav.tabs{position:sticky;top:0;z-index:5;background:var(--ink);box-shadow:0 2px 0 rgba(0,0,0,.08)}
   nav.tabs .wrap{display:flex;gap:4px}
-  nav.tabs button{background:none;border:0;padding:14px 12px 12px;white-space:nowrap;font-weight:700;font-variation-settings:var(--semi);color:var(--muted);border-bottom:3px solid transparent;cursor:pointer}
-  nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--signal)}
+  nav.tabs button{background:none;border:0;padding:14px 12px 12px;white-space:nowrap;font-weight:800;font-variation-settings:var(--semi);color:#8d9198;border-bottom:3px solid transparent;cursor:pointer;text-transform:uppercase;letter-spacing:.06em;font-size:15px}
+  nav.tabs button:hover{color:#fff}
+  nav.tabs button[aria-selected=true]{color:#fff;border-bottom-color:#fff}
 
   main{padding:22px 0 30px}
-  .banner{background:#fff7dc;border:1px solid #ecd58a;padding:10px 14px;border-radius:10px;font-size:14px;margin-bottom:16px}
+  .banner{background:#f4f1e6;border:1px solid #dccf9f;padding:10px 14px;border-radius:4px;font-size:14px;margin-bottom:16px}
   .banner.err{background:var(--miss-2);border-color:#f0b7b1}
-  h2{font-variation-settings:var(--wide);font-weight:800;font-size:22px;margin:0 0 12px}
+  h2{font-variation-settings:var(--wide);font-weight:900;font-size:30px;line-height:1;margin:0 0 12px;text-transform:uppercase;letter-spacing:.01em}
   .muted{color:var(--muted)}
 
   /* who */
@@ -61,28 +66,32 @@
   .who button{background:var(--sheet);border:2px solid var(--line);border-radius:12px;padding:10px 6px;cursor:pointer;text-align:center;font-weight:800;font-variation-settings:var(--semi);font-size:16px;transition:border-color .15s,transform .15s}
   .who button small{display:block;font-weight:500;font-size:11.5px;color:var(--muted);font-variation-settings:normal;margin-top:2px}
   .who button:hover{transform:translateY(-1px)}
-  .who button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:#fff}
-  .who button[aria-pressed=true] small{color:#c9d3da}
+  .who button{text-transform:uppercase;letter-spacing:.03em;font-weight:900;border-radius:6px}
+  .who button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:#fff;box-shadow:inset 0 -3px 0 #c4c8cd}
+  .who button[aria-pressed=true] small{color:#b8bcc2}
+  .who button small{text-transform:none;letter-spacing:0}
 
   /* bracket */
   .bracket{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:stretch}
   .round{display:flex;flex-direction:column}
-  .round h3{margin:0 0 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .round h3{margin:0 0 8px;font-size:17px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink);font-weight:900;font-variation-settings:var(--wide);border-bottom:3px solid var(--ink);padding-bottom:4px}
+  .round h3 span{font-variation-settings:normal;font-size:12px;color:var(--muted);padding-top:4px}
   .round h3 span{float:right;letter-spacing:0;text-transform:none;font-weight:600}
   .games{display:flex;flex-direction:column;justify-content:space-around;gap:10px;flex:1}
-  .game{background:var(--sheet);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-  .game .meta{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--muted);padding:6px 10px;border-bottom:1px solid var(--line-2);white-space:nowrap}
-  .game .meta b{color:var(--ink-2);font-weight:700;overflow:hidden;text-overflow:ellipsis}
+  .game{background:var(--sheet);border:1px solid var(--line);border-radius:4px;overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.04)}
+  .game .meta{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:#a9adb3;padding:6px 10px;background:var(--ink);white-space:nowrap;text-transform:uppercase;letter-spacing:.04em}
+  .game .meta b{color:#fff;font-weight:800;overflow:hidden;text-overflow:ellipsis}
   .slot{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;padding:9px 10px;text-align:left;min-height:46px;position:relative}
   .slot+.slot{border-top:1px solid var(--line-2)}
   button.slot{cursor:pointer}
   button.slot:hover:not(:disabled){background:#f6f8f8}
   .slot:disabled{cursor:default}
-  .slot .seed{font-size:12px;color:var(--muted);width:16px;text-align:right;font-variant-numeric:tabular-nums}
+  .slot .seed{font-size:11px;font-weight:800;color:#fff;background:#3a3d42;min-width:20px;height:20px;line-height:20px;border-radius:3px;text-align:center;font-variant-numeric:tabular-nums}
+  .slot.tbd .seed{background:none}
   .slot img{width:24px;height:24px;object-fit:contain;flex:none}
-  .slot .nm{font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .slot .nm{font-weight:800;text-transform:uppercase;letter-spacing:.02em;font-variation-settings:var(--semi);font-size:16px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .slot .sc{font-weight:800;font-variant-numeric:tabular-nums}
-  .slot.tbd .nm{color:#9aa6ae;font-weight:500;font-style:italic}
+  .slot.tbd .nm{color:#9a9ea5;font-weight:500;font-style:italic;text-transform:none;font-size:14px;font-variation-settings:normal;letter-spacing:0}
   .slot.pick{background:linear-gradient(90deg,var(--tc,#14202b) 0 5px,#f3f6f7 5px)}
   .slot.pick .nm::after{content:"  ✓";color:var(--ink-2)}
   .slot.hit{background:linear-gradient(90deg,var(--turf) 0 5px,var(--turf-2) 5px)}
@@ -94,46 +103,52 @@
   .actual{font-size:11.5px;color:var(--muted);padding:5px 10px;border-top:1px dashed var(--line-2);background:#fafbfb}
   .actual.live{color:#137a3a;font-weight:700}
 
-  .champ{margin-top:18px;display:grid;grid-template-columns:1fr auto;gap:14px;align-items:end;background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:16px}
-  .champ .big{display:flex;align-items:center;gap:12px;font-weight:800;font-variation-settings:var(--wide);font-size:24px}
+  .champ{margin-top:22px;display:grid;grid-template-columns:1fr auto;gap:14px;align-items:end;background:radial-gradient(120% 160% at 90% 0%,#2a2c31,#0a0a0b 60%);color:#fff;border-radius:6px;padding:18px 20px;border-bottom:4px solid #c4c8cd}
+  .champ .muted{color:#a9adb3!important;text-transform:uppercase;letter-spacing:.12em;font-weight:800}
+  .champ .big{display:flex;align-items:center;gap:12px;font-weight:900;font-variation-settings:var(--wide);font-size:40px;text-transform:uppercase;line-height:1}
+  .champ .big img{background:#fff;border-radius:50%;padding:4px}
+  .champ label{color:#a9adb3!important}
   .champ .big img{width:44px;height:44px}
   .champ label{font-size:13px;color:var(--muted);display:block;margin-bottom:4px}
-  .champ input{font:inherit;font-weight:700;width:120px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:18px}
+  .champ input{font:inherit;font-weight:800;width:120px;padding:10px 12px;border:0;border-radius:4px;font-size:20px}
   .savebar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
-  .btn{background:var(--ink);color:#fff;border:0;border-radius:12px;padding:13px 20px;font-weight:800;font-variation-settings:var(--semi);cursor:pointer;font-size:16px}
+  .btn{background:var(--ink);color:#fff;border:0;border-radius:4px;padding:14px 24px;font-weight:900;font-variation-settings:var(--semi);cursor:pointer;font-size:17px;text-transform:uppercase;letter-spacing:.06em}
   .btn:disabled{opacity:.4;cursor:default}
   .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
-  .pin{font:inherit;width:96px;padding:12px;border:1px solid var(--line);border-radius:12px;letter-spacing:.3em;text-align:center}
   .msg{font-size:14px}
   .msg.ok{color:var(--turf);font-weight:700}
   .msg.bad{color:var(--miss);font-weight:700}
   .progress{height:6px;background:var(--line-2);border-radius:9px;overflow:hidden;margin:-4px 0 16px}
-  .progress i{display:block;height:100%;background:var(--signal);transition:width .3s var(--ease)}
+  .progress i{display:block;height:100%;background:var(--ink);transition:width .3s var(--ease)}
 
   /* standings */
   .board{display:grid;gap:10px}
-  .row{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
-  .rank{font-weight:800;font-variation-settings:var(--wide);font-size:28px;color:var(--muted)}
-  .row:first-child .rank{color:var(--signal)}
-  .pname{font-weight:800;font-size:20px;font-variation-settings:var(--semi)}
+  .row{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;background:var(--sheet);border:1px solid var(--line);border-radius:4px;padding:10px 16px}
+  .row:first-child{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .row:first-child .pdet,.row:first-child .pts small{color:#a9adb3}
+  .rank{font-weight:900;font-variation-settings:var(--wide);font-size:34px;color:var(--muted)}
+  .row:first-child .rank{color:#fff}
+  .pname{font-weight:900;font-size:22px;font-variation-settings:var(--wide);text-transform:uppercase;letter-spacing:.02em}
   .pdet{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
   .pdet img{width:18px;height:18px}
   .pts{text-align:right}
-  .pts b{font-size:30px;font-weight:800;font-variation-settings:var(--wide);line-height:1;display:block}
+  .pts b{font-size:36px;font-weight:900;font-variation-settings:var(--wide);line-height:1;display:block}
   .pts small{font-size:12px;color:var(--muted)}
-  .rules{margin-top:22px;background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:14px 18px;font-size:14px;color:var(--ink-2)}
-  .rules h3{margin:0 0 6px;font-size:15px}
+  .rules{margin-top:22px;background:var(--sheet);border:1px solid var(--line);border-radius:4px;padding:14px 18px;font-size:14px;color:var(--ink-2)}
+  .rules h3{margin:0 0 6px;font-size:16px;text-transform:uppercase;letter-spacing:.04em;font-weight:900;font-variation-settings:var(--semi)}
   .rules ul{margin:0;padding-left:18px}
 
   /* compare */
-  .cmpwrap{overflow-x:auto;background:var(--sheet);border:1px solid var(--line);border-radius:14px}
+  .cmpwrap{overflow-x:auto;background:var(--sheet);border:1px solid var(--line);border-radius:4px}
   table.cmp{border-collapse:separate;border-spacing:0;width:100%;font-size:13.5px}
   .cmp th:first-child,.cmp td:first-child{position:sticky;left:0;background:var(--sheet);z-index:1;font-weight:800;border-right:1px solid var(--line-2)}
   .cmp thead th{text-align:left;vertical-align:bottom;line-height:1.2}
   .cmp thead th small{display:block;font-weight:500;color:#8b979f}
   .cmp tbody tr:hover td{background:#fafbfb}
   .cmp th,.cmp td{padding:9px 10px;border-bottom:1px solid var(--line-2);text-align:left;white-space:nowrap}
-  .cmp thead th{font-size:13px;color:var(--muted);font-weight:700;background:#fafbfb}
+  .cmp thead th{font-size:12.5px;color:#fff;font-weight:800;background:var(--ink);text-transform:uppercase;letter-spacing:.04em}
+  .cmp thead th:first-child{background:var(--ink)}
+  .cmp thead th small{color:#a9adb3!important;text-transform:none;letter-spacing:0}
   .cmp td.g{color:var(--muted);font-size:12.5px}
   .cmp td.g b{color:var(--ink);font-size:13.5px}
   .chip{display:inline-flex;align-items:center;gap:6px;font-weight:700;padding:3px 8px 3px 4px;border-radius:8px}
@@ -143,9 +158,10 @@
   .chip.out{color:#9aa6ae}
   .cmp tr.rnd td{background:#f4f6f6;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;padding:6px 10px}
 
-  .hidden-note{background:var(--sheet);border:1px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--ink-2)}
+  .hidden-note{background:var(--sheet);border:1px dashed var(--line);border-radius:4px;padding:22px;text-align:center;color:var(--ink-2)}
   .sublist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:14px}
-  .sublist div{background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;font-weight:800}
+  .sublist div{background:var(--sheet);border:1px solid var(--line);border-radius:4px;padding:12px;text-align:center;font-weight:900;text-transform:uppercase;font-variation-settings:var(--semi)}
+  .sublist small{text-transform:none}
   .sublist small{display:block;font-weight:500;color:var(--muted);font-size:12px}
 
   footer{padding:24px 0 40px;font-size:14px;color:var(--muted)}
@@ -168,8 +184,9 @@
 <header class="hd">
   <div class="wrap">
     <a class="crumb" href="/">levimcneely.com</a>
-    <h1>CFP Family <b>Bracket</b></h1>
-    <p class="sub">2026–27 College Football Playoff · 16 brackets, one champion</p>
+    <span class="kicker">College Football Playoff · 2026–27</span>
+    <h1>Family <b>Bracket</b><br>Challenge</h1>
+    <p class="sub">16 brackets · 12 teams · 1 champion</p>
     <div class="status" id="status"><span class="dot"></span><span>Loading…</span></div>
   </div>
 </header>
@@ -233,7 +250,7 @@ var GAMES = [
   {id:'qfd',r:1,t:'Cotton Bowl', d:'Jan 1 · Noon',  a:'ND',  fb:'r1d'},
   {id:'sfa',r:2,t:'Semifinal 1',   d:'Orange or Sugar', fa:'qfa',fb:'qfb'},
   {id:'sfb',r:2,t:'Semifinal 2',   d:'Orange or Sugar', fa:'qfc',fb:'qfd'},
-  {id:'fin',r:3,t:'National Championship', d:'Jan 25 · Las Vegas', fa:'sfa',fb:'sfb'}
+  {id:'fin',r:3,t:'Title Game', d:'Jan 25 · Las Vegas', fa:'sfa',fb:'sfb'}
 ];
 var G = {}; GAMES.forEach(function(g){ G[g.id] = g; });
 var MAX = GAMES.reduce(function(s,g){ return s + ROUNDS[g.r].pts; }, 0);
@@ -247,7 +264,7 @@ var S = {
   server: null,         // last GET from Apps Script
   espn: {},             // events keyed by sorted team pair
   lockAt: new Date(CFG.lockAt || '2026-12-17T23:59:00-05:00'),
-  msg: '', msgKind: '', needPin: false, busy: false, err: ''
+  msg: '', msgKind: '', busy: false, err: ''
 };
 PLAYERS.forEach(function(p){ S.draft[p] = load('draft.'+p) || {}; S.tiebreak[p] = load('tb.'+p) || ''; });
 
@@ -435,7 +452,7 @@ function renderPicks(){
   var picks = isLocked ? picksOf(me) : S.draft[me];
   if (isLocked){
     var sc = score(picks);
-    h += '<h2 id="mine" style="scroll-margin-top:64px">'+esc(me)+'’s bracket</h2><p class="muted" style="margin-top:-6px">'+sc.pts+' points so far · '+sc.possible+' still possible</p>';
+    h += '<h2 id="mine" style="scroll-margin-top:64px">'+esc(me)+'’s bracket</h2><p class="muted" style="margin-top:-6px">'+sc.pts+' point'+(sc.pts===1?'':'s')+' so far · '+sc.possible+' still possible</p>';
     if (!Object.keys(picks).length) h += '<div class="banner">No picks were saved for '+esc(me)+' before the lock.</div>';
     h += bracketHTML(picks, false);
     h += champBox(picks, me, false);
@@ -459,10 +476,7 @@ function champBox(picks, me, editable){
   h += '</div></div>';
   if (editable){
     var complete = GAMES.every(function(g){ return picks[g.id]; }) && String(S.tiebreak[me]).trim() !== '';
-    var pinNeeded = API && S.server && (S.server.pinPlayers||[]).indexOf(me) >= 0;
     h += '<div class="savebar"><button class="btn" id="save" '+(S.busy?'disabled':'')+'>'+(API?'Save my bracket':'Save on this device')+'</button>';
-    if (pinNeeded) h += '<input class="pin" id="pin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" aria-label="Your PIN" value="'+esc(load('pin.'+me)||'')+'">';
-    if (API && S.needPin) h += '<button class="btn ghost" id="loadmine">Load my saved picks</button>';
     h += '<span class="msg '+S.msgKind+'">'+esc(S.msg || (complete ? '' : 'Pick every game and a tiebreaker, then save. You can change picks until kickoff.'))+'</span></div>';
   }
   return h;
@@ -569,7 +583,7 @@ document.querySelector('nav.tabs').addEventListener('click', function(e){
 document.getElementById('main').addEventListener('click', function(e){
   var who = e.target.closest('[data-me]');
   if (who){
-    S.me = who.dataset.me; store('me', S.me); S.msg = ''; S.msgKind = ''; S.needPin = false;
+    S.me = who.dataset.me; store('me', S.me); S.msg = ''; S.msgKind = '';
     render(); loadMine(true);
     var hd = document.getElementById('mine'); if (hd) hd.scrollIntoView({behavior:'smooth', block:'start'});
     return;
@@ -582,11 +596,9 @@ document.getElementById('main').addEventListener('click', function(e){
     render(); return;
   }
   if (e.target.id === 'save') save();
-  if (e.target.id === 'loadmine') loadMine(false);
 });
 document.getElementById('main').addEventListener('input', function(e){
   if (e.target.id === 'tb'){ S.tiebreak[S.me] = e.target.value.replace(/\D/g,'').slice(0,3); store('tb.'+S.me, S.tiebreak[S.me]); }
-  if (e.target.id === 'pin'){ store('pin.'+S.me, e.target.value.trim()); }
 });
 
 function save(){
@@ -597,7 +609,7 @@ function save(){
     S.msgKind = 'ok'; render(); return;
   }
   S.busy = true; S.msg = 'Saving…'; S.msgKind = ''; render();
-  post({action:'save', player:me, pin:load('pin.'+me)||'', picks:picks, tiebreak:S.tiebreak[me]})
+  post({action:'save', player:me, picks:picks, tiebreak:S.tiebreak[me]})
     .then(function(j){
       if (j.ok){
         S.msg = missing ? 'Saved. ' + missing + ' game' + (missing>1?'s':'') + ' still to pick.' : (String(S.tiebreak[me]).trim() ? 'Bracket saved. Good luck!' : 'Saved. Add a tiebreaker too.');
@@ -614,13 +626,12 @@ function save(){
 function loadMine(quiet){
   if (!API || locked() || !S.me) return;
   var me = S.me;
-  post({action:'load', player:me, pin:load('pin.'+me)||''}).then(function(j){
+  post({action:'load', player:me}).then(function(j){
     if (S.me !== me) return;
     if (!j.ok){
-      if (j.error === 'pin'){ S.needPin = true; if (!quiet){ S.msg = 'Enter your PIN to load your saved picks.'; S.msgKind = 'bad'; } render(); }
       return;
     }
-    S.needPin = false;
+   
     if (j.picks && Object.keys(j.picks).length){
       var local = S.draft[me] || {};
       var serverNewer = !Object.keys(local).length || !quiet;
@@ -645,7 +656,7 @@ Promise.all([fetchServer(), fetchEspn()]).then(function(){
 });
 setInterval(function(){
   var live = Object.keys(S.espn).some(function(k){ return S.espn[k].live; });
-  var editing = document.activeElement && /^(tb|pin)$/.test(document.activeElement.id);
+  var editing = document.activeElement && /^tb$/.test(document.activeElement.id);
   var p = [fetchEspn()]; if (!live) p.push(fetchServer());
   Promise.all(p).then(function(){ if (!editing) render(); else setStatus(); });
 }, 60000);
