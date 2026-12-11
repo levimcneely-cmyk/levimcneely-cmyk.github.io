@@ -13,7 +13,7 @@ The family Masters pool, in Augusta colors. After Thursday's round, everyone pic
 - **Rules.**
 
 ## The picking order (automatic)
-The page reads the Anderson Cup (`/ncaa`, through its `config.js` and ESPN) and ranks people by their best bracket. It uses the same scoring and tiebreakers as the Anderson Cup standings. People with no bracket pick last. A bracket owner matches a player by first name, or by the extra names in `andersonCupNames` in `config.js`.
+The page reads the Anderson Cup (`/andersoncup`, through its `config.js` and ESPN) and uses the same scoring and tiebreakers as its standings. Players are the same eight as the Anderson Cup unless `players` is set in `config.js`. Anyone without a bracket picks last.
 
 Once all 63 games are final, the first visit to the page writes that order to the `Order` setting on the Sheet, with a note. From then on the Sheet is the source of truth, so you can edit `Order` by hand any time.
 

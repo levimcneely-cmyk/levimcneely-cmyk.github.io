@@ -13,11 +13,9 @@ window.MP_CONFIG = {
   // Thursday of Masters week, for finding the event on ESPN's live leaderboard.
   espnDate: "20270408",
 
-  players: ["Ali", "Levi", "Deacon", "Brady", "Hillary", "DJ", "Beck", "Griff", "Ivy", "JC", "Theres", "Nate", "Adrie", "Christopher", "Tony", "Mattie"],
+  // Who's in. Left out, it's the Anderson Cup players (andersoncup/config.js). Keep in step with PLAYERS in backend/Code.gs.
+  // players: ["Levi", "Ali", "Theres", "JC", "DJ", "Hillary", "Adrie", "Nate"],
 
-  // How each person may appear as a bracket owner in the Anderson Cup, if not just their first name.
-  andersonCupNames: {
-    "JC": ["John C", "John"],
-    "DJ": ["D.J."]
-  }
+  // Other names someone might go by in the Anderson Cup, if different from here.
+  andersonCupNames: {}
 };

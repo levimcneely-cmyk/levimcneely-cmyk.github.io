@@ -22,7 +22,8 @@
  *     LockAt   when picking closes (Friday's first tee time).
  */
 
-const PLAYERS = ['Ali', 'Levi', 'Deacon', 'Brady', 'Hillary', 'DJ', 'Beck', 'Griff', 'Ivy', 'JC', 'Theres', 'Nate', 'Adrie', 'Christopher', 'Tony', 'Mattie'];
+// Same eight as the Anderson Cup. The Settings tab's Players row overrides this.
+const PLAYERS = ['Levi', 'Ali', 'Theres', 'JC', 'DJ', 'Hillary', 'Adrie', 'Nate'];
 const DEFAULTS = {
   Players: PLAYERS.join(', '),
   Order: '',
@@ -37,7 +38,7 @@ const HISTORY = [
   [2018, 'Levi', 'Rickie Fowler', '2nd', ''],
   [2019, 'DJ', 'Tiger Woods', 'Won', 'Tiger’s 15th major'],
   [2020, 'Levi', 'Dustin Johnson', 'Won', 'The November Masters'],
-  [2021, 'John C.', 'Jordan Spieth', '3rd', ''],
+  [2021, 'JC', 'Jordan Spieth', '3rd', ''],
   [2022, 'Levi', 'Scottie Scheffler', 'Won', ''],
   [2023, 'DJ', 'Jon Rahm', 'Won', ''],
   [2024, '', 'Scottie Scheffler', 'Won', 'Name missing on the flag'],

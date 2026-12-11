@@ -180,8 +180,8 @@
     .hide-n{display:none}
     .clock .nm{font-size:28px}
     .flag{padding:20px 16px 22px 32px}
-    .flag li{grid-template-columns:52px 1fr;font-size:19px}
-    .flag li .fin{grid-column:2;justify-self:start}
+    .flag li{grid-template-columns:46px 1fr auto;gap:8px;font-size:18px}
+    .flag .fin{font-size:10px;padding:2px 5px}
     td,th{padding:8px 7px}
     .gname img.hs{display:none}
   }
@@ -225,8 +225,8 @@
 <dialog id="dlg"><form method="dialog" id="dlgf"></form></dialog>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="config.js?v=1"></script>
-<script src="/ncaa/config.js?v=1"></script>
+<script src="config.js?v=2"></script>
+<script src="/andersoncup/config.js?v=2"></script>
 <script>
 (function(){
 'use strict';
@@ -266,7 +266,7 @@ function ord(n){ var s = ['th','st','nd','rd'], v = n % 100; return n + (s[(v-20
 function now(){ return Date.now() + (S.skew || 0); }
 
 /* ======================= server ======================= */
-function players(){ return (S.server && S.server.players && S.server.players.length) ? S.server.players : (CFG.players || []); }
+function players(){ return (S.server && S.server.players && S.server.players.length) ? S.server.players : (CFG.players || ACFG.players || []); }
 function openAt(){ return new Date((S.server && S.server.openAt) || CFG.openAt); }
 function lockAt(){ return new Date((S.server && S.server.lockAt) || CFG.lockAt); }
 function phase(){
@@ -307,7 +307,7 @@ function tsave(d){ store('db', d); }
 var DEMO_HISTORY = [
   [2014,'Adrie','Bubba Watson','Won',''],[2015,'Julia','Jordan Spieth','Won',''],[2016,'Hillary','Jordan Spieth','2nd',''],
   [2017,'Levi','Rory McIlroy','7th',''],[2018,'Levi','Rickie Fowler','2nd',''],[2019,'DJ','Tiger Woods','Won','Tiger’s 15th major'],
-  [2020,'Levi','Dustin Johnson','Won','The November Masters'],[2021,'John C.','Jordan Spieth','3rd',''],[2022,'Levi','Scottie Scheffler','Won',''],
+  [2020,'Levi','Dustin Johnson','Won','The November Masters'],[2021,'JC','Jordan Spieth','3rd',''],[2022,'Levi','Scottie Scheffler','Won',''],
   [2023,'DJ','Jon Rahm','Won',''],[2024,'','Scottie Scheffler','Won','Name missing on the flag'],[2025,'Ali','Rory McIlroy','Won',''],[2026,'Levi','Rory McIlroy','Won','']
 ].map(function(r){ return { year: r[0], winner: r[1], golfer: r[2], finish: r[3], note: r[4] }; });
 function testState(){
@@ -315,7 +315,7 @@ function testState(){
   var open = QS.has('open') || QS.has('locked') ? new Date(t - 3600e3) : new Date(CFG.openAt);
   var lock = QS.has('locked') ? new Date(t - 60e3) : (QS.has('open') ? new Date(t + 9 * 3600e3) : new Date(CFG.lockAt));
   var q = {}; Object.keys(d.queues).forEach(function(k){ if (d.queues[k].length) q[k] = d.queues[k].length; });
-  return { ok: true, players: CFG.players, order: d.order ? d.order.split(',') : [], orderNote: d.order ? 'Set from the Anderson Cup (test)' : '',
+  return { ok: true, players: CFG.players || ACFG.players || [], order: d.order ? d.order.split(',') : [], orderNote: d.order ? 'Set from the Anderson Cup (test)' : '',
     openAt: open.toISOString(), lockAt: lock.toISOString(), picks: d.picks, queues: q, history: DEMO_HISTORY };
 }
 function testApi(b){
@@ -506,7 +506,10 @@ function acStandings(st, espn){
   var titleTotal = st.titleTotal != null && st.titleTotal !== '' ? Number(st.titleTotal) : (G.titleTotal != null ? G.titleTotal : null);
   function val(r, s){ var p = pts[r] || 0, sd = seedOf(s) || 0; return bonus === 'add' ? p + sd : bonus === 'multiply' ? p * sd : p; }
   var decided = GAMES.filter(function(g){ return R[g.id]; }).length;
-  var rows = (st.entries || []).map(function(e){
+  // one bracket per player now (st.players); older shape had st.entries with owners
+  var src = st.players ? st.players.map(function(r){ return { owner: r.player, name: r.player, picks: r.picks, tb: r.tb }; }) : (st.entries || []);
+  var acp = (ACFG.players || []).map(norm);
+  var rows = src.filter(function(e){ return e.picks && Object.keys(e.picks).length; }).map(function(e){
     var pk = e.picks || {}, o = { e: e, pts: 0, max: 0 }, poss = 0;
     GAMES.forEach(function(g){ var p = pk[g.id], w = R[g.id]; if (!p) return; if (w){ if (p === w) o.pts += val(g.r, p); } else if (ELIM[p] == null) poss += val(g.r, p); });
     o.max = o.pts + poss;
@@ -517,6 +520,8 @@ function acStandings(st, espn){
     if (b.pts !== a.pts) return b.pts - a.pts;
     if (a.tbDiff != null || b.tbDiff != null){ var x = a.tbDiff == null ? 1e9 : a.tbDiff, y = b.tbDiff == null ? 1e9 : b.tbDiff; if (x !== y) return x - y; }
     if (b.max !== a.max) return b.max - a.max;
+    var ia = acp.indexOf(norm(a.e.owner)), ib = acp.indexOf(norm(b.e.owner));
+    if (ia !== ib) return (ia < 0 ? 1e9 : ia) - (ib < 0 ? 1e9 : ib);
     return String(a.e.name).localeCompare(String(b.e.name));
   });
   rows.forEach(function(r, i){ var pv = rows[i-1]; r.rank = pv && pv.pts === r.pts && pv.tbDiff === r.tbDiff ? pv.rank : i + 1; });
@@ -738,7 +743,7 @@ function viewRules(){
     '<p><b>The goal:</b> pick the golfer who finishes closest to the top. Best finish takes the flag.</p>'+
     '<ol>'+
       '<li><b>One golfer each.</b> Nobody can take a golfer someone else already has.</li>'+
-      '<li><b>Anderson Cup order.</b> The Anderson Cup winner picks first, then 2nd place, and so on. Each person goes by their best bracket. Anyone without a bracket picks last.</li>'+
+      '<li><b>Anderson Cup order.</b> The Anderson Cup winner picks first, then 2nd place, and so on, using the Cup’s own tiebreakers. Anyone without a bracket picks last.</li>'+
       '<li><b>Pick after Thursday.</b> Picking opens '+esc(whenET(openAt()))+', after the first round, and closes '+esc(whenET(lockAt()))+', when Friday’s round starts. You get to see Thursday’s scores before you choose.</li>'+
       '<li><b>No logins.</b> Tap your name and pick. When you’re on the clock, the field is sorted by Thursday’s leaderboard.</li>'+
       '<li><b>Can’t be there?</b> Set up an auto-pick list. When your turn comes, the site takes the first golfer on your list who’s still available. Other people can see that you have a list, but not who’s on it.</li>'+
