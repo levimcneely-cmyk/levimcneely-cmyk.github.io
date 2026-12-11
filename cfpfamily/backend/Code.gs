@@ -47,7 +47,12 @@ function setup() {
 }
 
 function doGet() {
-  return out_(state_());
+  const cache = CacheService.getScriptCache();
+  const hit = cache.get('state');
+  if (hit) return ContentService.createTextOutput(hit).setMimeType(ContentService.MimeType.JSON);
+  const json = JSON.stringify(state_());
+  cache.put('state', json, 30);   // 30 s: plenty fresh for 16 people refreshing
+  return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);
 }
 
 function doPost(e) {
@@ -78,6 +83,7 @@ function doPost(e) {
       if (row) sh.getRange(row.index, 1, 1, 5).setValues([rowVals]);
       else sh.appendRow(rowVals);
     } finally { lock.releaseLock(); }
+    CacheService.getScriptCache().remove('state');
     return out_({ ok: true, saved: Object.keys(picks).length });
   }
 
@@ -86,7 +92,8 @@ function doPost(e) {
 
 function state_() {
   const ss = SpreadsheetApp.getActive();
-  const locked = new Date() >= lockAt_();
+  const lockAt = lockAt_();
+  const locked = new Date() >= lockAt;
   const picks = ss.getSheetByName('Picks').getDataRange().getValues().slice(1)
     .filter(r => PLAYERS.indexOf(r[0]) >= 0)
     .map(r => {
@@ -104,7 +111,7 @@ function state_() {
   return {
     ok: true,
     locked,
-    lockAt: lockAt_().toISOString(),
+    lockAt: lockAt.toISOString(),
     picks,
     results,
     titleTotal: tt === '' ? null : Number(tt)

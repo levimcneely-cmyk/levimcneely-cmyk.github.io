@@ -13,6 +13,10 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CFP Bracket">
+<link rel="preconnect" href="https://a.espncdn.com">
+<link rel="preconnect" href="https://site.api.espn.com">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
 <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <style>
   @font-face{font-family:"Archivo";src:url(/fonts/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
@@ -267,13 +271,15 @@ var S = {
   msg: '', msgKind: '', busy: false, err: ''
 };
 PLAYERS.forEach(function(p){ S.draft[p] = load('draft.'+p) || {}; S.tiebreak[p] = load('tb.'+p) || ''; });
+if (API){ var cs = load('server'); if (cs && cs.ok){ S.server = cs; if (cs.lockAt) S.lockAt = new Date(cs.lockAt); } }
+S.espn = load('espn') || {};
 
 function load(k){ try{ return JSON.parse(localStorage.getItem(LS+k)); }catch(e){ return null; } }
 function store(k,v){ try{ localStorage.setItem(LS+k, JSON.stringify(v)); }catch(e){} }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
 function lockLabel(){ return S.lockAt.toLocaleString('en-US',{timeZone:'America/Indiana/Indianapolis',weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).replace(':00','') + ' ET'; }
 function locked(){ return S.server ? S.server.locked : Date.now() >= S.lockAt.getTime(); }
-function logo(k){ return k ? '<img src="https://a.espncdn.com/i/teamlogos/ncaa/500/'+TEAMS[k].e+'.png" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : ''; }
+function logo(k){ return k ? '<img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/'+TEAMS[k].e+'.png&w=80&h=80" alt="" width="24" height="24" decoding="async" onerror="this.style.visibility=\'hidden\'">' : ''; }
 
 /* ---------- results ---------- */
 function pairKey(a,b){ return [a,b].sort().join('-'); }
@@ -331,7 +337,7 @@ function fetchEspn(){
       });
       map[pairKey(ks[0],ks[1])] = e;
     });
-    S.espn = map;
+    S.espn = map; store('espn', map);
   }).catch(function(){ /* scores are a bonus; the Results tab still works */ });
 }
 
@@ -339,7 +345,7 @@ function fetchEspn(){
 function fetchServer(){
   if (!API) return Promise.resolve();
   return fetch(API).then(function(r){ return r.json(); }).then(function(j){
-    if (j && j.ok){ S.server = j; S.err = ''; if (j.lockAt) S.lockAt = new Date(j.lockAt); }
+    if (j && j.ok){ S.server = j; S.err = ''; store('server', j); if (j.lockAt) S.lockAt = new Date(j.lockAt); }
   }).catch(function(){ S.err = 'Couldn’t reach the bracket server. Showing what’s saved on this phone.'; });
 }
 function post(body){
@@ -415,7 +421,7 @@ function gameCard(g, picks, editable){
     else if (p) cls += ' pick';
     else if (out[k] && locked()) cls += ' out';
     var sc = (ev && ev.score[k] != null && (ev.live || ev.done) && at.indexOf(k) >= 0) ? '<span class="sc">'+ev.score[k]+'</span>' : '';
-    var tag = editable ? 'button type="button" data-g="'+g.id+'" data-t="'+k+'" aria-pressed="'+p+'"' : 'div';
+    var tag = editable ? 'button type="button" data-g="'+g.id+'" data-t="'+k+'" aria-pressed="'+p+'" aria-label="'+esc(g.t+': pick '+T.n)+'"' : 'div';
     html += '<'+tag+' class="'+cls+'" style="--tc:'+T.c+'"><span class="seed">'+T.s+'</span>'+logo(k)+'<span class="nm">'+esc(T.n)+'</span>'+sc+'</'+(editable?'button':'div')+'>';
   });
   if (!editable && w && picks[g.id] && (teams.indexOf(w) < 0)){
@@ -562,15 +568,15 @@ function renderAll(){
   return h + '</tbody></table></div>';
 }
 
+var lastHTML = '';
 function render(){
   setStatus();
   var h = '';
   if (!API) h += '<div class="banner"><b>Test mode.</b> Picks save on this device only until the bracket server is hooked up.</div>';
   if (S.err) h += '<div class="banner err">'+esc(S.err)+'</div>';
   h += S.tab === 'picks' ? renderPicks() : S.tab === 'board' ? renderBoard() : renderAll();
-  var y = window.scrollY;
-  document.getElementById('main').innerHTML = h;
-  window.scrollTo(0, y);
+  var main = document.getElementById('main');
+  if (h !== lastHTML){ var y = window.scrollY; main.innerHTML = h; lastHTML = h; window.scrollTo(0, y); }
   document.querySelectorAll('nav.tabs button').forEach(function(b){ b.setAttribute('aria-selected', String(b.dataset.tab === S.tab)); });
 }
 
@@ -592,34 +598,47 @@ document.getElementById('main').addEventListener('click', function(e){
   if (slot && !locked()){
     var picks = S.draft[S.me], g = slot.dataset.g, t = slot.dataset.t;
     if (picks[g] === t) delete picks[g]; else picks[g] = t;
-    prune(picks); store('draft.'+S.me, picks); S.msg = ''; S.msgKind = '';
-    render(); return;
+    prune(picks); store('draft.'+S.me, picks); S.msg = API ? 'Saving…' : ''; S.msgKind = '';
+    render(); autosave(); return;
   }
   if (e.target.id === 'save') save();
 });
 document.getElementById('main').addEventListener('input', function(e){
-  if (e.target.id === 'tb'){ S.tiebreak[S.me] = e.target.value.replace(/\D/g,'').slice(0,3); store('tb.'+S.me, S.tiebreak[S.me]); }
+  if (e.target.id === 'tb'){ S.tiebreak[S.me] = e.target.value.replace(/\D/g,'').slice(0,3); store('tb.'+S.me, S.tiebreak[S.me]); autosave(); }
 });
 
-function save(){
+var saveTimer = null;
+function autosave(){
+  if (!API || locked()) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(function(){ save(true); }, 1200);
+}
+function save(quiet){
+  clearTimeout(saveTimer);
   var me = S.me, picks = S.draft[me];
   var missing = GAMES.filter(function(g){ return !picks[g.id]; }).length;
   if (!API){
     S.msg = missing ? 'Saved on this device. ' + missing + ' game' + (missing>1?'s':'') + ' still to pick.' : 'Saved on this device.';
     S.msgKind = 'ok'; render(); return;
   }
-  S.busy = true; S.msg = 'Saving…'; S.msgKind = ''; render();
+  S.busy = true; S.msg = 'Saving…'; S.msgKind = '';
+  if (!quiet || document.activeElement.id !== 'tb') render(); else setStatus();
+  var msgEl = document.querySelector('.msg'); if (msgEl && quiet) msgEl.textContent = 'Saving…';
   post({action:'save', player:me, picks:picks, tiebreak:S.tiebreak[me]})
     .then(function(j){
       if (j.ok){
-        S.msg = missing ? 'Saved. ' + missing + ' game' + (missing>1?'s':'') + ' still to pick.' : (String(S.tiebreak[me]).trim() ? 'Bracket saved. Good luck!' : 'Saved. Add a tiebreaker too.');
+        S.msg = quiet ? (missing ? 'Saved ✓ · ' + missing + ' to go' : 'Saved ✓') : missing ? 'Saved. ' + missing + ' game' + (missing>1?'s':'') + ' still to pick.' : (String(S.tiebreak[me]).trim() ? 'Bracket saved. Good luck!' : 'Saved. Add a tiebreaker too.');
         S.msgKind = 'ok';
         return fetchServer();
       }
       S.msg = j.message || 'Couldn’t save. Try again.'; S.msgKind = 'bad';
     })
     .catch(function(){ S.msg = 'Couldn’t reach the server. Your picks are still on this phone; try again.'; S.msgKind = 'bad'; })
-    .then(function(){ S.busy = false; render(); });
+    .then(function(){
+      S.busy = false;
+      if (document.activeElement && document.activeElement.id === 'tb'){ var m = document.querySelector('.msg'); if (m){ m.textContent = S.msg; m.className = 'msg '+S.msgKind; } }
+      else render();
+    });
 }
 
 // Pull a player's saved picks from the server so they can keep editing on any device.
@@ -654,8 +673,19 @@ Promise.all([fetchServer(), fetchEspn()]).then(function(){
   if (locked() && S.tab === 'picks' && !S.me) S.tab = 'board';
   render(); if (S.me) loadMine(true);
 });
+var tick = 0;
+function gameSoon(){
+  var now = Date.now();
+  return Object.keys(S.espn).some(function(k){
+    var e = S.espn[k]; if (e.live) return true;
+    var t = new Date(e.date).getTime(); return !e.done && t - now < 30*60e3 && now - t < 6*36e5;
+  });
+}
 setInterval(function(){
-  var live = Object.keys(S.espn).some(function(k){ return S.espn[k].live; });
+  tick++;
+  if (document.hidden) return;
+  var live = gameSoon();
+  if (!live && tick % 5) { setStatus(); return; }   // every 5 min off game time, every minute during games
   var editing = document.activeElement && /^tb$/.test(document.activeElement.id);
   var p = [fetchEspn()]; if (!live) p.push(fetchServer());
   Promise.all(p).then(function(){ if (!editing) render(); else setStatus(); });
