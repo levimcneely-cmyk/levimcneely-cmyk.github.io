@@ -32,7 +32,7 @@ const DEFAULTS = {
 };
 const HISTORY = [
   [2014, 'Adrie', 'Bubba Watson', 'Won', ''],
-  [2015, 'Julia', 'Jordan Spieth', 'Won', ''],
+  [2015, 'Theres', 'Jordan Spieth', 'Won', ''],
   [2016, 'Hillary', 'Jordan Spieth', '2nd', ''],
   [2017, 'Levi', 'Rory McIlroy', '7th', ''],
   [2018, 'Levi', 'Rickie Fowler', '2nd', ''],
