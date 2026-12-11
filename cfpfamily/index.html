@@ -221,6 +221,18 @@
   .leaders p{margin:0 0 4px;line-height:1.3}
   .leaders p span{display:block;font-size:11px;color:var(--muted);text-transform:uppercase}
   .sc-foot{padding:6px 12px;font-size:11.5px;color:var(--muted);border-top:1px solid var(--line-2)}
+  .seg{display:inline-flex;border:2px solid var(--ink);border-radius:4px;overflow:hidden;margin:0 0 16px}
+  .seg button{background:var(--sheet);border:0;padding:9px 18px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;font-size:13px;cursor:pointer;font-variation-settings:var(--semi)}
+  .seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+  .fam-h{margin:22px 0 0;font-size:18px;text-transform:uppercase;font-weight:900;font-variation-settings:var(--wide);border-bottom:3px solid var(--ink);padding-bottom:4px}
+  .fam-h:first-of-type{margin-top:16px}
+  .fam-h span{float:right;font-size:12px;font-weight:600;color:var(--muted);font-variation-settings:normal;text-transform:none;padding-top:6px}
+  .famtag{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.06em;font-variation-settings:normal;margin-left:4px}
+  .row:first-child .famtag{color:#a9adb3}
+  .row.fam .pdet{gap:6px;margin-top:4px}
+  .mem{display:inline-block;background:#eceef0;border-radius:3px;padding:2px 7px;font-size:12.5px;color:var(--ink-2);cursor:pointer}
+  .mem b{font-weight:900}
+  .row.fam:first-child .mem{background:rgba(255,255,255,.12);color:#fff}
   .row[data-view]{cursor:pointer}
   .row[data-view]:hover{border-color:var(--ink)}
   .back{background:none;border:0;padding:0 0 10px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;font-size:13px;cursor:pointer;color:var(--muted)}
@@ -270,13 +282,20 @@
     <span>&copy; <span id="yr">2026</span> <a href="https://herdcoindy.com">Herd Co Indy LLC</a> · Greenwood / Indianapolis, Indiana</span>
   </div>
 </footer>
-<script src="config.js?v=3"></script>
+<script src="config.js?v=4"></script>
 <script>
 (function(){
 'use strict';
 var CFG = window.CFP_CONFIG || {};
 var API = (CFG.apiUrl || 'https://script.google.com/macros/s/AKfycbzHwerdl7uDif4hsZojEXnlR8X-7-KpQUh9KzI0DOOUOEHVzhlUxAOU6FMi3xeW3Vln/exec').trim();
 var PLAYERS = CFG.players || [];
+var FAMILIES = CFG.families || {
+  'McNeely': ['Ali','Levi','Deacon','Brady'],
+  'Blatherwick': ['DJ','Hillary','Beck','Griff','Ivy'],
+  'Anderson': ['Theres','JC'],
+  'Olson': ['Nate','Adrie','Christopher','Mattie','Tony']
+};
+function familyOf(p){ for (var f in FAMILIES) if (FAMILIES[f].indexOf(p) >= 0) return f; return ''; }
 var LS = 'cfpfam27.';
 document.getElementById('yr').textContent = new Date().getFullYear();
 
@@ -324,6 +343,7 @@ var MAX = GAMES.reduce(function(s,g){ return s + ROUNDS[g.r].pts; }, 0);
 /* ---------- state ---------- */
 var S = {
   tab: 'picks',
+  boardView: load('boardView') || 'ind',
   me: load('me') || '',
   draft: {},            // picks being edited, by player
   tiebreak: {},
@@ -592,28 +612,64 @@ function standings(){
   return rows;
 }
 
+function fmtAvg(n){ return (Math.round(n*10)/10).toFixed(1).replace(/\.0$/,''); }
+function familyStandings(){
+  var ind = standings(), byP = {};
+  ind.forEach(function(r){ byP[r.p] = r; });
+  var rows = Object.keys(FAMILIES).map(function(f){
+    var m = FAMILIES[f].filter(function(p){ return byP[p]; });
+    var n = m.length || 1;
+    var pts = m.reduce(function(a,p){ return a + byP[p].s.pts; }, 0) / n;
+    var pos = m.reduce(function(a,p){ return a + byP[p].s.possible; }, 0) / n;
+    var members = m.map(function(p){ return byP[p]; }).sort(function(a,b){ return b.s.pts - a.s.pts || a.p.localeCompare(b.p); });
+    return {f:f, avg:pts, max:pos, members:members};
+  });
+  rows.sort(function(a,b){ return b.avg - a.avg || b.max - a.max || a.f.localeCompare(b.f); });
+  return rows;
+}
 function renderBoard(){
   var h = '';
   if (!locked()){
     h += '<h2>Who’s in</h2><p class="muted" style="margin-top:-6px">Standings start when picks lock. Until then, here’s who has a bracket in.</p>';
-    h += '<div class="sublist">' + PLAYERS.map(function(p){ return '<div'+(isIn(p)?' class="done"':'')+'>'+esc(p)+'<small>'+esc(submittedInfo(p))+'</small></div>'; }).join('') + '</div>';
-  } else {
-    var rows = standings(), rank = 0, prev = null;
-    h += '<h2>Standings</h2><div class="board">';
-    rows.forEach(function(r, i){
-      if (!prev || prev.s.pts !== r.s.pts || prev.tbOff !== r.tbOff) rank = i + 1;
-      prev = r;
-      var c = r.champ, out = eliminated();
-      h += '<div class="row" role="button" tabindex="0" data-view="'+esc(r.p)+'"><div class="rank">'+rank+'</div><div><div class="pname">'+esc(r.p)+'</div><div class="pdet">';
-      h += c ? 'Champ: '+logo(c)+'<span'+(out[c]?' style="text-decoration:line-through"':'')+'>'+esc(TEAMS[c].n)+'</span>' : 'No champion picked';
-      h += ' · '+r.s.right+' right'+(isNaN(r.tb)?'':' · TB '+r.tb)+'</div></div>';
-      h += '<div class="pts"><b>'+r.s.pts+'</b><small>max '+r.s.possible+'</small></div></div>';
+    Object.keys(FAMILIES).forEach(function(f){
+      var mem = FAMILIES[f], nIn = mem.filter(isIn).length;
+      h += '<h3 class="fam-h">The '+esc(f)+'s <span>'+nIn+' of '+mem.length+' in</span></h3>';
+      h += '<div class="sublist">' + mem.map(function(p){ return '<div'+(isIn(p)?' class="done"':'')+'>'+esc(p)+'<small>'+esc(submittedInfo(p))+'</small></div>'; }).join('') + '</div>';
     });
-    h += '</div><p class="muted" style="font-size:13px;margin:8px 2px 0">Tap a name to see their whole bracket.</p>';
+  } else {
+    var v = S.boardView;
+    h += '<h2>Standings</h2><div class="seg" role="group" aria-label="Standings view">';
+    h += '<button type="button" data-bv="ind" aria-pressed="'+(v==='ind')+'">Individual</button><button type="button" data-bv="fam" aria-pressed="'+(v==='fam')+'">Family</button></div>';
+    if (v === 'fam'){
+      var fr = familyStandings(), frank = 0, fprev = null;
+      h += '<div class="board">';
+      fr.forEach(function(r, i){
+        if (!fprev || fprev.avg !== r.avg) frank = i + 1;
+        fprev = r;
+        h += '<div class="row fam"><div class="rank">'+frank+'</div><div><div class="pname">The '+esc(r.f)+'s</div><div class="pdet">';
+        h += r.members.map(function(m){ return '<span class="mem" role="button" tabindex="0" data-view="'+esc(m.p)+'">'+esc(m.p)+' <b>'+m.s.pts+'</b></span>'; }).join('');
+        h += '</div></div><div class="pts"><b>'+fmtAvg(r.avg)+'</b><small>avg · max '+fmtAvg(r.max)+'</small></div></div>';
+      });
+      h += '</div><p class="muted" style="font-size:13px;margin:8px 2px 0">Families are ranked by average points per person, so bigger families don’t get an edge. Tap a name to see their bracket.</p>';
+    } else {
+      var rows = standings(), rank = 0, prev = null, out = eliminated();
+      h += '<div class="board">';
+      rows.forEach(function(r, i){
+        if (!prev || prev.s.pts !== r.s.pts || prev.tbOff !== r.tbOff) rank = i + 1;
+        prev = r;
+        var c = r.champ;
+        h += '<div class="row" role="button" tabindex="0" data-view="'+esc(r.p)+'"><div class="rank">'+rank+'</div><div><div class="pname">'+esc(r.p)+' <small class="famtag">'+esc(familyOf(r.p))+'</small></div><div class="pdet">';
+        h += c ? 'Champ: '+logo(c)+'<span'+(out[c]?' style="text-decoration:line-through"':'')+'>'+esc(TEAMS[c].n)+'</span>' : 'No champion picked';
+        h += ' · '+r.s.right+' right'+(isNaN(r.tb)?'':' · TB '+r.tb)+'</div></div>';
+        h += '<div class="pts"><b>'+r.s.pts+'</b><small>max '+r.s.possible+'</small></div></div>';
+      });
+      h += '</div><p class="muted" style="font-size:13px;margin:8px 2px 0">Tap a name to see their whole bracket.</p>';
+    }
   }
   h += '<div class="rules"><h3>How scoring works</h3><ul>';
   h += '<li>First round 1 point, quarterfinals 2, semifinals 4, title game 8. A perfect bracket is '+MAX+'.</li>';
-  h += '<li>Ties go to whoever’s closest on total points in the title game.</li>';
+  h += '<li>Individual ties go to whoever’s closest on total points in the title game.</li>';
+  h += '<li>Family standings use each family’s average score, so every family competes on even footing.</li>';
   h += '<li>Picks lock '+lockLabel()+'. Everyone’s picks show up then.</li>';
   h += '<li>Results fill in on their own from ESPN.</li></ul></div>';
   return h;
@@ -820,6 +876,8 @@ document.querySelector('nav.tabs').addEventListener('click', function(e){
 });
 
 document.getElementById('main').addEventListener('click', function(e){
+  var bv = e.target.closest('[data-bv]');
+  if (bv){ S.boardView = bv.dataset.bv; store('boardView', S.boardView); render(); return; }
   var v = e.target.closest('[data-view]');
   if (v){ S.me = v.dataset.view; store('me', S.me); S.tab = 'view'; render(); window.scrollTo(0, document.querySelector('nav.tabs').offsetTop); return; }
   if (e.target.closest('[data-back]')){ S.tab = 'board'; render(); return; }

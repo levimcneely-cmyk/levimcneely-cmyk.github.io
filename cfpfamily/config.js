@@ -8,5 +8,13 @@ window.CFP_CONFIG = {
   // Keep in step with LOCK_AT in backend/Code.gs (the Sheet's Settings tab can override both).
   lockAt: "2026-12-17T23:59:00-05:00",
 
-  players: ["Ali", "Levi", "Deacon", "Brady", "Hillary", "DJ", "Beck", "Griff", "Ivy", "JC", "Theres", "Nate", "Adrie", "Christopher", "Tony", "Mattie"]
+  players: ["Ali", "Levi", "Deacon", "Brady", "Hillary", "DJ", "Beck", "Griff", "Ivy", "JC", "Theres", "Nate", "Adrie", "Christopher", "Tony", "Mattie"],
+
+  // Family standings use each family's average score.
+  families: {
+    "McNeely": ["Ali", "Levi", "Deacon", "Brady"],
+    "Blatherwick": ["DJ", "Hillary", "Beck", "Griff", "Ivy"],
+    "Anderson": ["Theres", "JC"],
+    "Olson": ["Nate", "Adrie", "Christopher", "Mattie", "Tony"]
+  }
 };
