@@ -2,7 +2,7 @@
 window.CFP_CONFIG = {
   // Paste the Apps Script web app URL here (ends in /exec).
   // Left blank, the page runs in test mode and saves picks on this device only.
-  apiUrl: "",
+  apiUrl: "https://script.google.com/macros/s/AKfycbzHwerdl7uDif4hsZojEXnlR8X-7-KpQUh9KzI0DOOUOEHVzhlUxAOU6FMi3xeW3Vln/exec",
 
   // Picks lock at the end of Thursday, Dec 17 (11:59 PM ET), the night before the first kickoff.
   // Keep in step with LOCK_AT in backend/Code.gs (the Sheet's Settings tab can override both).
