@@ -300,7 +300,6 @@
   .fam-card h3{margin:0 0 6px;font-size:16px}
   .fam-row{display:flex;justify-content:space-between;padding:5px 0;border-top:1px solid var(--line-2);font-size:14.5px}
   .ok-t{color:var(--ok);font-weight:800}
-  .mem{cursor:pointer;text-decoration:underline;text-decoration-color:var(--line)}
   .dist .pickers{display:block;font-weight:500;color:var(--muted);font-size:12px}
   /* score cards (same pattern as the CFP bracket) */
   .sc-round{margin-top:18px}
@@ -391,8 +390,6 @@ var API = CFG.apiUrl || '';
 var TEST = !API;
 var QS = new URLSearchParams(location.search);
 var PLAYERS = CFG.players || ['Levi','Ali','Theres','JC','DJ','Hillary','Adrie','Nate'];
-var FAMILIES = CFG.families || {};
-function familyOf(p){ for (var f in FAMILIES) if (FAMILIES[f].indexOf(p) >= 0) return f; return ''; }
 var ROUNDS = ['Round of 64','Round of 32','Sweet 16','Elite Eight','Final Four','Championship'];
 var RSHORT = ['Round of 64','Round of 32','Sweet 16','Elite 8','Final Four','Title'];
 var RWHEN = ['Mar 18–19','Mar 20–21','Mar 25–26','Mar 27–28','Sat, Apr 3','Mon, Apr 5'];
@@ -428,7 +425,7 @@ var S = {
   me: load('me') || null,            // the player this device last picked for
   my: {},                            // player -> {picks, tb, saved, loaded}
   view: null,                        // player whose bracket is being viewed (after lock)
-  region: 0, pickRound: 5, boardView: 'ind', sortBy: 'pts', err: '', menu: false
+  region: 0, pickRound: 5, sortBy: 'pts', err: '', menu: false
 };
 var SET, SLOTS = {}, LOOK = { id: {}, nm: {} }, R = {}, ELIM = {}, EV = {}, PLAYIN = {}, SLOTTEAM = {}, BOX = {};
 
@@ -618,15 +615,6 @@ function standings(){
   rows.forEach(function(r, i){ if (rows[i+1] && rows[i+1].tie) r.tie = true; });
   return rows;
 }
-function familyStandings(){
-  var ind = {}; standings().forEach(function(r){ ind[r.p] = r; });
-  return Object.keys(FAMILIES).map(function(f){
-    var m = FAMILIES[f].filter(function(p){ return ind[p]; }).map(function(p){ return ind[p]; });
-    var n = m.length || 1;
-    return { f: f, members: m, avg: m.reduce(function(a,r){ return a + r.pts; }, 0) / n, max: m.reduce(function(a,r){ return a + r.max; }, 0) / n };
-  }).sort(function(a,b){ return b.avg - a.avg || b.max - a.max; });
-}
-function fmtAvg(x){ return Math.round(x*10)/10; }
 
 /* ======================= picks ======================= */
 function prune(picks){
@@ -835,34 +823,20 @@ function viewBracket(){
 function viewStandings(){
   var h = '<h2>Standings</h2>';
   if (!isLocked()){
-    h += '<p class="muted">Everyone’s picks stay hidden until tip-off, '+esc(lockText())+'. Here’s who’s ready.</p><div class="fams">';
-    Object.keys(FAMILIES).forEach(function(f){
-      h += '<div class="fam-card"><h3>The '+esc(f)+'s</h3>';
-      FAMILIES[f].forEach(function(p){
-        var r = rowOf(p), done = r.count === 63;
-        h += '<div class="fam-row"><b>'+esc(p)+'</b><span class="'+(done?'ok-t':'muted')+'">'+(!r.hasPin ? 'Not started' : (done ? '63/63 ✓' : r.count+'/63'))+(r.tbSet ? '' : (r.hasPin ? ' · no tiebreaker' : ''))+'</span></div>';
-      });
-      h += '</div>';
+    h += '<p class="muted">Everyone’s picks stay hidden until tip-off, '+esc(lockText())+'. Here’s who’s ready.</p><div class="fam-card" style="max-width:520px">';
+    PLAYERS.forEach(function(p){
+      var r = rowOf(p), done = r.count === 63;
+      h += '<div class="fam-row"><b>'+esc(p)+'</b><span class="'+(done?'ok-t':'muted')+'">'+(!r.hasPin ? 'Not started' : (done ? '63/63 ✓' : r.count+'/63'))+(r.tbSet ? '' : (r.hasPin ? ' · no tiebreaker' : ''))+'</span></div>';
     });
     return h + '</div>';
   }
   var rows = standings(), done = rows[0] && rows[0].decided;
-  h += '<div class="seg" role="group" aria-label="Standings view"><button type="button" data-bv="ind" aria-pressed="'+(S.boardView==='ind')+'">Individual</button><button type="button" data-bv="fam" aria-pressed="'+(S.boardView==='fam')+'">Family</button></div>';
-  if (S.boardView === 'fam'){
-    var fr = familyStandings(), rk = 0;
-    h += '<div class="tblwrap"><table class="tbl"><thead><tr><th class="rk">#</th><th>Family</th><th class="num">Avg pts</th><th class="num">Avg max</th></tr></thead><tbody>';
-    fr.forEach(function(r, i){
-      if (!i || fr[i-1].avg !== r.avg) rk = i + 1;
-      h += '<tr class="'+(rk===1&&done?'lead':'')+'"><td class="rk">'+rk+'</td><td class="bn">The '+esc(r.f)+'s<small>'+r.members.map(function(m){ return '<span class="mem" data-view="'+esc(m.p)+'">'+esc(m.p)+' '+m.pts+'</span>'; }).join(' · ')+'</small></td><td class="num pts">'+fmtAvg(r.avg)+'</td><td class="num">'+fmtAvg(r.max)+'</td></tr>';
-    });
-    return h + '</tbody></table></div><p class="muted" style="font-size:13px">Families are ranked by average points per person.</p>';
-  }
   h += '<p class="muted" style="margin-top:-4px">'+(done ? 'Through '+rows[0].decided+' of 63 games.' : 'No games final yet.')+' Tap a name to see their bracket. Max is the most points a bracket can still reach.</p>';
   h += '<div class="tblwrap"><table class="tbl"><thead><tr><th class="rk">#</th><th>Player</th><th>Champion</th><th class="num sortable'+(S.sortBy==='pts'?' sorted':'')+'" data-sort="pts">Pts</th><th class="num sortable'+(S.sortBy==='max'?' sorted':'')+'" data-sort="max">Max</th>';
   ['R64','R32','S16','E8','F4','Title'].forEach(function(x){ h += '<th class="num hide-n">'+x+'</th>'; });
   h += '<th class="num hide-n">TB</th></tr></thead><tbody>';
   rows.forEach(function(r){
-    h += '<tr class="click'+(r.p===S.me?' me':'')+(r.rank===1&&S.sortBy==='pts'&&done?' lead':'')+'" data-view="'+esc(r.p)+'"><td class="rk">'+(r.tie?'T':'')+r.rank+'</td><td class="bn">'+esc(r.p)+'<small>'+esc(familyOf(r.p))+'</small></td><td>'+teamInline(r.champ)+'</td><td class="num pts">'+r.pts+'</td><td class="num">'+r.max+'</td>';
+    h += '<tr class="click'+(r.p===S.me?' me':'')+(r.rank===1&&S.sortBy==='pts'&&done?' lead':'')+'" data-view="'+esc(r.p)+'"><td class="rk">'+(r.tie?'T':'')+r.rank+'</td><td class="bn">'+esc(r.p)+'</td><td>'+teamInline(r.champ)+'</td><td class="num pts">'+r.pts+'</td><td class="num">'+r.max+'</td>';
     r.byRound.forEach(function(v){ h += '<td class="num hide-n">'+v+'</td>'; });
     h += '<td class="num hide-n">'+(r.tb !== '' && r.tb != null ? esc(r.tb) : '—')+'</td></tr>';
   });
@@ -1032,7 +1006,6 @@ function viewRules(){
   if (SET.bonus === 'add') h += '<p><b>Upset bonus:</b> each correct pick also earns the winning team’s seed.</p>';
   if (SET.bonus === 'multiply') h += '<p><b>Seed multiplier:</b> each correct pick is worth the round’s points times the winning team’s seed.</p>';
   h += '<h3>Tiebreaker</h3><p>Guess the total points scored by both teams in the national championship game. Ties go to the closest guess, over or under, then to the higher max possible.</p>';
-  h += '<h3>Family standings</h3><p>The McNeelys, Andersons, Blatherwicks, and Olsons are ranked by average points per person.</p>';
   h += '<h3>Opening Round</h3><p>2027 is the first 76-team tournament, with 12 Opening Round games on March 16 and 17, before the lock. Those slots show both teams (like “A / B”) until the play-in is played. Pick the slot, and you get credit for whichever team wins it.</p>';
   h += '<h3>Results</h3><p>Results and live scores come in on their own from ESPN. Levi can correct a result if something looks off.</p></div>';
   return h;
@@ -1140,7 +1113,7 @@ function openPin(p, isNew){
 }
 
 document.addEventListener('click', function(ev){
-  var t = ev.target.closest('button,tr[data-view],.mem[data-view]');
+  var t = ev.target.closest('button,tr[data-view]');
   if (!t){ if (S.menu){ S.menu = false; renderSaveBar(); } return; }
   if (t.closest('nav.tabs')){ S.tab = t.dataset.tab; S.menu = false; history.replaceState(null, '', '#'+S.tab); render(); window.scrollTo(0, Math.min(window.scrollY, $('nav.tabs').offsetTop)); return; }
   if (t.dataset.who){ choose(t.dataset.who); return; }
@@ -1151,7 +1124,6 @@ document.addEventListener('click', function(ev){
   if (t.dataset.region != null){ S.region = +t.dataset.region; render(); return; }
   if (t.dataset.view){ S.view = t.dataset.view; S.tab = 'bracket'; S.region = 0; history.replaceState(null, '', '#bracket'); render(); window.scrollTo(0, $('nav.tabs').offsetTop); return; }
   if (t.dataset.sort){ S.sortBy = t.dataset.sort; render(); return; }
-  if (t.dataset.bv){ S.boardView = t.dataset.bv; render(); return; }
   if (t.dataset.pr != null){ S.pickRound = +t.dataset.pr; render(); return; }
   if (t.dataset.box){ var bx = BOX[t.dataset.box] = BOX[t.dataset.box] || {}; bx.open = !bx.open; render(); if (bx.open && !bx.data) loadBox(t.dataset.box).then(render); return; }
   if (t.dataset.qp){

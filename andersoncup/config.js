@@ -10,14 +10,6 @@ window.AC_CONFIG = {
   // Keep in step with PLAYERS in backend/Code.gs.
   players: ["Levi", "Ali", "Theres", "JC", "DJ", "Hillary", "Adrie", "Nate"],
 
-  // Family standings use each family's average score.
-  families: {
-    "McNeely": ["Levi", "Ali"],
-    "Anderson": ["Theres", "JC"],
-    "Blatherwick": ["DJ", "Hillary"],
-    "Olson": ["Adrie", "Nate"]
-  },
-
   // Final Four pairing order: 1st plays 2nd, 3rd plays 4th. Confirm on Selection Sunday.
   regions: ["East", "South", "West", "Midwest"],
 

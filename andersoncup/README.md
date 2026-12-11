@@ -1,6 +1,6 @@
 # The Anderson Cup (levimcneely.com/andersoncup)
 
-Players: Levi, Ali, Theres, JC, DJ, Hillary, Adrie, and Nate, in four families (McNeely, Anderson, Blatherwick, Olson). /ncaa redirects here.
+Players: Levi, Ali, Theres, JC, DJ, Hillary, Adrie, and Nate. /ncaa redirects here.
 
 Our 2027 NCAA Tournament bracket challenge, built to work like the CBS Sports Bracket Challenge.
 
@@ -11,7 +11,7 @@ Our 2027 NCAA Tournament bracket challenge, built to work like the CBS Sports Br
 ## What it does
 - **Brackets:** tap your name. The first time, you set a 4-number passcode (entered twice). Before the lock you need it to see or change your picks, and picks are hidden server-side. After the lock, every bracket is public, so tapping any name shows that person's bracket with no passcode.
 - **Picking:** the full bracket shows on wide screens, and phones get one region at a time plus the Final Four. There's Quick Pick (favorites or random), a tiebreaker, and a warning about unsaved changes.
-- **Standings:** before the lock, shows who's ready, by family. After it, there's an Individual view (points, max possible, champion, points by round, tiebreaker) and a Family view (average per person).
+- **Standings:** before the lock, shows who's ready. After it, shows points, max possible, champion, points by round, and tiebreaker. Every man for himself.
 - **Group Picks:** who picked each team to reach each round.
 - **Scores (like the CFP bracket):** live games first, then cards for each round showing halves, records, who picked whom, "busted here," a box score (team stats plus points, rebounds, and assists leaders), and TV and venue. Opening Round games get their own section. Everything refreshes every 30 seconds while games are live.
 - **Trash Talk:** a message board.
