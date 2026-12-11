@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CFP Family Bracket · 2026–27</title>
+<meta name="description" content="The McNeely family College Football Playoff bracket challenge.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#14202b">
+<meta property="og:title" content="CFP Family Bracket">
+<meta property="og:description" content="Sixteen of us pick the 2026–27 College Football Playoff.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CFP Bracket">
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face{font-family:"Archivo";src:url(/fonts/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+  :root{
+    --ink:#14202b; --ink-2:#34434f; --muted:#5a6873;
+    --paper:#eef1f0; --sheet:#fff; --line:#cdd5d8; --line-2:#e3e8ea;
+    --signal:#e9bd37; --turf:#1f6b3a; --turf-2:#e3f1e7; --miss:#b3261e; --miss-2:#fbe9e7;
+    --wide:"wdth" 125; --semi:"wdth" 108;
+    --ease:cubic-bezier(.2,.7,.2,1);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:"Archivo",system-ui,sans-serif;font-size:16px;line-height:1.45}
+  a{color:inherit}
+  button{font:inherit;color:inherit}
+  :focus-visible{outline:3px solid var(--signal);outline-offset:2px;border-radius:4px}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+  /* header */
+  header.hd{background:var(--ink);color:#fff;position:relative;overflow:hidden}
+  header.hd::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),rgba(255,255,255,.06) calc(10% - 1px) 10%);pointer-events:none}
+  .hd .wrap{position:relative;z-index:1;padding-top:18px;padding-bottom:22px}
+  .crumb{font-size:13px;color:#b9c4cc;text-decoration:none}
+  .crumb:hover{color:#fff}
+  .hd h1{margin:10px 0 2px;font-weight:800;font-variation-settings:var(--wide);font-size:clamp(30px,6vw,56px);line-height:.95;letter-spacing:-.01em}
+  .hd h1 b{color:var(--signal);font-weight:800}
+  .sub{color:#c9d3da;font-size:15px;margin:6px 0 0}
+  .status{display:inline-flex;align-items:center;gap:8px;margin-top:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);padding:6px 12px;border-radius:999px;font-size:14px}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--signal)}
+  .dot.live{background:#4ade80;animation:pulse 1.6s infinite}
+  @keyframes pulse{50%{opacity:.35}}
+
+  nav.tabs{position:sticky;top:0;z-index:5;background:var(--sheet);border-bottom:1px solid var(--line)}
+  nav.tabs .wrap{display:flex;gap:4px}
+  nav.tabs button{background:none;border:0;padding:14px 12px 12px;white-space:nowrap;font-weight:700;font-variation-settings:var(--semi);color:var(--muted);border-bottom:3px solid transparent;cursor:pointer}
+  nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--signal)}
+
+  main{padding:22px 0 30px}
+  .banner{background:#fff7dc;border:1px solid #ecd58a;padding:10px 14px;border-radius:10px;font-size:14px;margin-bottom:16px}
+  .banner.err{background:var(--miss-2);border-color:#f0b7b1}
+  h2{font-variation-settings:var(--wide);font-weight:800;font-size:22px;margin:0 0 12px}
+  .muted{color:var(--muted)}
+
+  /* who */
+  .who{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;margin-bottom:20px}
+  .who button{background:var(--sheet);border:2px solid var(--line);border-radius:12px;padding:10px 6px;cursor:pointer;text-align:center;font-weight:800;font-variation-settings:var(--semi);font-size:16px;transition:border-color .15s,transform .15s}
+  .who button small{display:block;font-weight:500;font-size:11.5px;color:var(--muted);font-variation-settings:normal;margin-top:2px}
+  .who button:hover{transform:translateY(-1px)}
+  .who button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:#fff}
+  .who button[aria-pressed=true] small{color:#c9d3da}
+
+  /* bracket */
+  .bracket{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:stretch}
+  .round{display:flex;flex-direction:column}
+  .round h3{margin:0 0 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .round h3 span{float:right;letter-spacing:0;text-transform:none;font-weight:600}
+  .games{display:flex;flex-direction:column;justify-content:space-around;gap:10px;flex:1}
+  .game{background:var(--sheet);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .game .meta{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--muted);padding:6px 10px;border-bottom:1px solid var(--line-2);white-space:nowrap}
+  .game .meta b{color:var(--ink-2);font-weight:700;overflow:hidden;text-overflow:ellipsis}
+  .slot{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;padding:9px 10px;text-align:left;min-height:46px;position:relative}
+  .slot+.slot{border-top:1px solid var(--line-2)}
+  button.slot{cursor:pointer}
+  button.slot:hover:not(:disabled){background:#f6f8f8}
+  .slot:disabled{cursor:default}
+  .slot .seed{font-size:12px;color:var(--muted);width:16px;text-align:right;font-variant-numeric:tabular-nums}
+  .slot img{width:24px;height:24px;object-fit:contain;flex:none}
+  .slot .nm{font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .slot .sc{font-weight:800;font-variant-numeric:tabular-nums}
+  .slot.tbd .nm{color:#9aa6ae;font-weight:500;font-style:italic}
+  .slot.pick{background:linear-gradient(90deg,var(--tc,#14202b) 0 5px,#f3f6f7 5px)}
+  .slot.pick .nm::after{content:"  ✓";color:var(--ink-2)}
+  .slot.hit{background:linear-gradient(90deg,var(--turf) 0 5px,var(--turf-2) 5px)}
+  .slot.hit .nm::after{content:"  ✓";color:var(--turf)}
+  .slot.miss{background:linear-gradient(90deg,var(--miss) 0 5px,var(--miss-2) 5px)}
+  .slot.miss .nm{text-decoration:line-through;text-decoration-color:var(--miss)}
+  .slot.miss .nm::after{content:""}
+  .slot.out .nm{color:#9aa6ae}
+  .actual{font-size:11.5px;color:var(--muted);padding:5px 10px;border-top:1px dashed var(--line-2);background:#fafbfb}
+  .actual.live{color:#137a3a;font-weight:700}
+
+  .champ{margin-top:18px;display:grid;grid-template-columns:1fr auto;gap:14px;align-items:end;background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .champ .big{display:flex;align-items:center;gap:12px;font-weight:800;font-variation-settings:var(--wide);font-size:24px}
+  .champ .big img{width:44px;height:44px}
+  .champ label{font-size:13px;color:var(--muted);display:block;margin-bottom:4px}
+  .champ input{font:inherit;font-weight:700;width:120px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:18px}
+  .savebar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+  .btn{background:var(--ink);color:#fff;border:0;border-radius:12px;padding:13px 20px;font-weight:800;font-variation-settings:var(--semi);cursor:pointer;font-size:16px}
+  .btn:disabled{opacity:.4;cursor:default}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+  .pin{font:inherit;width:96px;padding:12px;border:1px solid var(--line);border-radius:12px;letter-spacing:.3em;text-align:center}
+  .msg{font-size:14px}
+  .msg.ok{color:var(--turf);font-weight:700}
+  .msg.bad{color:var(--miss);font-weight:700}
+  .progress{height:6px;background:var(--line-2);border-radius:9px;overflow:hidden;margin:-4px 0 16px}
+  .progress i{display:block;height:100%;background:var(--signal);transition:width .3s var(--ease)}
+
+  /* standings */
+  .board{display:grid;gap:10px}
+  .row{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+  .rank{font-weight:800;font-variation-settings:var(--wide);font-size:28px;color:var(--muted)}
+  .row:first-child .rank{color:var(--signal)}
+  .pname{font-weight:800;font-size:20px;font-variation-settings:var(--semi)}
+  .pdet{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .pdet img{width:18px;height:18px}
+  .pts{text-align:right}
+  .pts b{font-size:30px;font-weight:800;font-variation-settings:var(--wide);line-height:1;display:block}
+  .pts small{font-size:12px;color:var(--muted)}
+  .rules{margin-top:22px;background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:14px 18px;font-size:14px;color:var(--ink-2)}
+  .rules h3{margin:0 0 6px;font-size:15px}
+  .rules ul{margin:0;padding-left:18px}
+
+  /* compare */
+  .cmpwrap{overflow-x:auto;background:var(--sheet);border:1px solid var(--line);border-radius:14px}
+  table.cmp{border-collapse:separate;border-spacing:0;width:100%;font-size:13.5px}
+  .cmp th:first-child,.cmp td:first-child{position:sticky;left:0;background:var(--sheet);z-index:1;font-weight:800;border-right:1px solid var(--line-2)}
+  .cmp thead th{text-align:left;vertical-align:bottom;line-height:1.2}
+  .cmp thead th small{display:block;font-weight:500;color:#8b979f}
+  .cmp tbody tr:hover td{background:#fafbfb}
+  .cmp th,.cmp td{padding:9px 10px;border-bottom:1px solid var(--line-2);text-align:left;white-space:nowrap}
+  .cmp thead th{font-size:13px;color:var(--muted);font-weight:700;background:#fafbfb}
+  .cmp td.g{color:var(--muted);font-size:12.5px}
+  .cmp td.g b{color:var(--ink);font-size:13.5px}
+  .chip{display:inline-flex;align-items:center;gap:6px;font-weight:700;padding:3px 8px 3px 4px;border-radius:8px}
+  .chip img{width:18px;height:18px}
+  .chip.hit{background:var(--turf-2);color:var(--turf)}
+  .chip.miss{background:var(--miss-2);color:var(--miss);text-decoration:line-through}
+  .chip.out{color:#9aa6ae}
+  .cmp tr.rnd td{background:#f4f6f6;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;padding:6px 10px}
+
+  .hidden-note{background:var(--sheet);border:1px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--ink-2)}
+  .sublist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:14px}
+  .sublist div{background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;font-weight:800}
+  .sublist small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+
+  footer{padding:24px 0 40px;font-size:14px;color:var(--muted)}
+  footer .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  footer img{width:30px;height:auto;display:block}
+  footer a{color:var(--ink-2)}
+
+  @media (max-width:820px){
+    .bracket{grid-template-columns:1fr;gap:22px}
+    .games{gap:8px}
+    .who{grid-template-columns:repeat(3,1fr);gap:6px}
+    .who button{font-size:15px;padding:9px 2px}
+    .sublist{grid-template-columns:repeat(2,1fr)}
+    .champ{grid-template-columns:1fr}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="hd">
+  <div class="wrap">
+    <a class="crumb" href="/">levimcneely.com</a>
+    <h1>CFP Family <b>Bracket</b></h1>
+    <p class="sub">2026–27 College Football Playoff · 16 brackets, one champion</p>
+    <div class="status" id="status"><span class="dot"></span><span>Loading…</span></div>
+  </div>
+</header>
+<nav class="tabs" aria-label="Sections">
+  <div class="wrap" role="tablist">
+    <button role="tab" data-tab="picks" aria-selected="true">My picks</button>
+    <button role="tab" data-tab="board" aria-selected="false">Standings</button>
+    <button role="tab" data-tab="all" aria-selected="false">Everyone</button>
+  </div>
+</nav>
+<main class="wrap" id="main" aria-live="polite"></main>
+<footer>
+  <div class="wrap">
+    <a href="https://herdcoindy.com"><img src="/herd-icon.png" alt="Herd Co." width="30" height="20"></a>
+    <span>&copy; <span id="yr">2026</span> <a href="https://herdcoindy.com">Herd Co Indy LLC</a> · Greenwood / Indianapolis, Indiana</span>
+  </div>
+</footer>
+<script src="config.js"></script>
+<script>
+(function(){
+'use strict';
+var CFG = window.CFP_CONFIG || {};
+var API = (CFG.apiUrl || '').trim();
+var PLAYERS = CFG.players || [];
+var LS = 'cfpfam27.';
+document.getElementById('yr').textContent = new Date().getFullYear();
+
+/* ---------- field ---------- */
+var TEAMS = {
+  UGA:{n:'Georgia',s:1,r:'12-1',e:61,c:'#BA0C2F'},
+  UTAH:{n:'Utah',s:2,r:'13-0',e:254,c:'#CC0000'},
+  ND:{n:'Notre Dame',s:3,r:'11-1',e:87,c:'#0C2340'},
+  WAKE:{n:'Wake Forest',s:4,r:'12-1',e:154,c:'#9E7E38'},
+  TEX:{n:'Texas',s:5,r:'10-3',e:251,c:'#BF5700'},
+  TENN:{n:'Tennessee',s:6,r:'10-2',e:2633,c:'#FF8200'},
+  MIA:{n:'Miami',s:7,r:'11-2',e:2390,c:'#005030'},
+  BYU:{n:'BYU',s:8,r:'10-2',e:252,c:'#002E5D'},
+  IU:{n:'Indiana',s:9,r:'11-2',e:84,c:'#990000'},
+  TTU:{n:'Texas Tech',s:10,r:'11-2',e:2641,c:'#CC0000'},
+  IOWA:{n:'Iowa',s:11,r:'10-2',e:2294,c:'#FFCD00'},
+  BSU:{n:'Boise State',s:12,r:'11-2',e:68,c:'#0033A0'}
+};
+var BY_ESPN = {}; Object.keys(TEAMS).forEach(function(k){ BY_ESPN[TEAMS[k].e] = k; });
+var BY_NAME = {}; Object.keys(TEAMS).forEach(function(k){ BY_NAME[TEAMS[k].n.toLowerCase()] = k; });
+
+var ROUNDS = [
+  {name:'First round', pts:1, when:'Dec 18–19'},
+  {name:'Quarterfinals', pts:2, when:'Dec 30 – Jan 1'},
+  {name:'Semifinals', pts:4, when:'Jan 14–15'},
+  {name:'Championship', pts:8, when:'Jan 25'}
+];
+// Order keeps each round lined up with the games that feed it.
+var GAMES = [
+  {id:'r1a',r:0,t:'At BYU',      d:'Fri Dec 18 · 8 PM',    a:'BYU', b:'IU'},
+  {id:'r1b',r:0,t:'At Texas',    d:'Sat Dec 19 · 3:30 PM', a:'TEX', b:'BSU'},
+  {id:'r1c',r:0,t:'At Miami',    d:'Sat Dec 19 · 7:30 PM', a:'MIA', b:'TTU'},
+  {id:'r1d',r:0,t:'At Tennessee',d:'Sat Dec 19 · Noon',    a:'TENN',b:'IOWA'},
+  {id:'qfa',r:1,t:'Peach Bowl',  d:'Jan 1 · 4 PM',  a:'UGA', fb:'r1a'},
+  {id:'qfb',r:1,t:'Rose Bowl',   d:'Jan 1 · 8 PM',  a:'WAKE',fb:'r1b'},
+  {id:'qfc',r:1,t:'Fiesta Bowl', d:'Dec 30 · 7:30 PM', a:'UTAH',fb:'r1c'},
+  {id:'qfd',r:1,t:'Cotton Bowl', d:'Jan 1 · Noon',  a:'ND',  fb:'r1d'},
+  {id:'sfa',r:2,t:'Semifinal 1',   d:'Orange or Sugar', fa:'qfa',fb:'qfb'},
+  {id:'sfb',r:2,t:'Semifinal 2',   d:'Orange or Sugar', fa:'qfc',fb:'qfd'},
+  {id:'fin',r:3,t:'National Championship', d:'Jan 25 · Las Vegas', fa:'sfa',fb:'sfb'}
+];
+var G = {}; GAMES.forEach(function(g){ G[g.id] = g; });
+var MAX = GAMES.reduce(function(s,g){ return s + ROUNDS[g.r].pts; }, 0);
+
+/* ---------- state ---------- */
+var S = {
+  tab: 'picks',
+  me: load('me') || '',
+  draft: {},            // picks being edited, by player
+  tiebreak: {},
+  server: null,         // last GET from Apps Script
+  espn: {},             // events keyed by sorted team pair
+  lockAt: new Date(CFG.lockAt || '2026-12-17T23:59:00-05:00'),
+  msg: '', msgKind: '', needPin: false, busy: false, err: ''
+};
+PLAYERS.forEach(function(p){ S.draft[p] = load('draft.'+p) || {}; S.tiebreak[p] = load('tb.'+p) || ''; });
+
+function load(k){ try{ return JSON.parse(localStorage.getItem(LS+k)); }catch(e){ return null; } }
+function store(k,v){ try{ localStorage.setItem(LS+k, JSON.stringify(v)); }catch(e){} }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function lockLabel(){ return S.lockAt.toLocaleString('en-US',{timeZone:'America/Indiana/Indianapolis',weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).replace(':00','') + ' ET'; }
+function locked(){ return S.server ? S.server.locked : Date.now() >= S.lockAt.getTime(); }
+function logo(k){ return k ? '<img src="https://a.espncdn.com/i/teamlogos/ncaa/500/'+TEAMS[k].e+'.png" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : ''; }
+
+/* ---------- results ---------- */
+function pairKey(a,b){ return [a,b].sort().join('-'); }
+function teamsInGame(g, pickFn){
+  return [ g.a || pickFn(g.fa), g.b || pickFn(g.fb) ];
+}
+function actualWinner(id){
+  var g = G[id];
+  var ov = S.server && S.server.results && S.server.results[id];
+  if (ov) return ov;
+  var t = teamsInGame(g, actualWinner);
+  if (!t[0] || !t[1]) return null;
+  var ev = S.espn[pairKey(t[0],t[1])];
+  return ev && ev.done ? ev.winner : null;
+}
+function actualEvent(id){
+  var t = teamsInGame(G[id], actualWinner);
+  return (t[0] && t[1]) ? S.espn[pairKey(t[0],t[1])] : null;
+}
+function eliminated(){
+  var out = {};
+  GAMES.forEach(function(g){
+    var w = actualWinner(g.id); if (!w) return;
+    teamsInGame(g, actualWinner).forEach(function(t){ if (t && t !== w) out[t] = true; });
+  });
+  return out;
+}
+function titleTotal(){
+  if (S.server && S.server.titleTotal != null && !isNaN(S.server.titleTotal)) return S.server.titleTotal;
+  var ev = actualEvent('fin');
+  return ev && ev.done ? ev.total : null;
+}
+
+function fetchEspn(){
+  var url = 'https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?seasontype=3&groups=80&limit=300&dates=20261218-20270126';
+  return fetch(url).then(function(r){ return r.json(); }).then(function(j){
+    var map = {};
+    (j.events || []).forEach(function(ev){
+      var comp = ev.competitions && ev.competitions[0]; if (!comp) return;
+      var cs = comp.competitors || [];
+      var ks = cs.map(function(c){
+        var t = c.team || {};
+        return BY_ESPN[Number(t.id)] || BY_NAME[String(t.location||'').toLowerCase()] || null;
+      });
+      if (cs.length !== 2 || !ks[0] || !ks[1]) return;
+      var st = (comp.status || ev.status || {}).type || {};
+      var e = {
+        date: ev.date, done: !!st.completed, live: st.state === 'in',
+        detail: st.shortDetail || '', score: {}, winner: null, total: 0
+      };
+      cs.forEach(function(c,i){
+        var sc = parseInt(c.score,10); e.score[ks[i]] = isNaN(sc) ? null : sc;
+        e.total += isNaN(sc) ? 0 : sc;
+        if (c.winner) e.winner = ks[i];
+      });
+      map[pairKey(ks[0],ks[1])] = e;
+    });
+    S.espn = map;
+  }).catch(function(){ /* scores are a bonus; the Results tab still works */ });
+}
+
+/* ---------- server ---------- */
+function fetchServer(){
+  if (!API) return Promise.resolve();
+  return fetch(API).then(function(r){ return r.json(); }).then(function(j){
+    if (j && j.ok){ S.server = j; S.err = ''; if (j.lockAt) S.lockAt = new Date(j.lockAt); }
+  }).catch(function(){ S.err = 'Couldn’t reach the bracket server. Showing what’s saved on this phone.'; });
+}
+function post(body){
+  return fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(body)})
+    .then(function(r){ return r.json(); });
+}
+
+/* ---------- picks logic ---------- */
+function pickedTeams(picks, g){ return teamsInGame(g, function(id){ return picks[id]; }); }
+function prune(picks){
+  GAMES.forEach(function(g){
+    var t = pickedTeams(picks, g);
+    if (picks[g.id] && t.indexOf(picks[g.id]) < 0) delete picks[g.id];
+  });
+  return picks;
+}
+function picksOf(player){
+  if (locked() && S.server){
+    var row = (S.server.picks || []).filter(function(p){ return p.player === player; })[0];
+    return row && row.picks ? row.picks : {};
+  }
+  return S.draft[player] || {};
+}
+function score(picks){
+  var pts = 0, possible = 0, right = 0, out = eliminated();
+  GAMES.forEach(function(g){
+    var p = picks[g.id], w = actualWinner(g.id), v = ROUNDS[g.r].pts;
+    if (w){ if (p === w){ pts += v; possible += v; right++; } }
+    else if (p && !out[p]) possible += v;
+  });
+  return {pts:pts, possible:possible, right:right};
+}
+
+/* ---------- render ---------- */
+function setStatus(){
+  var el = document.getElementById('status');
+  var now = Date.now(), lock = S.lockAt.getTime();
+  var live = Object.keys(S.espn).some(function(k){ return S.espn[k].live; });
+  var txt;
+  if (live) txt = 'Games on now';
+  else if (now < lock){
+    var ms = lock - now, d = Math.floor(ms/864e5), h = Math.floor(ms%864e5/36e5), m = Math.floor(ms%36e5/6e4);
+    txt = 'Picks lock in ' + (d ? d+'d '+h+'h' : h+'h '+m+'m') + ' · ' + lockLabel();
+  } else {
+    var champ = actualWinner('fin');
+    txt = champ ? TEAMS[champ].n + ' won it all' : 'Picks locked · Playoff underway';
+  }
+  el.innerHTML = '<span class="dot'+(live?' live':'')+'"></span><span>'+esc(txt)+'</span>';
+}
+
+function gameCard(g, picks, editable){
+  var teams = pickedTeams(picks, g);
+  var w = actualWinner(g.id), ev = null, out = eliminated();
+  var at = teamsInGame(g, actualWinner);
+  if (at[0] && at[1]) ev = S.espn[pairKey(at[0],at[1])];
+  var when = g.d;
+  if (ev && ev.date && g.r === 0 && !ev.done && !ev.live){
+    var dt = new Date(ev.date);
+    when = dt.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}) + ' · ' + dt.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).replace(':00','');
+  }
+  var html = '<div class="game"><div class="meta"><b>'+esc(g.t)+'</b><span>'+esc(when)+'</span></div>';
+  [0,1].forEach(function(i){
+    var k = teams[i];
+    var src = i === 0 ? g.fa : g.fb;
+    if (!k){
+      var label = !src ? '' : G[src].r === 0 ? TEAMS[G[src].a].n + ' / ' + TEAMS[G[src].b].n + ' winner' : 'Winner of ' + G[src].t;
+      html += '<div class="slot tbd"><span class="seed"></span><span class="nm">'+esc(label)+'</span></div>';
+      return;
+    }
+    var T = TEAMS[k], cls = 'slot', p = picks[g.id] === k;
+    if (p && w) cls += (w === k ? ' hit' : ' miss');
+    else if (p && out[k]) cls += ' miss';
+    else if (p) cls += ' pick';
+    else if (out[k] && locked()) cls += ' out';
+    var sc = (ev && ev.score[k] != null && (ev.live || ev.done) && at.indexOf(k) >= 0) ? '<span class="sc">'+ev.score[k]+'</span>' : '';
+    var tag = editable ? 'button type="button" data-g="'+g.id+'" data-t="'+k+'" aria-pressed="'+p+'"' : 'div';
+    html += '<'+tag+' class="'+cls+'" style="--tc:'+T.c+'"><span class="seed">'+T.s+'</span>'+logo(k)+'<span class="nm">'+esc(T.n)+'</span>'+sc+'</'+(editable?'button':'div')+'>';
+  });
+  if (!editable && w && picks[g.id] && (teams.indexOf(w) < 0)){
+    html += '<div class="actual">Actual winner: '+esc(TEAMS[w].n)+'</div>';
+  } else if (ev && ev.live && at[0] && at[1]){
+    html += '<div class="actual live">Live · '+esc(ev.detail)+'</div>';
+  } else if (ev && ev.done && at[0] && at[1] && (teams[0] !== at[0] || teams[1] !== at[1])){
+    html += '<div class="actual">Final: '+esc(TEAMS[at[0]].n)+' '+ev.score[at[0]]+', '+esc(TEAMS[at[1]].n)+' '+ev.score[at[1]]+'</div>';
+  }
+  return html + '</div>';
+}
+
+function bracketHTML(picks, editable){
+  var html = '<div class="bracket">';
+  ROUNDS.forEach(function(R, ri){
+    html += '<section class="round"><h3>'+R.name+' <span>'+R.pts+' pt'+(R.pts>1?'s':'')+' each</span></h3><div class="games">';
+    GAMES.filter(function(g){ return g.r === ri; }).forEach(function(g){ html += gameCard(g, picks, editable); });
+    html += '</div></section>';
+  });
+  return html + '</div>';
+}
+
+function renderPicks(){
+  var me = S.me, h = '';
+  h += '<div class="who" role="group" aria-label="Who’s picking">';
+  PLAYERS.forEach(function(p){
+    var sub = submittedInfo(p);
+    h += '<button type="button" data-me="'+esc(p)+'" aria-pressed="'+(p===me)+'">'+esc(p)+'<small>'+esc(sub)+'</small></button>';
+  });
+  h += '</div>';
+  if (!me){ return h + '<div class="hidden-note">Tap your name above to fill out your bracket.</div>'; }
+
+  var isLocked = locked();
+  var picks = isLocked ? picksOf(me) : S.draft[me];
+  if (isLocked){
+    var sc = score(picks);
+    h += '<h2 id="mine" style="scroll-margin-top:64px">'+esc(me)+'’s bracket</h2><p class="muted" style="margin-top:-6px">'+sc.pts+' points so far · '+sc.possible+' still possible</p>';
+    if (!Object.keys(picks).length) h += '<div class="banner">No picks were saved for '+esc(me)+' before the lock.</div>';
+    h += bracketHTML(picks, false);
+    h += champBox(picks, me, false);
+    return h;
+  }
+  var n = Object.keys(picks).length;
+  h += '<h2 id="mine" style="scroll-margin-top:64px">'+esc(me)+', make your picks</h2>';
+  h += '<p class="muted" style="margin:-6px 0 10px">Tap a team to send them on. '+n+' of '+GAMES.length+' games picked.</p>';
+  h += '<div class="progress"><i style="width:'+(n/GAMES.length*100)+'%"></i></div>';
+  h += bracketHTML(picks, true);
+  h += champBox(picks, me, true);
+  return h;
+}
+
+function champBox(picks, me, editable){
+  var c = picks.fin, tb = editable ? S.tiebreak[me] : tiebreakOf(me);
+  var h = '<div class="champ"><div><div class="muted" style="font-size:13px;margin-bottom:6px">'+esc(me)+'’s national champion</div>';
+  h += '<div class="big">'+(c ? logo(c)+esc(TEAMS[c].n) : '<span class="muted" style="font-weight:600;font-size:18px">Not picked yet</span>')+'</div></div>';
+  h += '<div><label for="tb">Tiebreaker: total points in the title game</label>';
+  h += editable ? '<input id="tb" type="number" inputmode="numeric" min="0" max="200" placeholder="e.g. 52" value="'+esc(tb)+'">' : '<div class="big" style="font-size:22px">'+(tb!==''&&tb!=null?esc(tb):'—')+'</div>';
+  h += '</div></div>';
+  if (editable){
+    var complete = GAMES.every(function(g){ return picks[g.id]; }) && String(S.tiebreak[me]).trim() !== '';
+    var pinNeeded = API && S.server && (S.server.pinPlayers||[]).indexOf(me) >= 0;
+    h += '<div class="savebar"><button class="btn" id="save" '+(S.busy?'disabled':'')+'>'+(API?'Save my bracket':'Save on this device')+'</button>';
+    if (pinNeeded) h += '<input class="pin" id="pin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" aria-label="Your PIN" value="'+esc(load('pin.'+me)||'')+'">';
+    if (API && S.needPin) h += '<button class="btn ghost" id="loadmine">Load my saved picks</button>';
+    h += '<span class="msg '+S.msgKind+'">'+esc(S.msg || (complete ? '' : 'Pick every game and a tiebreaker, then save. You can change picks until kickoff.'))+'</span></div>';
+  }
+  return h;
+}
+
+function tiebreakOf(p){
+  var row = S.server && (S.server.picks||[]).filter(function(r){ return r.player === p; })[0];
+  if (row && row.tiebreak !== undefined) return row.tiebreak;
+  return S.tiebreak[p];
+}
+function submittedInfo(p){
+  if (S.server){
+    var row = (S.server.picks||[]).filter(function(r){ return r.player === p; })[0];
+    if (!row) return 'No picks yet';
+    return row.count >= GAMES.length ? 'Bracket in ✓' : row.count + ' of ' + GAMES.length + ' picked';
+  }
+  var n = Object.keys(S.draft[p]||{}).length;
+  return n ? n + ' of ' + GAMES.length + ' picked' : 'No picks yet';
+}
+
+function standings(){
+  var tt = titleTotal();
+  var rows = PLAYERS.map(function(p){
+    var pk = picksOf(p), s = score(pk), tb = parseInt(tiebreakOf(p),10);
+    return {p:p, picks:pk, s:s, champ:pk.fin, tbOff: (tt!=null && !isNaN(tb)) ? Math.abs(tb-tt) : null, tb:tb};
+  });
+  rows.sort(function(a,b){
+    return b.s.pts - a.s.pts || (a.tbOff!=null && b.tbOff!=null ? a.tbOff - b.tbOff : 0) || b.s.possible - a.s.possible || a.p.localeCompare(b.p);
+  });
+  return rows;
+}
+
+function renderBoard(){
+  var h = '';
+  if (!locked()){
+    h += '<h2>Who’s in</h2><p class="muted" style="margin-top:-6px">Standings start when picks lock. Until then, here’s who has a bracket in.</p>';
+    h += '<div class="sublist">' + PLAYERS.map(function(p){ return '<div>'+esc(p)+'<small>'+esc(submittedInfo(p))+'</small></div>'; }).join('') + '</div>';
+  } else {
+    var rows = standings(), rank = 0, prev = null;
+    h += '<h2>Standings</h2><div class="board">';
+    rows.forEach(function(r, i){
+      if (!prev || prev.s.pts !== r.s.pts || prev.tbOff !== r.tbOff) rank = i + 1;
+      prev = r;
+      var c = r.champ, out = eliminated();
+      h += '<div class="row"><div class="rank">'+rank+'</div><div><div class="pname">'+esc(r.p)+'</div><div class="pdet">';
+      h += c ? 'Champ: '+logo(c)+'<span'+(out[c]?' style="text-decoration:line-through"':'')+'>'+esc(TEAMS[c].n)+'</span>' : 'No champion picked';
+      h += ' · '+r.s.right+' right'+(isNaN(r.tb)?'':' · TB '+r.tb)+'</div></div>';
+      h += '<div class="pts"><b>'+r.s.pts+'</b><small>max '+r.s.possible+'</small></div></div>';
+    });
+    h += '</div>';
+  }
+  h += '<div class="rules"><h3>How scoring works</h3><ul>';
+  h += '<li>First round 1 point, quarterfinals 2, semifinals 4, title game 8. A perfect bracket is '+MAX+'.</li>';
+  h += '<li>Ties go to whoever’s closest on total points in the title game.</li>';
+  h += '<li>Picks lock '+lockLabel()+'. Everyone’s picks show up then.</li>';
+  h += '<li>Results fill in on their own from ESPN.</li></ul></div>';
+  return h;
+}
+
+function renderAll(){
+  if (!locked()){
+    return '<h2>Everyone’s picks</h2><div class="hidden-note"><b>No peeking.</b><br>Everyone’s brackets show up here when picks lock, '+esc(lockLabel())+'.</div>';
+  }
+  var out = eliminated();
+  var h = '<h2>Everyone’s picks</h2><p class="muted" style="margin-top:-6px">Green is a hit, red is a miss, and plain is still alive. Sorted by standings; scroll sideways for later rounds.</p>';
+  h += '<div class="cmpwrap"><table class="cmp"><thead><tr><th>Player</th><th>Pts</th>';
+  GAMES.forEach(function(g){
+    var at = teamsInGame(g, actualWinner);
+    var sub = at[0] && at[1] ? TEAMS[at[0]].n + ' v ' + TEAMS[at[1]].n : ROUNDS[g.r].pts + ' pt' + (ROUNDS[g.r].pts>1?'s':'');
+    h += '<th>'+esc(g.t)+'<small>'+esc(sub)+'</small></th>';
+  });
+  h += '<th>TB<small>'+(titleTotal()!=null?'actual '+titleTotal():'title total')+'</small></th></tr></thead><tbody>';
+  standings().forEach(function(r){
+    h += '<tr><td>'+esc(r.p)+'</td><td><b>'+r.s.pts+'</b></td>';
+    GAMES.forEach(function(g){
+      var k = r.picks[g.id], w = actualWinner(g.id);
+      if (!k){ h += '<td class="muted">—</td>'; return; }
+      var cls = 'chip' + (w ? (w === k ? ' hit' : ' miss') : (out[k] ? ' miss' : ''));
+      h += '<td><span class="'+cls+'">'+logo(k)+esc(TEAMS[k].n)+'</span></td>';
+    });
+    h += '<td>'+(isNaN(r.tb)?'—':r.tb)+'</td></tr>';
+  });
+  return h + '</tbody></table></div>';
+}
+
+function render(){
+  setStatus();
+  var h = '';
+  if (!API) h += '<div class="banner"><b>Test mode.</b> Picks save on this device only until the bracket server is hooked up.</div>';
+  if (S.err) h += '<div class="banner err">'+esc(S.err)+'</div>';
+  h += S.tab === 'picks' ? renderPicks() : S.tab === 'board' ? renderBoard() : renderAll();
+  var y = window.scrollY;
+  document.getElementById('main').innerHTML = h;
+  window.scrollTo(0, y);
+  document.querySelectorAll('nav.tabs button').forEach(function(b){ b.setAttribute('aria-selected', String(b.dataset.tab === S.tab)); });
+}
+
+/* ---------- actions ---------- */
+document.querySelector('nav.tabs').addEventListener('click', function(e){
+  var b = e.target.closest('button[data-tab]'); if (!b) return;
+  S.tab = b.dataset.tab; S.msg = ''; render();
+});
+
+document.getElementById('main').addEventListener('click', function(e){
+  var who = e.target.closest('[data-me]');
+  if (who){
+    S.me = who.dataset.me; store('me', S.me); S.msg = ''; S.msgKind = ''; S.needPin = false;
+    render(); loadMine(true);
+    var hd = document.getElementById('mine'); if (hd) hd.scrollIntoView({behavior:'smooth', block:'start'});
+    return;
+  }
+  var slot = e.target.closest('button.slot');
+  if (slot && !locked()){
+    var picks = S.draft[S.me], g = slot.dataset.g, t = slot.dataset.t;
+    if (picks[g] === t) delete picks[g]; else picks[g] = t;
+    prune(picks); store('draft.'+S.me, picks); S.msg = ''; S.msgKind = '';
+    render(); return;
+  }
+  if (e.target.id === 'save') save();
+  if (e.target.id === 'loadmine') loadMine(false);
+});
+document.getElementById('main').addEventListener('input', function(e){
+  if (e.target.id === 'tb'){ S.tiebreak[S.me] = e.target.value.replace(/\D/g,'').slice(0,3); store('tb.'+S.me, S.tiebreak[S.me]); }
+  if (e.target.id === 'pin'){ store('pin.'+S.me, e.target.value.trim()); }
+});
+
+function save(){
+  var me = S.me, picks = S.draft[me];
+  var missing = GAMES.filter(function(g){ return !picks[g.id]; }).length;
+  if (!API){
+    S.msg = missing ? 'Saved on this device. ' + missing + ' game' + (missing>1?'s':'') + ' still to pick.' : 'Saved on this device.';
+    S.msgKind = 'ok'; render(); return;
+  }
+  S.busy = true; S.msg = 'Saving…'; S.msgKind = ''; render();
+  post({action:'save', player:me, pin:load('pin.'+me)||'', picks:picks, tiebreak:S.tiebreak[me]})
+    .then(function(j){
+      if (j.ok){
+        S.msg = missing ? 'Saved. ' + missing + ' game' + (missing>1?'s':'') + ' still to pick.' : (String(S.tiebreak[me]).trim() ? 'Bracket saved. Good luck!' : 'Saved. Add a tiebreaker too.');
+        S.msgKind = 'ok';
+        return fetchServer();
+      }
+      S.msg = j.message || 'Couldn’t save. Try again.'; S.msgKind = 'bad';
+    })
+    .catch(function(){ S.msg = 'Couldn’t reach the server. Your picks are still on this phone; try again.'; S.msgKind = 'bad'; })
+    .then(function(){ S.busy = false; render(); });
+}
+
+// Pull a player's saved picks from the server so they can keep editing on any device.
+function loadMine(quiet){
+  if (!API || locked() || !S.me) return;
+  var me = S.me;
+  post({action:'load', player:me, pin:load('pin.'+me)||''}).then(function(j){
+    if (S.me !== me) return;
+    if (!j.ok){
+      if (j.error === 'pin'){ S.needPin = true; if (!quiet){ S.msg = 'Enter your PIN to load your saved picks.'; S.msgKind = 'bad'; } render(); }
+      return;
+    }
+    S.needPin = false;
+    if (j.picks && Object.keys(j.picks).length){
+      var local = S.draft[me] || {};
+      var serverNewer = !Object.keys(local).length || !quiet;
+      if (serverNewer){
+        S.draft[me] = prune(j.picks); store('draft.'+me, S.draft[me]);
+        if (j.tiebreak !== '' && j.tiebreak != null){ S.tiebreak[me] = String(j.tiebreak); store('tb.'+me, S.tiebreak[me]); }
+        if (!quiet){ S.msg = 'Loaded your saved picks.'; S.msgKind = 'ok'; }
+      }
+    }
+    render();
+  }).catch(function(){});
+}
+
+/* ---------- boot ---------- */
+function tabFromHash(){ var t = location.hash.replace('#',''); if (['picks','board','all'].indexOf(t) >= 0) S.tab = t; }
+tabFromHash();
+if (locked() && S.tab === 'picks' && !S.me) S.tab = 'board';
+render();
+Promise.all([fetchServer(), fetchEspn()]).then(function(){
+  if (locked() && S.tab === 'picks' && !S.me) S.tab = 'board';
+  render(); if (S.me) loadMine(true);
+});
+setInterval(function(){
+  var live = Object.keys(S.espn).some(function(k){ return S.espn[k].live; });
+  var editing = document.activeElement && /^(tb|pin)$/.test(document.activeElement.id);
+  var p = [fetchEspn()]; if (!live) p.push(fetchServer());
+  Promise.all(p).then(function(){ if (!editing) render(); else setStatus(); });
+}, 60000);
+document.addEventListener('visibilitychange', function(){
+  if (!document.hidden) Promise.all([fetchServer(), fetchEspn()]).then(render);
+});
+})();
+</script>
+</body>
+</html>

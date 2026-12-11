@@ -9,6 +9,7 @@ This repo is the GitHub Pages **user site** (`levimcneely-cmyk.github.io`). Beca
 | scoreboard | levimcneely.com/scoreboard |
 | highpoints | levimcneely.com/highpoints |
 | gatecheck | levimcneely.com/gatecheck (incl. /gatecheck/nrtclogistics) |
+| (folder in this repo) | levimcneely.com/cfpfamily — family CFP bracket challenge, see cfpfamily/README.md |
 
 Repos with their own CNAME (herdcoindy, bluff-road-bike-co, rbc, pgesdadsclub) are unaffected.
 
