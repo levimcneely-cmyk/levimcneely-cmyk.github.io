@@ -2,7 +2,7 @@
 window.MP_CONFIG = {
   // Paste the Apps Script web app URL here (ends in /exec).
   // Left blank, the page runs in test mode: a demo field, and picks save on this device only.
-  apiUrl: "",
+  apiUrl: "https://script.google.com/macros/s/AKfycbzEAcmApaW19fA3AZKCX0p75rtirFRN56YDot6tU87SajQ2W1N9PlGWlhNLGuL-nxpWJQ/exec",
 
   year: 2027,
 
