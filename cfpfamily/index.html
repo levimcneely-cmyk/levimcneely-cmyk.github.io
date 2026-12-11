@@ -204,12 +204,12 @@
     <span>&copy; <span id="yr">2026</span> <a href="https://herdcoindy.com">Herd Co Indy LLC</a> · Greenwood / Indianapolis, Indiana</span>
   </div>
 </footer>
-<script src="config.js"></script>
+<script src="config.js?v=3"></script>
 <script>
 (function(){
 'use strict';
 var CFG = window.CFP_CONFIG || {};
-var API = (CFG.apiUrl || '').trim();
+var API = (CFG.apiUrl || 'https://script.google.com/macros/s/AKfycbzHwerdl7uDif4hsZojEXnlR8X-7-KpQUh9KzI0DOOUOEHVzhlUxAOU6FMi3xeW3Vln/exec').trim();
 var PLAYERS = CFG.players || [];
 var LS = 'cfpfam27.';
 document.getElementById('yr').textContent = new Date().getFullYear();
