@@ -1,18 +1,22 @@
-# The Anderson Cup (levimcneely.com/ncaa)
+# The Anderson Cup (levimcneely.com/andersoncup)
+
+Players: Levi, Ali, Theres, JC, DJ, Hillary, Adrie, and Nate, in four families (McNeely, Anderson, Blatherwick, Olson). /ncaa redirects here.
 
 Our 2027 NCAA Tournament bracket challenge, built to work like the CBS Sports Bracket Challenge.
 
 - `index.html`: the whole page, with no build step. Live scores and results come from ESPN's public scoreboard.
-- `config.js`: the Apps Script URL plus defaults. The Sheet's Settings tab overrides the defaults.
+- `config.js`: the Apps Script URL, players, families, and defaults. The Sheet's Settings tab overrides lock, regions, and scoring.
 - `backend/Code.gs`: the Apps Script for the Google Sheet "Anderson Cup 2027" (levi@herdcoindy.com Drive: https://docs.google.com/spreadsheets/d/1A-TcdXJmFKypWa2mxKyjiwrqbG7s9DtWhv9_VOd5Z1Q/edit).
 
 ## What it does
-- **My Bracket:** pick all 63 games. The full bracket shows on wide screens, and phones get one region at a time plus the Final Four. Changing an early pick clears the later picks that depended on it. There's Quick pick (favorites or seed-weighted random), a title-game tiebreaker, unsaved-change warnings, and up to 3 brackets per person, each protected by a 4-digit PIN.
-- **Standings:** before the lock, shows who's in and how complete each bracket is, with picks hidden server-side. After the lock, shows rank (with ties), points, max possible, champion pick (struck through once that team is out), points by round, and tiebreaker. Tap any bracket to see it marked right or wrong.
-- **Group Picks:** the share of brackets picking each team to reach every round, up to champion.
-- **Scores:** live and final scores from ESPN, with the share of the group that picked each team.
-- **Trash Talk:** a message board. Posting requires a bracket on your device.
-- **Rules:** built from the live scoring settings.
+- **Brackets:** tap your name. The first time, you set a 4-number passcode (entered twice). Before the lock you need it to see or change your picks, and picks are hidden server-side. After the lock, every bracket is public, so tapping any name shows that person's bracket with no passcode.
+- **Picking:** the full bracket shows on wide screens, and phones get one region at a time plus the Final Four. There's Quick Pick (favorites or random), a tiebreaker, and a warning about unsaved changes.
+- **Standings:** before the lock, shows who's ready, by family. After it, there's an Individual view (points, max possible, champion, points by round, tiebreaker) and a Family view (average per person).
+- **Group Picks:** who picked each team to reach each round.
+- **Scores (like the CFP bracket):** live games first, then cards for each round showing halves, records, who picked whom, "busted here," a box score (team stats plus points, rebounds, and assists leaders), and TV and venue. Opening Round games get their own section. Everything refreshes every 30 seconds while games are live.
+- **Trash Talk:** a message board.
+
+**Resetting a passcode:** on the Players tab, clear that person's PinHash cell.
 
 ## Hook up the backend (about 5 min)
 1. Open the Sheet, then go to Extensions → Apps Script. Paste in `backend/Code.gs` and save.
@@ -21,7 +25,7 @@ Our 2027 NCAA Tournament bracket challenge, built to work like the CBS Sports Br
 4. Paste the `/exec` URL into `config.js` as `apiUrl`, then commit.
 
 Until step 4 the page runs in test mode, with placeholder teams, and brackets save on that device only.
-For testing, `?sim=4` adds 11 fake brackets and simulates results through the Elite Eight.
+For testing, `?sim=4` fills in all 8 brackets and simulates results through the Elite Eight.
 
 ## Selection Sunday (Sun Mar 14, 2027)
 1. In Apps Script, run `importFieldFromEspn()`. It fills the Teams tab. Then check the tab: there should be 76 rows, 16 seeds per region, and two rows sharing a region and seed for each Opening Round game.

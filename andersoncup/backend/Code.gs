@@ -1,12 +1,12 @@
 /**
- * The Anderson Cup — backend for levimcneely.com/ncaa
+ * The Anderson Cup — backend for levimcneely.com/andersoncup
  *
  * Setup (about 5 minutes):
  *  1. In the "Anderson Cup 2027" Google Sheet: Extensions → Apps Script.
  *  2. Replace everything in Code.gs with this file and save.
  *  3. Run setup() once (approve the permissions prompt). It creates the tabs.
  *  4. Deploy → New deployment → Web app. Execute as: Me. Who has access: Anyone.
- *  5. Copy the /exec URL into ncaa/config.js (apiUrl).
+ *  5. Copy the /exec URL into andersoncup/config.js (apiUrl).
  *  After editing this code later: Deploy → Manage deployments → edit → New version (keeps the URL).
  *
  * Selection Sunday (Mar 14, 2027):
@@ -16,22 +16,22 @@
  *  - Or fill the Teams tab by hand: Region | Seed | Team | Short | ESPN_ID (ESPN_ID gives logos and live scores).
  *
  * Tabs
- *  Entries  — one row per bracket, written by the site. Delete a row to remove a bracket.
+ *  Players  — one row per player, written by the site. To reset someone's passcode, clear their
+ *             PinHash cell; the next time they tap their name they make a new one.
  *  Teams    — the field (see above).
  *  Results  — Game | Winner. Manual override; the site fills results from ESPN on its own.
  *             Game ids are on the Game Key tab. Winner = the team name exactly as on the Teams tab.
  *  Messages — the Trash Talk board. Delete a row to remove a post.
- *  Settings — Key | Value: LockAt, Regions, Points, Bonus (none/add/multiply), MaxBrackets,
- *             RequirePin (TRUE/FALSE), TitleTotal (overrides the title-game total for the tiebreaker).
+ *  Settings — Key | Value: LockAt, Regions, Points, Bonus (none/add/multiply),
+ *             TitleTotal (overrides the title-game total for the tiebreaker).
  */
 
+const PLAYERS = ['Levi', 'Ali', 'Theres', 'JC', 'DJ', 'Hillary', 'Adrie', 'Nate'];
 const DEFAULTS = {
   LockAt: '2027-03-18T12:00:00-04:00',
   Regions: 'East,South,West,Midwest',
   Points: '1,2,4,8,16,32',
   Bonus: 'none',
-  MaxBrackets: 3,
-  RequirePin: true,
   TitleTotal: ''
 };
 const ESPN_URL = 'https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=100&limit=500&dates=';
@@ -48,7 +48,8 @@ function setup() {
     sh.setFrozenRows(1);
     return sh;
   };
-  tab('Entries', ['Id', 'Owner', 'Bracket', 'PinHash', 'Picks', 'Champion', 'Tiebreak', 'Created', 'Updated']);
+  const pl = tab('Players', ['Player', 'PinHash', 'Picks', 'Champion', 'Tiebreak', 'Updated']);
+  if (pl.getLastRow() === 1) PLAYERS.forEach(p => pl.appendRow([p, '', '{}', '', '', '']));
   tab('Teams', ['Region', 'Seed', 'Team', 'Short', 'ESPN_ID']);
   tab('Results', ['Game', 'Winner', 'Note']);
   tab('Messages', ['Time', 'Name', 'Text']);
@@ -59,8 +60,6 @@ function setup() {
       Regions: 'Final Four order: 1st plays 2nd, 3rd plays 4th',
       Points: 'Per correct pick: R64, R32, S16, E8, F4, Title',
       Bonus: 'none, add (+ winner seed), or multiply (x winner seed)',
-      MaxBrackets: 'Brackets per person',
-      RequirePin: 'TRUE = 4-digit PIN to edit a bracket',
       TitleTotal: 'Leave blank; ESPN fills it. Set to override the tiebreaker total.'
     };
     Object.keys(DEFAULTS).forEach(k => settings.appendRow([k, DEFAULTS[k], notes[k]]));
@@ -100,34 +99,30 @@ function doPost(e) {
   try { b = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false, error: 'Bad request' }); }
   const S = settings_();
   const locked = new Date() >= S.lockAt;
+  const player = String(b.player || '');
+  if (PLAYERS.indexOf(player) < 0) return out_({ ok: false, error: 'Unknown player' });
+  let row = findPlayer_(player);
+  if (!row) { sheet_('Players').appendRow([player, '', '{}', '', '', '']); row = findPlayer_(player); }
 
-  if (b.action === 'create') {
-    const owner = clean_(b.owner, 40), name = clean_(b.name, 40), pin = String(b.pin || '');
-    if (!owner || !name) return out_({ ok: false, error: 'Enter your name and a bracket name.' });
-    if (locked) return out_({ ok: false, error: 'Brackets are locked for this year.' });
-    if (S.requirePin && !/^\d{4}$/.test(pin)) return out_({ ok: false, error: 'PIN must be 4 digits.' });
+  if (b.action === 'setpin') {
+    const pin = String(b.pin || '');
+    if (!/^\d{4}$/.test(pin)) return out_({ ok: false, error: 'Passcode must be 4 numbers.' });
     const lock = LockService.getScriptLock(); lock.waitLock(10000);
     try {
-      const sh = sheet_('Entries');
-      const rows = sh.getDataRange().getValues().slice(1);
-      if (rows.some(r => String(r[2]).toLowerCase() === name.toLowerCase())) return out_({ ok: false, error: 'That bracket name is taken. Try another.' });
-      if (rows.filter(r => String(r[1]).toLowerCase() === owner.toLowerCase()).length >= S.maxBrackets)
-        return out_({ ok: false, error: 'You already have ' + S.maxBrackets + ' brackets, the most allowed.' });
-      const id = Utilities.getUuid().replace(/-/g, '').slice(0, 10);
-      const now = new Date();
-      sh.appendRow([id, owner, name, hash_(id, pin), '{}', '', '', now, now]);
+      const fresh = findPlayer_(player);
+      if (fresh.values[1]) return out_({ ok: false, error: player + ' already has a passcode.' });
+      sheet_('Players').getRange(fresh.index, 2).setValue(hash_(player, pin));
     } finally { lock.releaseLock(); }
     bust_();
-    const row = findEntry_(null, name);
-    return out_({ ok: true, id: row.values[0] });
+    return out_({ ok: true });
   }
 
-  const row = findEntry_(String(b.id || ''));
-  if (!row) return out_({ ok: false, error: 'Bracket not found. It may have been removed.' });
-  if (S.requirePin && hash_(row.values[0], String(b.pin || '')) !== row.values[3]) return out_({ ok: false, error: 'Wrong PIN.' });
+  // After the lock every bracket is public, so no passcode is needed to read or post.
+  const pinOk = row.values[1] && hash_(player, String(b.pin || '')) === row.values[1];
+  if (!locked && !pinOk) return out_({ ok: false, error: row.values[1] ? 'Wrong passcode.' : 'Set a passcode first.' });
 
   if (b.action === 'load') {
-    return out_({ ok: true, picks: parse_(row.values[4]) || {}, tb: row.values[6], owner: row.values[1], name: row.values[2] });
+    return out_({ ok: true, picks: parse_(row.values[2]) || {}, tb: row.values[4] });
   }
 
   if (b.action === 'save') {
@@ -138,9 +133,7 @@ function doPost(e) {
     const tiebreak = isNaN(tb) ? '' : Math.max(0, Math.min(400, tb));
     const lock = LockService.getScriptLock(); lock.waitLock(10000);
     try {
-      const sh = sheet_('Entries');
-      const fresh = findEntry_(row.values[0]);
-      sh.getRange(fresh.index, 5, 1, 5).setValues([[JSON.stringify(picks), picks['r5-0'] || '', tiebreak, fresh.values[7], new Date()]]);
+      sheet_('Players').getRange(findPlayer_(player).index, 3, 1, 4).setValues([[JSON.stringify(picks), picks['r5-0'] || '', tiebreak, new Date()]]);
     } finally { lock.releaseLock(); }
     bust_();
     return out_({ ok: true, saved: Object.keys(picks).length });
@@ -149,7 +142,7 @@ function doPost(e) {
   if (b.action === 'chat') {
     const text = clean_(b.text, 500);
     if (!text) return out_({ ok: false, error: 'Say something first.' });
-    sheet_('Messages').appendRow([new Date(), row.values[1], text]);
+    sheet_('Messages').appendRow([new Date(), player, text]);
     bust_();
     return out_({ ok: true });
   }
@@ -160,10 +153,13 @@ function doPost(e) {
 function state_() {
   const S = settings_();
   const locked = new Date() >= S.lockAt;
-  const entries = sheet_('Entries').getDataRange().getValues().slice(1).filter(r => r[0]).map(r => {
-    const p = parse_(r[4]) || {};
-    const o = { id: String(r[0]), owner: String(r[1]), name: String(r[2]), count: Object.keys(p).length, tbSet: r[6] !== '' };
-    if (locked) { o.picks = p; o.tb = r[6]; }
+  const byName = {};
+  sheet_('Players').getDataRange().getValues().slice(1).forEach(r => { if (r[0]) byName[String(r[0])] = r; });
+  const players = PLAYERS.map(p => {
+    const r = byName[p] || [p, '', '{}', '', '', ''];
+    const picks = parse_(r[2]) || {};
+    const o = { player: p, hasPin: !!r[1], count: Object.keys(picks).length, tbSet: r[4] !== '' };
+    if (locked) { o.picks = picks; o.tb = r[4]; }
     return o;
   });
   const teams = sheet_('Teams').getDataRange().getValues().slice(1).filter(r => r[0] && r[2]).map(r => ({
@@ -180,8 +176,8 @@ function state_() {
   const tt = setting_('TitleTotal');
   return {
     ok: true, locked, lockAt: S.lockAt.toISOString(),
-    settings: { points: S.points, bonus: S.bonus, maxBrackets: S.maxBrackets, requirePin: S.requirePin, regions: S.regions },
-    teams, entries, results, messages,
+    settings: { points: S.points, bonus: S.bonus, regions: S.regions },
+    teams, players, results, messages,
     titleTotal: tt === '' || tt == null ? null : Number(tt)
   };
 }
@@ -225,14 +221,11 @@ function settings_() {
   const lockRaw = get('LockAt');
   let lockAt = lockRaw instanceof Date ? lockRaw : new Date(lockRaw);
   if (isNaN(lockAt)) lockAt = new Date(DEFAULTS.LockAt);
-  const rp = get('RequirePin');
   return {
     lockAt,
     regions: String(get('Regions')).split(',').map(s => s.trim()).filter(Boolean).slice(0, 4),
     points: String(get('Points')).split(',').map(s => Number(s.trim())).filter(n => !isNaN(n)).slice(0, 6),
-    bonus: String(get('Bonus')).toLowerCase(),
-    maxBrackets: Math.max(1, Number(get('MaxBrackets')) || 3),
-    requirePin: !(rp === false || String(rp).toLowerCase() === 'false')
+    bonus: String(get('Bonus')).toLowerCase()
   };
 }
 function setting_(key) {
@@ -242,16 +235,13 @@ function setting_(key) {
   return row ? row[1] : '';
 }
 function sheet_(name) { return SpreadsheetApp.getActive().getSheetByName(name); }
-function findEntry_(id, name) {
-  const vals = sheet_('Entries').getDataRange().getValues();
-  for (let i = 1; i < vals.length; i++) {
-    if (id && String(vals[i][0]) === id) return { index: i + 1, values: vals[i] };
-    if (name && String(vals[i][2]).toLowerCase() === name.toLowerCase()) return { index: i + 1, values: vals[i] };
-  }
+function findPlayer_(player) {
+  const vals = sheet_('Players').getDataRange().getValues();
+  for (let i = 1; i < vals.length; i++) if (String(vals[i][0]) === player) return { index: i + 1, values: vals[i] };
   return null;
 }
-function hash_(id, pin) {
-  const bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, 'anderson-cup:' + id + ':' + pin);
+function hash_(player, pin) {
+  const bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, 'anderson-cup:' + player + ':' + pin);
   return Utilities.base64Encode(bytes);
 }
 function clean_(s, max) { return String(s == null ? '' : s).replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, max); }

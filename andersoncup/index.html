@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Anderson Cup · 2027 Bracket Challenge</title>
+<meta name="description" content="The Anderson Cup: our 2027 NCAA Tournament bracket challenge.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d1b3a">
+<meta property="og:title" content="The Anderson Cup">
+<meta property="og:description" content="Levi, Ali, Theres, JC, DJ, Hillary, Adrie, and Nate pick the 2027 NCAA Tournament.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Anderson Cup">
+<link rel="preconnect" href="https://a.espncdn.com">
+<link rel="preconnect" href="https://site.api.espn.com">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face{font-family:"Archivo";src:url(/fonts/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+  :root{
+    --navy:#0d1b3a; --navy-2:#1c2e5c; --navy-3:#2c4280;
+    --orange:#e8672a; --orange-d:#c24f17; --orange-2:#fde7da;
+    --maple:#e8d2a4; --paper:#f4efe4; --sheet:#fff; --line:#dcd3c2; --line-2:#ece6d9;
+    --ink:#14161c; --ink-2:#3a3d45; --muted:#6f6a60;
+    --ok:#17803d; --ok-2:#e2f3e7; --bad:#c22a20; --bad-2:#fbe6e3;
+    --wide:"wdth" 68; --semi:"wdth" 80;
+    --H:560px;            /* region bracket height */
+    --colw:156px;
+    --ease:cubic-bezier(.2,.7,.2,1);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:"Archivo",system-ui,sans-serif;font-size:16px;line-height:1.45;padding-bottom:env(safe-area-inset-bottom)}
+  a{color:inherit}
+  button,input,select,textarea{font:inherit;color:inherit}
+  :focus-visible{outline:3px solid var(--orange);outline-offset:2px;border-radius:4px}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+  .wrap.xl{max-width:1480px}
+  [hidden]{display:none!important}
+
+  /* header */
+  header.hd{background:var(--navy);color:#fff;position:relative;overflow:hidden}
+  header.hd .court{position:absolute;right:-90px;top:-150px;width:520px;height:520px;opacity:.16;pointer-events:none}
+  header.hd::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:repeating-linear-gradient(90deg,var(--orange) 0 48px,#f08a52 48px 50px)}
+  .hd .wrap{position:relative;z-index:1;padding-top:18px;padding-bottom:24px}
+  .crumb{font-size:13px;color:#9eabc8;text-decoration:none}
+  .crumb:hover{color:#fff}
+  .kicker{display:block;margin-top:16px;font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--maple)}
+  .hd h1{margin:8px 0 2px;font-weight:900;font-variation-settings:var(--wide);font-size:clamp(42px,8.4vw,84px);line-height:.86;text-transform:uppercase;letter-spacing:.005em}
+  .hd h1 small{display:block;font-size:.34em;letter-spacing:.2em;color:#9eabc8;font-weight:800;margin-bottom:6px}
+  .hd h1 b{color:var(--orange);font-weight:900}
+  .status{display:inline-flex;align-items:center;gap:8px;margin-top:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);padding:6px 12px;border-radius:4px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+  .dot{width:9px;height:9px;border-radius:50%;background:#b9c3d9}
+  .dot.live{background:#4ade80;animation:pulse 1.6s infinite}
+  .dot.lock{background:var(--orange)}
+  @keyframes pulse{50%{opacity:.35}}
+
+  nav.tabs{position:sticky;top:0;z-index:20;background:var(--navy);box-shadow:0 2px 0 rgba(0,0,0,.1)}
+  nav.tabs .wrap{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+  nav.tabs .wrap::-webkit-scrollbar{display:none}
+  nav.tabs button{background:none;border:0;padding:14px 12px 11px;white-space:nowrap;font-weight:800;font-variation-settings:var(--semi);color:#8f9cbb;border-bottom:3px solid transparent;cursor:pointer;text-transform:uppercase;letter-spacing:.06em;font-size:15px}
+  nav.tabs button:hover{color:#fff}
+  nav.tabs button[aria-selected=true]{color:#fff;border-bottom-color:var(--orange)}
+
+  main{padding:22px 0 40px;min-height:50vh}
+  .banner{background:#fbf3df;border:1px solid #e6d29f;padding:10px 14px;border-radius:4px;font-size:14px;margin-bottom:16px}
+  .banner.err{background:var(--bad-2);border-color:#f0b7b1}
+  .banner.info{background:#e8edf8;border-color:#c4cfe7}
+  h2{font-variation-settings:var(--wide);font-weight:900;font-size:30px;line-height:1;margin:0 0 12px;text-transform:uppercase;letter-spacing:.01em}
+  h3{font-variation-settings:var(--semi);font-weight:900;font-size:18px;margin:22px 0 8px;text-transform:uppercase;letter-spacing:.04em}
+  .muted{color:var(--muted)}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .spacer{flex:1}
+
+  .btn{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;border:2px solid var(--navy);background:var(--navy);color:#fff;border-radius:5px;padding:9px 16px;font-weight:800;font-variation-settings:var(--semi);text-transform:uppercase;letter-spacing:.05em;font-size:14px;cursor:pointer;text-decoration:none;transition:transform .12s var(--ease),background .15s}
+  .btn:hover{transform:translateY(-1px)}
+  .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+  .btn.o{background:var(--orange);border-color:var(--orange)}
+  .btn.o:hover{background:var(--orange-d);border-color:var(--orange-d)}
+  .btn.ghost{background:transparent;color:var(--navy)}
+  .btn.sm{padding:6px 11px;font-size:12.5px}
+
+  .card{background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:18px}
+  .hero{display:grid;gap:14px;grid-template-columns:1fr;align-items:center}
+  @media (min-width:760px){.hero{grid-template-columns:1.4fr 1fr}}
+  .hero p{margin:4px 0 0}
+
+  /* my brackets */
+  .mine{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+  .chip{border:2px solid var(--line);background:var(--sheet);border-radius:999px;padding:6px 14px;font-weight:800;font-variation-settings:var(--semi);cursor:pointer;font-size:14px;text-transform:uppercase;letter-spacing:.03em}
+  .chip small{font-weight:600;color:var(--muted);text-transform:none;letter-spacing:0;margin-left:6px}
+  .chip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+  .chip[aria-pressed=true] small{color:#b8c3dc}
+  .chip.add{border-style:dashed;color:var(--navy)}
+  .sumline{display:flex;gap:18px;flex-wrap:wrap;margin:-4px 0 14px;font-size:14px}
+  .sumline b{font-size:20px;font-variation-settings:var(--semi);font-weight:900;display:block;line-height:1.1}
+
+  /* region switcher (narrow) */
+  .seg{display:flex;gap:4px;overflow-x:auto;margin-bottom:12px;scrollbar-width:none}
+  .seg::-webkit-scrollbar{display:none}
+  .seg button{flex:0 0 auto;border:2px solid var(--line);background:var(--sheet);border-radius:5px;padding:7px 12px;font-weight:800;font-variation-settings:var(--semi);text-transform:uppercase;font-size:13px;letter-spacing:.04em;cursor:pointer}
+  .seg button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+  .seg button .n{font-weight:600;opacity:.7;margin-left:4px}
+
+  /* bracket */
+  .bk-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding:4px 2px 18px;margin:0 -2px;scroll-snap-type:x proximity}
+  .bk{display:inline-grid;min-width:100%}
+  .bk.full{--colw:max(108px,calc((min(100vw,1480px) - 40px - 230px - 20px - 96px) / 8));grid-template-columns:auto 230px auto;grid-template-rows:auto auto;column-gap:10px;row-gap:26px}
+  .bk.full .reg[data-r="0"]{grid-column:1;grid-row:1}
+  .bk.full .reg[data-r="1"]{grid-column:1;grid-row:2}
+  .bk.full .reg[data-r="2"]{grid-column:3;grid-row:1}
+  .bk.full .reg[data-r="3"]{grid-column:3;grid-row:2}
+  .bk.full .center{grid-column:2;grid-row:1/3;align-self:center}
+  .reg-h{font-variation-settings:var(--wide);font-weight:900;text-transform:uppercase;font-size:22px;letter-spacing:.02em;margin:0 0 4px;color:var(--navy)}
+  .reg.mir .reg-h{text-align:right}
+  .cols{display:flex}
+  .reg.mir .cols{flex-direction:row-reverse}
+  .col{width:var(--colw);flex:0 0 auto;scroll-snap-align:start}
+  .col + .col{margin-left:16px}
+  .reg.mir .col + .col{margin-left:0;margin-right:16px}
+  .col-h{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);height:20px}
+  .reg.mir .col-h{text-align:right}
+  .col-b{height:var(--H);display:flex;flex-direction:column;justify-content:space-around}
+  .pair{flex:1;display:flex;flex-direction:column;justify-content:space-around;position:relative}
+  .pair::after{content:"";position:absolute;top:25%;bottom:25%;right:-9px;width:8px;border:1.5px solid #b9ae98;border-left:0;border-radius:0 4px 4px 0}
+  .reg.mir .pair::after{right:auto;left:-9px;border-left:1.5px solid #b9ae98;border-right:0;border-radius:4px 0 0 4px}
+  .col.r1 .g::before,.col.r2 .g::before,.col.r3 .g::before{content:"";position:absolute;top:50%;left:-8px;width:7px;border-top:1.5px solid #b9ae98}
+  .reg.mir .col.r1 .g::before,.reg.mir .col.r2 .g::before,.reg.mir .col.r3 .g::before{left:auto;right:-8px}
+
+  .g{position:relative;background:var(--sheet);border:1px solid var(--line);border-radius:5px;box-shadow:0 1px 0 rgba(0,0,0,.04)}
+  .tm{display:flex;align-items:center;gap:5px;width:100%;height:27px;padding:0 6px;border:0;background:none;text-align:left;font-size:13px;font-weight:600;cursor:default;border-radius:0;transition:background .12s}
+  .tm + .tm{border-top:1px solid var(--line-2)}
+  .tm:first-child{border-radius:4px 4px 0 0}.tm:last-child{border-radius:0 0 4px 4px}
+  button.tm{cursor:pointer}
+  button.tm:hover{background:var(--orange-2)}
+  .tm .sd{width:16px;flex:0 0 16px;font-size:10.5px;color:var(--muted);font-weight:800;text-align:right}
+  .tm img{width:17px;height:17px;flex:0 0 17px;object-fit:contain}
+  .tm .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tm .sc{font-weight:800;font-size:12px;font-variant-numeric:tabular-nums}
+  .tm.tbd .nm{color:#a59d8d;font-weight:500;font-style:italic}
+  .tm.pk{background:var(--navy);color:#fff}
+  .tm.pk .sd{color:#a9b6d4}
+  button.tm.pk:hover{background:var(--navy-3)}
+  .tm.ok{background:var(--ok);color:#fff}.tm.ok .sd{color:#cfe9d8}
+  .tm.bad{background:var(--bad-2);color:var(--bad)}.tm.bad .nm{text-decoration:line-through}
+  .tm.dead{background:var(--bad-2);color:var(--bad)}.tm.dead .nm{text-decoration:line-through}
+  .tm.gone .nm{text-decoration:line-through;color:#a59d8d}
+  .tm.won{font-weight:900}
+  .act{position:absolute;left:4px;right:4px;top:100%;margin-top:1px;font-size:10px;color:var(--ok);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+  .live-tag{position:absolute;right:-1px;top:-8px;background:#d61f1f;color:#fff;font-size:9px;font-weight:900;letter-spacing:.08em;padding:1px 4px;border-radius:3px}
+
+  .center{display:flex;flex-direction:column;align-items:stretch;gap:14px;width:230px;margin:0 auto}
+  .center .lbl{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:3px;text-align:center}
+  .center .g .tm{height:31px;font-size:14px}
+  .champ{background:var(--navy);color:#fff;border-radius:6px;padding:16px 14px;text-align:center;position:relative;overflow:hidden}
+  .champ::before{content:"";position:absolute;inset:auto -30px -60px auto;width:140px;height:140px;border-radius:50%;border:14px solid rgba(232,103,42,.22)}
+  .champ .lbl{color:var(--maple)}
+  .champ .who{font-size:24px;font-weight:900;font-variation-settings:var(--wide);text-transform:uppercase;line-height:1.05;display:flex;align-items:center;justify-content:center;gap:8px;position:relative}
+  .champ .who img{width:34px;height:34px;object-fit:contain;background:#fff;border-radius:50%;padding:3px}
+  .champ.none .who{color:#7f8db0;font-size:17px}
+  .champ.ok{background:var(--ok)} .champ.bad{background:#7c1d17}
+  .tb{background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-size:13px}
+  .tb label{display:block;font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:11.5px;margin-bottom:5px}
+  .tb input{width:100%;font-size:18px;font-weight:800;padding:6px 10px;border:2px solid var(--line);border-radius:5px}
+  .tb input:focus{border-color:var(--navy);outline:0}
+
+  /* narrow: one region at a time */
+  .bk.one .center{width:min(340px,100%)}
+  .bk.one .reg-h{display:none}
+
+  /* save bar */
+  .savebar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--navy);color:#fff;padding:10px 0 calc(10px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(13,27,58,.25);transform:translateY(110%);transition:transform .25s var(--ease)}
+  .savebar.on{transform:none}
+  .savebar .wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .prog{font-weight:800;font-variation-settings:var(--semi);text-transform:uppercase;letter-spacing:.04em;font-size:14px}
+  .prog small{display:block;font-weight:600;color:#a9b6d4;text-transform:none;letter-spacing:0;font-size:12px}
+  .bar{height:5px;width:120px;background:rgba(255,255,255,.15);border-radius:3px;overflow:hidden;margin-top:4px}
+  .bar i{display:block;height:100%;background:var(--orange)}
+  .savebar .btn.ghost{color:#fff;border-color:rgba(255,255,255,.4)}
+  .menu{position:relative}
+  .menu-list{position:absolute;bottom:calc(100% + 8px);left:0;background:#fff;color:var(--ink);border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.25);min-width:220px;overflow:hidden}
+  .menu-list button{display:block;width:100%;text-align:left;background:none;border:0;padding:11px 14px;cursor:pointer;font-weight:700;font-size:14px}
+  .menu-list button small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+  .menu-list button:hover{background:var(--orange-2)}
+
+  /* tables */
+  .tbl{width:100%;border-collapse:collapse;background:var(--sheet);border:1px solid var(--line);border-radius:6px;overflow:hidden;font-size:14.5px}
+  .tbl th{background:var(--navy);color:#fff;text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;padding:9px 10px;font-weight:800;white-space:nowrap}
+  .tbl th.sortable{cursor:pointer}
+  .tbl th.sorted::after{content:" ▾";color:var(--orange)}
+  .tbl td{padding:9px 10px;border-top:1px solid var(--line-2);vertical-align:middle}
+  .tbl tr.click{cursor:pointer}
+  .tbl tr.click:hover td{background:#fbf8f1}
+  .tbl tr.me td{background:#fff6ef}
+  .tbl tr.lead td{background:#fff3e6}
+  .tbl .num{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+  .tbl .pts{font-size:18px;font-weight:900;font-variation-settings:var(--semi)}
+  .tbl .rk{width:34px;font-weight:900;color:var(--muted)}
+  .tbl .bn{font-weight:800}
+  .tbl .bn small{display:block;font-weight:500;color:var(--muted);font-size:12.5px}
+  .tm-inline{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+  .tm-inline img{width:20px;height:20px;object-fit:contain}
+  .tm-inline.dead{color:var(--bad);text-decoration:line-through}
+  .hide-n{display:none}
+  @media (min-width:860px){.hide-n{display:table-cell}}
+  .tblwrap{overflow-x:auto}
+
+  /* group picks */
+  .dist{display:grid;gap:6px}
+  .dist .d{display:grid;grid-template-columns:28px 22px 1fr auto;align-items:center;gap:8px;background:var(--sheet);border:1px solid var(--line);border-radius:5px;padding:7px 10px;position:relative;overflow:hidden;font-weight:700}
+  .dist .d .fill{position:absolute;left:0;top:0;bottom:0;background:var(--orange-2);z-index:0}
+  .dist .d > *:not(.fill){position:relative;z-index:1}
+  .dist .d .sd{color:var(--muted);font-size:12px;text-align:right}
+  .dist .d img{width:22px;height:22px;object-fit:contain}
+  .dist .d .pc{font-variant-numeric:tabular-nums;font-weight:900}
+  .dist .d .pc small{font-weight:600;color:var(--muted);margin-left:6px}
+  .dist .d.dead .nm{text-decoration:line-through;color:var(--muted)}
+  .dist .d.dead .fill{background:#eee6da}
+
+  /* scores */
+  .day{font-weight:900;text-transform:uppercase;letter-spacing:.06em;font-size:14px;margin:22px 0 8px;font-variation-settings:var(--semi)}
+  .games{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+  .sg{background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+  .sg .meta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+  .sg .meta .lv{color:#d61f1f}
+  .sg .t{display:grid;grid-template-columns:20px 24px 1fr auto auto;align-items:center;gap:8px;padding:4px 0;font-weight:700}
+  .sg .t img{width:24px;height:24px;object-fit:contain}
+  .sg .t .sd{font-size:12px;color:var(--muted);text-align:right}
+  .sg .t .sc{font-size:20px;font-weight:900;font-variant-numeric:tabular-nums;min-width:30px;text-align:right}
+  .sg .t .pp{font-size:11.5px;color:var(--muted);min-width:56px;text-align:right}
+  .sg .t.l{color:var(--muted)}
+  .sg .t.w .sc{color:var(--ink)}
+
+  /* chat */
+  .chat{display:flex;flex-direction:column;gap:8px;max-width:720px}
+  .msg{background:var(--sheet);border:1px solid var(--line);border-radius:8px;padding:9px 12px}
+  .msg.me{background:#fff6ef;border-color:#f2cdb7}
+  .msg .who{font-weight:900;font-size:13.5px;text-transform:uppercase;letter-spacing:.03em}
+  .msg .who small{font-weight:500;color:var(--muted);text-transform:none;letter-spacing:0;margin-left:6px}
+  .msg p{margin:2px 0 0;white-space:pre-wrap;word-wrap:break-word}
+  .compose{display:flex;gap:8px;margin-top:12px;max-width:720px}
+  .compose textarea{flex:1;min-height:46px;max-height:140px;padding:10px 12px;border:2px solid var(--line);border-radius:6px;font-size:16px;resize:vertical}
+
+  /* rules */
+  .rules{max-width:760px}
+  .rules p,.rules li{font-size:15.5px}
+  .rules .tbl{max-width:520px}
+
+  /* dialog */
+  dialog{border:0;border-radius:8px;padding:0;max-width:420px;width:calc(100% - 32px);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+  dialog::backdrop{background:rgba(13,27,58,.55)}
+  .dlg-h{background:var(--navy);color:#fff;padding:14px 18px;font-weight:900;font-variation-settings:var(--wide);text-transform:uppercase;font-size:22px;letter-spacing:.02em}
+  .dlg-b{padding:16px 18px 18px;display:grid;gap:12px}
+  .fld label{display:block;font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px}
+  .fld input,.fld select{width:100%;padding:9px 11px;border:2px solid var(--line);border-radius:5px;font-size:16px;background:#fff}
+  .fld input:focus,.fld select:focus{border-color:var(--navy);outline:0}
+  .fld .hint{font-size:12.5px;color:var(--muted);margin-top:4px}
+  .dlg-err{color:var(--bad);font-weight:700;font-size:14px}
+
+  .toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-220%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:6px;font-weight:700;z-index:50;transition:transform .25s var(--ease);font-size:14.5px;max-width:90vw}
+  .toast.on{transform:translate(-50%,0)}
+
+  footer{padding:24px 0 110px;font-size:14px;color:var(--muted)}
+  footer .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  footer img{width:30px;height:auto;display:block}
+  footer a{color:var(--ink-2)}
+
+  @media (max-width:640px){
+    :root{--colw:150px;--H:540px}
+    .wrap{padding:0 14px}
+    h2{font-size:26px}
+    .hd .wrap{padding-top:12px;padding-bottom:16px}
+    .kicker{margin-top:10px;font-size:10.5px;letter-spacing:.14em}
+    .hd h1{font-size:46px}
+    .status{margin-top:10px;font-size:12px}
+    header.hd .court{width:340px;height:340px;right:-120px;top:-90px}
+    .savebar .wrap{flex-wrap:nowrap;gap:8px}
+    .savebar .btn{padding:9px 11px;font-size:13px}
+    .prog{font-size:13px}
+    .bar{width:70px}
+    .hint-p{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+  /* players */
+  .who{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px}
+  @media (min-width:760px){.who{grid-template-columns:repeat(8,1fr)}}
+  .who button{background:var(--sheet);border:2px solid var(--line);border-radius:6px;padding:9px 4px;cursor:pointer;text-align:center;font-weight:900;font-variation-settings:var(--semi);font-size:16px;text-transform:uppercase;letter-spacing:.03em;transition:transform .12s var(--ease),border-color .15s}
+  .who button:hover{transform:translateY(-1px);border-color:var(--navy-3)}
+  .who button small{display:block;font-weight:600;font-size:11.5px;color:var(--muted);text-transform:none;letter-spacing:0;font-variation-settings:normal;margin-top:1px}
+  .who button.done{border-color:var(--ok)}
+  .who button.done small{color:var(--ok)}
+  .who button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff;box-shadow:inset 0 -3px 0 var(--orange)}
+  .who button[aria-pressed=true] small{color:#b8c3dc}
+  .pin{font-size:26px!important;letter-spacing:.5em;text-align:center;font-weight:900}
+  .fams{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+  .fam-card{background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:12px 14px}
+  .fam-card h3{margin:0 0 6px;font-size:16px}
+  .fam-row{display:flex;justify-content:space-between;padding:5px 0;border-top:1px solid var(--line-2);font-size:14.5px}
+  .ok-t{color:var(--ok);font-weight:800}
+  .mem{cursor:pointer;text-decoration:underline;text-decoration-color:var(--line)}
+  .dist .pickers{display:block;font-weight:500;color:var(--muted);font-size:12px}
+  /* score cards (same pattern as the CFP bracket) */
+  .sc-round{margin-top:18px}
+  .sc-round h3{margin:0 0 8px}
+  .sc-round h3 span{font-weight:600;color:var(--muted);text-transform:none;letter-spacing:0;font-size:13px;margin-left:6px}
+  .live-h{color:#d61f1f}
+  .sc-grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+  .sc-card{background:var(--sheet);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+  .sc-card.live{border-color:#e7a3a3;box-shadow:0 0 0 2px rgba(214,31,31,.12)}
+  .sc-head{display:flex;justify-content:space-between;gap:8px;align-items:center;background:var(--navy);color:#fff;padding:7px 12px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+  .sc-head b{font-weight:900}
+  .tag{display:inline-block;background:rgba(255,255,255,.16);padding:1px 6px;border-radius:3px;font-weight:900}
+  .tag.live{background:#d61f1f}
+  .sc-team{display:grid;grid-template-columns:22px 26px 1fr auto auto;gap:8px;align-items:center;padding:7px 12px;border-bottom:1px solid var(--line-2);font-weight:800}
+  .sc-team img{width:26px;height:26px;object-fit:contain}
+  .sc-team .seed{font-size:12px;color:var(--muted);text-align:right}
+  .sc-team .nm small{display:block;font-weight:500;color:var(--muted);font-size:11.5px}
+  .sc-team .pk{font-size:11.5px;color:var(--muted);font-weight:700}
+  .sc-team .pts-big{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums;min-width:34px;text-align:right}
+  .sc-team.lost{color:#9a958a}
+  .sc-team.won .nm::after{content:" ◂";color:var(--orange)}
+  .sc-team.tbd .nm{color:#a59d8d;font-style:italic;font-weight:500}
+  .sc-picks{padding:8px 12px;font-size:13px;display:grid;gap:4px;background:#fbf8f1;border-bottom:1px solid var(--line-2)}
+  .who-chip{display:inline-block;background:var(--line-2);border-radius:999px;padding:1px 8px;font-weight:700;font-size:12px;margin:1px 0}
+  .who-chip.hit{background:var(--ok-2);color:var(--ok)}
+  .who-chip.miss{background:var(--bad-2);color:var(--bad);text-decoration:line-through}
+  .lines{width:calc(100% - 24px);margin:8px 12px 0;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+  .lines th{color:var(--muted);font-weight:700;text-align:right;padding:2px 4px}
+  .lines td{text-align:right;padding:2px 4px}
+  .lines td:first-child,.lines th:first-child{text-align:left}
+  .boxbtn{display:block;margin:8px 12px;background:none;border:0;color:var(--navy-3);font-weight:800;font-size:13px;cursor:pointer;padding:0;text-decoration:underline}
+  .box{padding:0 12px 10px;font-size:13px}
+  .stats{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+  .stats th{text-align:right;color:var(--muted);font-size:11.5px;padding:3px 4px}
+  .stats td{text-align:right;padding:3px 4px;border-top:1px solid var(--line-2)}
+  .stats td:first-child{text-align:left;color:var(--muted)}
+  .leaders{display:grid;gap:8px;grid-template-columns:1fr 1fr;margin-top:8px}
+  .leaders h4{margin:0 0 3px;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+  .leaders p{margin:0;font-size:12.5px}
+  .leaders p span{display:inline-block;width:62px;color:var(--muted)}
+  .sc-foot{padding:6px 12px 9px;font-size:12px;color:var(--muted)}
+  .compose select{padding:8px;border:2px solid var(--line);border-radius:6px;font-size:15px;background:#fff}
+</style>
+</head>
+<body>
+<header class="hd">
+  <svg class="court" viewBox="0 0 200 200" aria-hidden="true" fill="none" stroke="#e8672a" stroke-width="3">
+    <circle cx="100" cy="100" r="30"/><circle cx="100" cy="100" r="8"/><circle cx="100" cy="100" r="80"/><path d="M0 100h200M100 0v200"/>
+  </svg>
+  <div class="wrap">
+    <a class="crumb" href="/">← levimcneely.com</a>
+    <span class="kicker">2027 NCAA Tournament bracket challenge</span>
+    <h1><small>The</small>Anderson <b>Cup</b></h1>
+    <div class="status" id="status"><span class="dot"></span><span>Loading…</span></div>
+  </div>
+</header>
+<nav class="tabs" aria-label="Sections">
+  <div class="wrap" role="tablist">
+    <button role="tab" data-tab="bracket" aria-selected="true">Brackets</button>
+    <button role="tab" data-tab="standings" aria-selected="false">Standings</button>
+    <button role="tab" data-tab="picks" aria-selected="false">Group Picks</button>
+    <button role="tab" data-tab="scores" aria-selected="false">Scores</button>
+    <button role="tab" data-tab="chat" aria-selected="false">Trash Talk</button>
+    <button role="tab" data-tab="rules" aria-selected="false">Rules</button>
+  </div>
+</nav>
+<main id="main"><div class="wrap"><p class="muted">Loading the bracket…</p></div></main>
+
+<div class="savebar" id="savebar" aria-live="polite"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<dialog id="dlg"></dialog>
+
+<footer>
+  <div class="wrap">
+    <a href="https://herdcoindy.com"><img src="/herd-icon.png" alt="Herd Co" width="30" height="20"></a>
+    <span>&copy; <span id="yr">2026</span> <a href="https://herdcoindy.com">Herd Co Indy LLC</a> · Greenwood / Indianapolis, Indiana</span>
+  </div>
+</footer>
+<script src="config.js?v=1"></script>
+<script>
+(function(){
+'use strict';
+
+/* ======================= config ======================= */
+var CFG = window.AC_CONFIG || {};
+var API = CFG.apiUrl || '';
+var TEST = !API;
+var QS = new URLSearchParams(location.search);
+var PLAYERS = CFG.players || ['Levi','Ali','Theres','JC','DJ','Hillary','Adrie','Nate'];
+var FAMILIES = CFG.families || {};
+function familyOf(p){ for (var f in FAMILIES) if (FAMILIES[f].indexOf(p) >= 0) return f; return ''; }
+var ROUNDS = ['Round of 64','Round of 32','Sweet 16','Elite Eight','Final Four','Championship'];
+var RSHORT = ['Round of 64','Round of 32','Sweet 16','Elite 8','Final Four','Title'];
+var RWHEN = ['Mar 18–19','Mar 20–21','Mar 25–26','Mar 27–28','Sat, Apr 3','Mon, Apr 5'];
+var REACH = ['Round of 32','Sweet 16','Elite Eight','Final Four','Title game','Champion'];
+var SEEDPAIRS = [[1,16],[8,9],[5,12],[4,13],[6,11],[3,14],[7,10],[2,15]];
+var ESPN = 'https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/';
+var ESPN_DATES = '20270316-20270406';
+
+/* game tree: r0..r5, each game r-n has kids (r-1)-(2n) and (r-1)-(2n+1) */
+var GAMES = [], G = {};
+[32,16,8,4,2,1].forEach(function(cnt, r){
+  for (var n = 0; n < cnt; n++){
+    var g = { id: 'r'+r+'-'+n, r: r, n: n };
+    g.region = r <= 3 ? Math.floor(n / (8 >> r)) : -1;
+    if (r === 0){ var k = n % 8; g.slots = [g.region+'-'+SEEDPAIRS[k][0], g.region+'-'+SEEDPAIRS[k][1]]; }
+    else g.kids = ['r'+(r-1)+'-'+(2*n), 'r'+(r-1)+'-'+(2*n+1)];
+    GAMES.push(g); G[g.id] = g;
+  }
+});
+
+/* ======================= storage ======================= */
+var NS = 'ac27_' + (TEST ? 'test_' : '');
+function load(k){ try { return JSON.parse(localStorage.getItem(NS+k)); } catch(e){ return null; } }
+function store(k,v){ try { localStorage.setItem(NS+k, JSON.stringify(v)); } catch(e){} }
+function unstore(k){ try { localStorage.removeItem(NS+k); } catch(e){} }
+
+/* ======================= state ======================= */
+var S = {
+  tab: 'bracket',
+  server: load('server') || null,
+  espn: load('espn') || { events: [] },
+  pins: load('pins') || {},          // player -> passcode, on this device only
+  me: load('me') || null,            // the player this device last picked for
+  my: {},                            // player -> {picks, tb, saved, loaded}
+  view: null,                        // player whose bracket is being viewed (after lock)
+  region: 0, pickRound: 5, boardView: 'ind', sortBy: 'pts', err: '', menu: false
+};
+var SET, SLOTS = {}, LOOK = { id: {}, nm: {} }, R = {}, ELIM = {}, EV = {}, PLAYIN = {}, SLOTTEAM = {}, BOX = {};
+
+function settings(){
+  var s = (S.server && S.server.settings) || {};
+  function arr(v, d){ if (Array.isArray(v) && v.length) return v; if (typeof v === 'string' && v.trim()) return v.split(',').map(function(x){ return x.trim(); }); return d; }
+  var pts = arr(s.points, CFG.points || [1,2,4,8,16,32]).map(Number);
+  while (pts.length < 6) pts.push(pts[pts.length-1]*2 || 1);
+  return {
+    points: pts.slice(0,6),
+    bonus: String(s.bonus || CFG.bonus || 'none').toLowerCase(),
+    regions: arr(s.regions, CFG.regions || ['East','South','West','Midwest']).slice(0,4),
+    lockAt: new Date((S.server && S.server.lockAt) || CFG.lockAt || '2027-03-18T12:00:00-04:00')
+  };
+}
+function isLocked(){
+  if (TEST && (QS.has('lock') || QS.has('sim'))) return true;
+  if (S.server && S.server.locked) return true;
+  return Date.now() >= SET.lockAt.getTime();
+}
+
+/* ======================= field ======================= */
+function demoTeams(){
+  var out = [];
+  SET.regions.forEach(function(reg, ri){
+    for (var s = 1; s <= 16; s++){
+      if (s === 16 || (s === 11 && ri < 3) || (s === 12 && ri === 3)){
+        out.push({ region: reg, seed: s, name: reg+' '+s+'A', short: reg.slice(0,1)+s+'A' });
+        out.push({ region: reg, seed: s, name: reg+' '+s+'B', short: reg.slice(0,1)+s+'B' });
+      } else out.push({ region: reg, seed: s, name: reg+' '+s+'-seed', short: reg.slice(0,1)+s });
+    }
+  });
+  return out;
+}
+function norm(s){
+  return String(s||'').toLowerCase().replace(/&/g,'and').replace(/\bsaint\b/g,'st').replace(/\bstate\b/g,'st')
+    .replace(/\buniversity\b|\bof\b|\bthe\b/g,'').replace(/[^a-z0-9]/g,'');
+}
+function buildField(){
+  var real = S.server && S.server.teams && S.server.teams.length;
+  var teams = real ? S.server.teams : ((TEST || QS.has('demo')) ? demoTeams() : []);
+  S.demo = !real && teams.length > 0;
+  SLOTS = {}; LOOK = { id: {}, nm: {} };
+  teams.forEach(function(t){
+    var ri = SET.regions.map(norm).indexOf(norm(t.region)), seed = parseInt(t.seed, 10);
+    if (ri < 0 || !(seed >= 1 && seed <= 16)) return;
+    var id = ri+'-'+seed;
+    var team = { name: String(t.name||'').trim(), short: String(t.short||t.name||'').trim(), espn: t.espn ? String(t.espn) : '' };
+    if (!team.name) return;
+    var sl = SLOTS[id] || (SLOTS[id] = { id: id, region: ri, seed: seed, teams: [] });
+    if (sl.teams.length < 2) sl.teams.push(team);
+    var ref = { slot: id, team: team };
+    if (team.espn) LOOK.id[team.espn] = ref;
+    LOOK.nm[norm(team.name)] = ref;
+    if (team.short && !LOOK.nm[norm(team.short)]) LOOK.nm[norm(team.short)] = ref;
+  });
+  S.hasField = Object.keys(SLOTS).length === 64;
+}
+function lookupName(name){ return LOOK.nm[norm(name)] || null; }
+function slotTeam(id){ var sl = SLOTS[id]; if (!sl) return null; return sl.teams.length === 1 ? sl.teams[0] : (SLOTTEAM[id] || null); }
+function slotName(id, shortish){
+  var sl = SLOTS[id]; if (!sl) return null;
+  var t = slotTeam(id);
+  if (t) return shortish && t.name.length > 16 && t.short ? t.short : t.name;
+  return sl.teams.map(function(x){ return x.short || x.name; }).join(' / ');
+}
+function seedOf(id){ return SLOTS[id] ? SLOTS[id].seed : parseInt(String(id).split('-')[1],10); }
+function teamLogo(t){ return t && t.espn ? 'https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/'+t.espn+'.png&w=64&h=64' : ''; }
+function img(u){ return u ? '<img src="'+esc(u)+'" alt="" loading="lazy" decoding="async" onerror="this.style.visibility=\'hidden\'">' : ''; }
+function logo(id){ return img(teamLogo(slotTeam(id))); }
+function teamInline(id){
+  if (!id) return '<span class="muted">—</span>';
+  return '<span class="tm-inline'+(ELIM[id]!=null?' dead':'')+'">'+logo(id)+'<span>'+esc(slotName(id))+'</span><span class="muted" style="font-size:12px">('+seedOf(id)+')</span></span>';
+}
+
+/* ======================= ESPN ======================= */
+function fetchEspn(){
+  if (TEST && !QS.has('espn')) return Promise.resolve();
+  return fetch(ESPN+'scoreboard?groups=100&limit=500&dates='+ESPN_DATES).then(function(r){ return r.json(); }).then(function(j){
+    var evs = [];
+    (j.events || []).forEach(function(ev){
+      var comp = ev.competitions && ev.competitions[0]; if (!comp) return;
+      var st = (comp.status || ev.status || {}).type || {};
+      var bc = (comp.broadcasts||[])[0];
+      var e = { id: ev.id, date: ev.date, done: !!st.completed, live: st.state === 'in', pre: st.state === 'pre', detail: st.shortDetail || '',
+        tv: bc && bc.names ? bc.names.join('/') : '',
+        venue: comp.venue ? [comp.venue.fullName, comp.venue.address && comp.venue.address.city].filter(Boolean).join(' · ') : '', c: [] };
+      (comp.competitors || []).forEach(function(c){
+        var t = c.team || {};
+        e.c.push({ espn: String(t.id||''), names: [t.location, t.shortDisplayName, t.displayName, t.abbreviation, t.name], logo: t.logo || '',
+          score: c.score != null && c.score !== '' ? Number(c.score) : null, winner: !!c.winner,
+          lines: (c.linescores||[]).map(function(l){ return l.value != null ? l.value : l.displayValue; }),
+          rec: ((c.records||[])[0]||{}).summary || '' });
+      });
+      evs.push(e);
+    });
+    S.espn = { events: evs, at: Date.now() }; store('espn', S.espn);
+  }).catch(function(){ /* scores are a bonus; the Results tab in the Sheet still works */ });
+}
+function espnRef(c){
+  if (c.espn && LOOK.id[c.espn]) return LOOK.id[c.espn];
+  for (var i = 0; i < c.names.length; i++){ var h = c.names[i] && LOOK.nm[norm(c.names[i])]; if (h) return h; }
+  return null;
+}
+function pairKey(a,b){ return a < b ? a+'|'+b : b+'|'+a; }
+
+/* ======================= results ======================= */
+function computeResults(){
+  R = {}; ELIM = {}; EV = {}; PLAYIN = {}; SLOTTEAM = {};
+  var ov = (S.server && S.server.results) || {};
+  if (TEST && QS.has('sim')) ov = simResults();
+  (S.espn.events || []).forEach(function(e){
+    e.slots = null;
+    var refs = e.c.map(espnRef);
+    if (e.c.length !== 2 || !refs[0] || !refs[1]) return;
+    e.slots = [refs[0].slot, refs[1].slot]; e.teams = [refs[0].team, refs[1].team];
+    if (refs[0].slot === refs[1].slot){                       // Opening Round game
+      e.playin = true; PLAYIN[refs[0].slot] = e;
+      if (e.done){ var wi = e.c[0].winner ? 0 : (e.c[1].winner ? 1 : -1); if (wi >= 0) SLOTTEAM[refs[0].slot] = refs[wi].team; }
+      return;
+    }
+    refs.forEach(function(rf){ if (SLOTS[rf.slot] && SLOTS[rf.slot].teams.length === 2 && !SLOTTEAM[rf.slot]) SLOTTEAM[rf.slot] = rf.team; });
+    e.winSlot = e.c[0].winner ? refs[0].slot : (e.c[1].winner ? refs[1].slot : null);
+    EV[pairKey(refs[0].slot, refs[1].slot)] = e;
+  });
+  Object.keys(ov).forEach(function(gid){
+    var h = lookupName(ov[gid]); if (h && SLOTS[h.slot] && SLOTS[h.slot].teams.length === 2) SLOTTEAM[h.slot] = h.team;
+  });
+  GAMES.forEach(function(g){
+    var p = actualParts(g); if (!p[0] || !p[1]) return;
+    var w = null;
+    if (ov[g.id]){ var h = lookupName(ov[g.id]); if (h && p.indexOf(h.slot) >= 0) w = h.slot; }
+    if (!w){ var e = EV[pairKey(p[0],p[1])]; if (e && e.done && e.winSlot) w = e.winSlot; }
+    if (w){ R[g.id] = w; ELIM[p[0] === w ? p[1] : p[0]] = g.r; }
+  });
+  var fe = eventFor(G['r5-0']);
+  S.titleTotal = (S.server && S.server.titleTotal != null && S.server.titleTotal !== '') ? Number(S.server.titleTotal)
+    : (fe && fe.done ? (fe.c[0].score||0) + (fe.c[1].score||0) : null);
+}
+function actualParts(g){ return g.r === 0 ? g.slots : [R[g.kids[0]] || null, R[g.kids[1]] || null]; }
+function pickParts(g, picks){ return g.r === 0 ? g.slots : [picks[g.kids[0]] || null, picks[g.kids[1]] || null]; }
+function eventFor(g){ var p = actualParts(g); return p[0] && p[1] ? EV[pairKey(p[0],p[1])] || null : null; }
+
+/* ======================= players + scoring ======================= */
+function playerRows(){ return (S.server && S.server.players) || []; }
+function rowOf(p){ return playerRows().filter(function(r){ return r.player === p; })[0] || { player: p, hasPin: false, count: 0 }; }
+function picksOf(p){ var r = rowOf(p); return r.picks || (S.my[p] && S.my[p].loaded ? S.my[p].picks : {}) || {}; }
+function val(r, slot){
+  var p = SET.points[r], s = seedOf(slot) || 0;
+  if (SET.bonus === 'add') return p + s;
+  if (SET.bonus === 'multiply') return p * s;
+  return p;
+}
+function score(picks){
+  var o = { pts: 0, max: 0, correct: 0, byRound: [0,0,0,0,0,0], decided: 0 }, poss = 0;
+  GAMES.forEach(function(g){
+    var p = picks && picks[g.id], w = R[g.id];
+    if (w) o.decided++;
+    if (!p) return;
+    if (w){ if (p === w){ var v = val(g.r, p); o.pts += v; o.correct++; o.byRound[g.r] += v; } }
+    else if (ELIM[p] == null) poss += val(g.r, p);
+  });
+  o.max = o.pts + poss;
+  return o;
+}
+function standings(){
+  var rows = PLAYERS.map(function(p){
+    var r = rowOf(p), sc = score(r.picks || {});
+    sc.p = p; sc.tb = r.tb; sc.champ = r.picks ? r.picks['r5-0'] : null;
+    sc.tbDiff = (S.titleTotal != null && r.tb !== '' && r.tb != null) ? Math.abs(Number(r.tb) - S.titleTotal) : null;
+    return sc;
+  });
+  rows.sort(function(a,b){
+    if (S.sortBy === 'max' && b.max !== a.max) return b.max - a.max;
+    if (b.pts !== a.pts) return b.pts - a.pts;
+    if (a.tbDiff != null || b.tbDiff != null){ var x = a.tbDiff == null ? 1e9 : a.tbDiff, y = b.tbDiff == null ? 1e9 : b.tbDiff; if (x !== y) return x - y; }
+    if (b.max !== a.max) return b.max - a.max;
+    return PLAYERS.indexOf(a.p) - PLAYERS.indexOf(b.p);
+  });
+  var rank = 0;
+  rows.forEach(function(r, i){
+    var prev = rows[i-1];
+    var same = prev && prev.pts === r.pts && prev.tbDiff === r.tbDiff && S.sortBy !== 'max';
+    if (!same) rank = i + 1;
+    r.rank = rank; r.tie = !!same;
+  });
+  rows.forEach(function(r, i){ if (rows[i+1] && rows[i+1].tie) r.tie = true; });
+  return rows;
+}
+function familyStandings(){
+  var ind = {}; standings().forEach(function(r){ ind[r.p] = r; });
+  return Object.keys(FAMILIES).map(function(f){
+    var m = FAMILIES[f].filter(function(p){ return ind[p]; }).map(function(p){ return ind[p]; });
+    var n = m.length || 1;
+    return { f: f, members: m, avg: m.reduce(function(a,r){ return a + r.pts; }, 0) / n, max: m.reduce(function(a,r){ return a + r.max; }, 0) / n };
+  }).sort(function(a,b){ return b.avg - a.avg || b.max - a.max; });
+}
+function fmtAvg(x){ return Math.round(x*10)/10; }
+
+/* ======================= picks ======================= */
+function prune(picks){
+  GAMES.forEach(function(g){ if (g.r && picks[g.id] && pickParts(g, picks).indexOf(picks[g.id]) < 0) delete picks[g.id]; });
+  return picks;
+}
+function countPicks(p){ return GAMES.filter(function(g){ return p && p[g.id]; }).length; }
+function quickFill(picks, mode){
+  GAMES.forEach(function(g){
+    if (picks[g.id]) return;
+    var p = pickParts(g, picks); if (!p[0] || !p[1]) return;
+    var a = seedOf(p[0]), b = seedOf(p[1]);
+    if (mode === 'fav') picks[g.id] = a <= b ? p[0] : p[1];
+    else { var wa = 17 - a, wb = 17 - b; picks[g.id] = Math.random() * (wa + wb) < wa ? p[0] : p[1]; }
+  });
+  return picks;
+}
+function myRec(p){ return S.my[p] || (S.my[p] = { picks: {}, tb: '', saved: '{}|', loaded: false }); }
+function dirty(p){ var m = S.my[p]; return !!(m && m.loaded && (JSON.stringify(m.picks) + '|' + m.tb) !== m.saved); }
+
+/* ======================= server ======================= */
+function fetchServer(){
+  if (TEST){ S.server = testState(); return Promise.resolve(); }
+  return fetch(API).then(function(r){ return r.json(); }).then(function(j){
+    if (j && j.ok){ S.server = j; S.err = ''; store('server', j); }
+  }).catch(function(){ S.err = 'Couldn’t reach the bracket server. Showing the last copy saved on this device.'; });
+}
+function api(body){
+  if (TEST) return new Promise(function(res){ setTimeout(function(){ res(testApi(body)); }, 120); });
+  return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+    .then(function(r){ return r.json(); })
+    .catch(function(){ return { ok: false, error: 'Couldn’t reach the server. Check your connection and try again.' }; });
+}
+
+/* ---- test mode: a fake server in localStorage ---- */
+function tdb(){ return load('db') || { players: {}, messages: [] }; }
+function tsave(d){ store('db', d); }
+function rng(seed){ return function(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function weighted(rand, q){ var wa = 17-seedOf(q[0]), wb = 17-seedOf(q[1]); return rand()*(wa+wb) < wa ? q[0] : q[1]; }
+function simPicks(rand){ var p = {}; GAMES.forEach(function(g){ p[g.id] = weighted(rand, pickParts(g, p)); }); return p; }
+function simResults(){
+  var upto = Math.min(6, parseInt(QS.get('sim'),10) || 2), rand = rng(7), res = {}, act = {}, chosen = {};
+  GAMES.forEach(function(g){
+    if (g.r >= upto) return;
+    var w = weighted(rand, g.r === 0 ? g.slots : [act[g.kids[0]], act[g.kids[1]]]);
+    act[g.id] = w; var sl = SLOTS[w];
+    if (!chosen[w]) chosen[w] = sl.teams[sl.teams.length === 2 ? Math.floor(rand()*2) : 0].name;
+    res[g.id] = chosen[w];
+  });
+  return res;
+}
+function lockedRaw(){ return QS.has('lock') || QS.has('sim') || Date.now() >= new Date(CFG.lockAt).getTime(); }
+function testState(){
+  var d = tdb(), locked = lockedRaw();
+  var rows = PLAYERS.map(function(p, i){
+    var e = d.players[p] || {};
+    if (QS.has('sim') && !e.picks){ var rand = rng(100+i); e = { pin: '0000', picks: simPicks(rand), tb: 130 + Math.floor(rand()*40) }; }
+    var o = { player: p, hasPin: !!e.pin, count: countPicks(e.picks || {}), tbSet: e.tb != null && e.tb !== '' };
+    if (locked){ o.picks = e.picks || {}; o.tb = e.tb == null ? '' : e.tb; }
+    return o;
+  });
+  return { ok: true, locked: locked, lockAt: CFG.lockAt, settings: {}, teams: [], players: rows, results: {}, messages: d.messages.slice(-100) };
+}
+function testApi(b){
+  var d = tdb(), p = b.player;
+  if (PLAYERS.indexOf(p) < 0) return { ok: false, error: 'Unknown player' };
+  var e = d.players[p] || (d.players[p] = { pin: '', picks: {}, tb: '' });
+  var locked = lockedRaw();
+  if (b.action === 'setpin'){
+    if (e.pin) return { ok: false, error: p+' already has a passcode.' };
+    if (!/^\d{4}$/.test(b.pin)) return { ok: false, error: 'Passcode must be 4 numbers.' };
+    e.pin = b.pin; tsave(d); return { ok: true };
+  }
+  var authed = locked || (e.pin && e.pin === String(b.pin));
+  if (!authed) return { ok: false, error: e.pin ? 'Wrong passcode.' : 'Set a passcode first.' };
+  if (b.action === 'load') return { ok: true, picks: e.picks, tb: e.tb };
+  if (b.action === 'save'){ if (locked) return { ok: false, error: 'Picks are locked.' }; e.picks = b.picks; e.tb = b.tiebreak; tsave(d); return { ok: true }; }
+  if (b.action === 'chat'){ d.messages.push({ t: new Date().toISOString(), name: p, text: String(b.text).slice(0,500) }); tsave(d); return { ok: true }; }
+  return { ok: false, error: 'Unknown action' };
+}
+
+/* ======================= helpers ======================= */
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]; }); }
+function $(s, el){ return (el||document).querySelector(s); }
+function fmtET(d, opts){ return new Date(d).toLocaleString('en-US', Object.assign({ timeZone: 'America/New_York' }, opts)); }
+function lockText(){ return fmtET(SET.lockAt, { weekday: 'short', month: 'short', day: 'numeric' }) + ' at ' + fmtET(SET.lockAt, { hour: 'numeric', minute: '2-digit' }) + ' ET'; }
+function ago(t){ var s = (Date.now() - new Date(t).getTime())/1000; if (s < 60) return 'just now'; if (s < 3600) return Math.floor(s/60)+'m ago'; if (s < 86400) return Math.floor(s/3600)+'h ago'; return fmtET(t, { month: 'short', day: 'numeric' }); }
+function toast(msg){ var t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(function(){ t.classList.remove('on'); }, 2600); }
+function wide(){ return window.innerWidth >= 1340; }
+function anyLive(){ return (S.espn.events||[]).some(function(e){ return e.live && e.slots; }); }
+
+/* ======================= header ======================= */
+function renderStatus(){
+  var el = $('#status'), n = playerRows().filter(function(r){ return r.count === 63; }).length;
+  var txt, dot = '';
+  if (!isLocked()){
+    var ms = Math.max(0, SET.lockAt - Date.now()), d = Math.floor(ms/864e5), h = Math.floor(ms%864e5/36e5), m = Math.floor(ms%36e5/6e4);
+    txt = 'Picks lock in ' + (d ? d+'d ' : '') + h + 'h' + (d ? '' : ' '+m+'m') + ' · ' + n + ' of ' + PLAYERS.length + ' done';
+  } else if (anyLive()){ dot = 'live'; txt = 'Games live now'; }
+  else { dot = 'lock'; txt = R['r5-0'] ? 'Final' : 'Picks locked · tournament on'; }
+  el.innerHTML = '<span class="dot '+dot+'"></span><span>'+esc(txt)+'</span>';
+}
+
+/* ======================= bracket rendering ======================= */
+function teamRow(g, slot, picks, mode){
+  var pick = picks[g.id], w = R[g.id];
+  if (!slot){
+    var lbl = g.r === 0 ? '' : (mode === 'edit' ? 'Pick earlier game' : '—');
+    return '<div class="tm tbd"><span class="sd"></span><span class="nm">'+esc(lbl)+'</span></div>';
+  }
+  var have = !!SLOTS[slot], cls = 'tm';
+  if (!have) cls += ' tbd';
+  if (pick === slot){
+    if (w) cls += w === slot ? ' ok' : ' bad';
+    else if (ELIM[slot] != null) cls += ' dead';
+    else cls += ' pk';
+  } else if (ELIM[slot] != null && ELIM[slot] < g.r) cls += ' gone';
+  if (w === slot && pick !== slot) cls += ' won';
+  var e = eventFor(g), sc = '', pp = pickParts(g, picks);
+  if (e && !e.pre && e.slots.indexOf(slot) >= 0 && pp.indexOf(e.slots[0]) >= 0 && pp.indexOf(e.slots[1]) >= 0){ var c = e.c[e.slots.indexOf(slot)]; if (c && c.score != null) sc = c.score; }
+  var name = have ? slotName(slot, true) : (SET.regions[+slot.split('-')[0]] + ' ' + seedOf(slot) + ' seed');
+  var inner = '<span class="sd">'+seedOf(slot)+'</span>'+logo(slot)+'<span class="nm">'+esc(name)+'</span>'+(sc !== '' ? '<span class="sc">'+sc+'</span>' : '');
+  return mode === 'edit' && have
+    ? '<button type="button" class="'+cls+'" data-g="'+g.id+'" data-s="'+slot+'" aria-pressed="'+(pick===slot)+'" title="'+esc(slotName(slot))+'">'+inner+'</button>'
+    : '<div class="'+cls+'" title="'+esc(have ? slotName(slot) : '')+'">'+inner+'</div>';
+}
+function gameBox(g, picks, mode){
+  var parts = pickParts(g, picks), w = R[g.id], pick = picks[g.id];
+  var h = '<div class="g">' + teamRow(g, parts[0], picks, mode) + teamRow(g, parts[1], picks, mode);
+  if (mode !== 'edit' && w && pick && pick !== w) h += '<div class="act">Won: '+esc(slotName(w, true))+'</div>';
+  var e = eventFor(g); if (e && e.live) h += '<span class="live-tag">LIVE</span>';
+  return h + '</div>';
+}
+function regionHTML(ri, picks, mode, mirror){
+  var h = '<div class="reg'+(mirror?' mir':'')+'" data-r="'+ri+'"><div class="reg-h">'+esc(SET.regions[ri])+'</div><div class="cols">';
+  for (var r = 0; r <= 3; r++){
+    var gs = GAMES.filter(function(g){ return g.r === r && g.region === ri; });
+    h += '<div class="col r'+r+'"><div class="col-h">'+RSHORT[r]+'</div><div class="col-b">';
+    if (r < 3){ for (var i = 0; i < gs.length; i += 2) h += '<div class="pair">'+gameBox(gs[i], picks, mode)+gameBox(gs[i+1], picks, mode)+'</div>'; }
+    else h += gameBox(gs[0], picks, mode);
+    h += '</div></div>';
+  }
+  return h + '</div></div>';
+}
+function centerHTML(picks, mode, rec){
+  var ch = picks['r5-0'], w = R['r5-0'];
+  var ccls = 'champ' + (!ch ? ' none' : (w ? (w === ch ? ' ok' : ' bad') : (ELIM[ch] != null ? ' bad' : '')));
+  var h = '<div class="center">';
+  h += '<div><div class="lbl">'+esc(SET.regions[0])+' vs. '+esc(SET.regions[1])+'</div>'+gameBox(G['r4-0'], picks, mode)+'</div>';
+  h += '<div><div class="lbl">National championship</div>'+gameBox(G['r5-0'], picks, mode)+'</div>';
+  h += '<div class="'+ccls+'"><div class="lbl">Champion pick</div><div class="who">'+(ch ? logo(ch)+'<span>'+esc(slotName(ch))+'</span>' : 'Not picked yet')+'</div></div>';
+  h += '<div><div class="lbl">'+esc(SET.regions[2])+' vs. '+esc(SET.regions[3])+'</div>'+gameBox(G['r4-1'], picks, mode)+'</div>';
+  if (mode === 'edit') h += '<div class="tb"><label for="tb">Tiebreaker: total points in the title game</label><input id="tb" type="number" inputmode="numeric" min="0" max="400" placeholder="e.g. 142" value="'+esc(rec ? rec.tb : '')+'"></div>';
+  else if (rec && rec.tb !== '' && rec.tb != null) h += '<div class="tb"><label>Tiebreaker</label><b style="font-size:18px">'+esc(rec.tb)+'</b> total points'+(S.titleTotal != null ? ' <span class="muted">(actual '+S.titleTotal+')</span>' : '')+'</div>';
+  return h + '</div>';
+}
+function bracketHTML(picks, mode, rec){
+  if (wide()) return '<div class="bk-scroll"><div class="bk full">'+regionHTML(0,picks,mode,false)+regionHTML(1,picks,mode,false)+centerHTML(picks,mode,rec)+regionHTML(2,picks,mode,true)+regionHTML(3,picks,mode,true)+'</div></div>';
+  var seg = '<div class="seg" role="group" aria-label="Region">';
+  SET.regions.forEach(function(r, i){
+    var n = GAMES.filter(function(g){ return g.region === i && picks[g.id]; }).length;
+    seg += '<button type="button" data-region="'+i+'" aria-pressed="'+(S.region===i)+'">'+esc(r)+(mode==='edit' ? '<span class="n">'+n+'/15</span>' : '')+'</button>';
+  });
+  var ff = GAMES.filter(function(g){ return g.r >= 4 && picks[g.id]; }).length;
+  seg += '<button type="button" data-region="4" aria-pressed="'+(S.region===4)+'">Final Four'+(mode==='edit' ? '<span class="n">'+ff+'/3</span>' : '')+'</button></div>';
+  return seg + '<div class="bk-scroll"><div class="bk one">'+(S.region === 4 ? centerHTML(picks, mode, rec) : regionHTML(S.region, picks, mode, false))+'</div></div>';
+}
+
+/* ======================= views ======================= */
+function whoGrid(){
+  var locked = isLocked(), h = '<div class="who" role="group" aria-label="Players">';
+  PLAYERS.forEach(function(p){
+    var r = rowOf(p), rec = S.my[p], sel = locked ? S.view === p : S.me === p;
+    var cnt = rec && rec.loaded ? countPicks(rec.picks) : r.count;
+    var sub;
+    if (locked) sub = score(r.picks || {}).pts + ' pts';
+    else if (!r.hasPin) sub = 'Tap to start';
+    else sub = cnt === 63 ? '63/63 ✓' : cnt + '/63';
+    var done = !locked && cnt === 63;
+    h += '<button type="button" data-who="'+esc(p)+'" aria-pressed="'+sel+'" class="'+(done?'done':'')+'">'+esc(p)+'<small>'+esc(sub)+'</small></button>';
+  });
+  return h + '</div>';
+}
+function viewBracket(){
+  var locked = isLocked(), h = '';
+  if (!S.hasField) h += '<div class="banner info"><b>The field is set on Selection Sunday, March 14.</b> Picking opens as soon as the bracket is announced. Tap your name now to set your passcode so you’re ready. Picks lock at the first Round of 64 tip-off, '+esc(lockText())+'.</div>';
+  else if (S.demo) h += '<div class="banner"><b>Test mode.</b> These are placeholder teams, and picks save on this device only. The real field loads after Selection Sunday.</div>';
+  h += whoGrid();
+  if (locked){
+    var p = S.view;
+    if (!p){ return h + '<p class="muted">Picks are locked. Tap anyone’s name to see their bracket.</p>'; }
+    var r = rowOf(p), sc = score(r.picks || {}), st = standings().filter(function(x){ return x.p === p; })[0];
+    h += '<h2>'+esc(p)+'’s bracket</h2><div class="sumline"><div><b>'+sc.pts+'</b>points</div><div><b>'+sc.max+'</b>max possible</div><div><b>'+sc.correct+'/'+sc.decided+'</b>correct</div>'+(st ? '<div><b>'+(st.tie?'T-':'')+st.rank+' of '+PLAYERS.length+'</b>rank</div>' : '')+'</div>';
+    return h + bracketHTML(r.picks || {}, 'view', { tb: r.tb });
+  }
+  if (!S.me || !S.pins[S.me]){
+    return h + '<div class="card"><h2 style="font-size:24px">Tap your name</h2><p class="muted" style="margin:0">The first time, you’ll make a 4-number passcode so nobody can see or change your picks before tip-off. After picks lock, everyone’s brackets are open to all and no passcode is needed.</p></div>';
+  }
+  var rec = myRec(S.me);
+  if (!rec.loaded){ loadMine(S.me); return h + '<p class="muted">Loading '+esc(S.me)+'’s picks…</p>'; }
+  h += '<div class="row" style="margin-bottom:6px"><h2 style="margin:0">'+esc(S.me)+'’s bracket</h2><span class="spacer"></span><button class="btn ghost sm" data-act="logout">Not '+esc(S.me)+'?</button></div>';
+  h += '<p class="muted hint-p" style="margin:0 0 12px;font-size:14px">Tap a team to move it on. Change an early pick and any later picks that depend on it clear out. '+(S.hasField ? '' : 'Picking opens when the field is set.')+'</p>';
+  return h + bracketHTML(rec.picks, S.hasField ? 'edit' : 'empty', rec);
+}
+
+function viewStandings(){
+  var h = '<h2>Standings</h2>';
+  if (!isLocked()){
+    h += '<p class="muted">Everyone’s picks stay hidden until tip-off, '+esc(lockText())+'. Here’s who’s ready.</p><div class="fams">';
+    Object.keys(FAMILIES).forEach(function(f){
+      h += '<div class="fam-card"><h3>The '+esc(f)+'s</h3>';
+      FAMILIES[f].forEach(function(p){
+        var r = rowOf(p), done = r.count === 63;
+        h += '<div class="fam-row"><b>'+esc(p)+'</b><span class="'+(done?'ok-t':'muted')+'">'+(!r.hasPin ? 'Not started' : (done ? '63/63 ✓' : r.count+'/63'))+(r.tbSet ? '' : (r.hasPin ? ' · no tiebreaker' : ''))+'</span></div>';
+      });
+      h += '</div>';
+    });
+    return h + '</div>';
+  }
+  var rows = standings(), done = rows[0] && rows[0].decided;
+  h += '<div class="seg" role="group" aria-label="Standings view"><button type="button" data-bv="ind" aria-pressed="'+(S.boardView==='ind')+'">Individual</button><button type="button" data-bv="fam" aria-pressed="'+(S.boardView==='fam')+'">Family</button></div>';
+  if (S.boardView === 'fam'){
+    var fr = familyStandings(), rk = 0;
+    h += '<div class="tblwrap"><table class="tbl"><thead><tr><th class="rk">#</th><th>Family</th><th class="num">Avg pts</th><th class="num">Avg max</th></tr></thead><tbody>';
+    fr.forEach(function(r, i){
+      if (!i || fr[i-1].avg !== r.avg) rk = i + 1;
+      h += '<tr class="'+(rk===1&&done?'lead':'')+'"><td class="rk">'+rk+'</td><td class="bn">The '+esc(r.f)+'s<small>'+r.members.map(function(m){ return '<span class="mem" data-view="'+esc(m.p)+'">'+esc(m.p)+' '+m.pts+'</span>'; }).join(' · ')+'</small></td><td class="num pts">'+fmtAvg(r.avg)+'</td><td class="num">'+fmtAvg(r.max)+'</td></tr>';
+    });
+    return h + '</tbody></table></div><p class="muted" style="font-size:13px">Families are ranked by average points per person.</p>';
+  }
+  h += '<p class="muted" style="margin-top:-4px">'+(done ? 'Through '+rows[0].decided+' of 63 games.' : 'No games final yet.')+' Tap a name to see their bracket. Max is the most points a bracket can still reach.</p>';
+  h += '<div class="tblwrap"><table class="tbl"><thead><tr><th class="rk">#</th><th>Player</th><th>Champion</th><th class="num sortable'+(S.sortBy==='pts'?' sorted':'')+'" data-sort="pts">Pts</th><th class="num sortable'+(S.sortBy==='max'?' sorted':'')+'" data-sort="max">Max</th>';
+  ['R64','R32','S16','E8','F4','Title'].forEach(function(x){ h += '<th class="num hide-n">'+x+'</th>'; });
+  h += '<th class="num hide-n">TB</th></tr></thead><tbody>';
+  rows.forEach(function(r){
+    h += '<tr class="click'+(r.p===S.me?' me':'')+(r.rank===1&&S.sortBy==='pts'&&done?' lead':'')+'" data-view="'+esc(r.p)+'"><td class="rk">'+(r.tie?'T':'')+r.rank+'</td><td class="bn">'+esc(r.p)+'<small>'+esc(familyOf(r.p))+'</small></td><td>'+teamInline(r.champ)+'</td><td class="num pts">'+r.pts+'</td><td class="num">'+r.max+'</td>';
+    r.byRound.forEach(function(v){ h += '<td class="num hide-n">'+v+'</td>'; });
+    h += '<td class="num hide-n">'+(r.tb !== '' && r.tb != null ? esc(r.tb) : '—')+'</td></tr>';
+  });
+  return h + '</tbody></table></div>';
+}
+
+function viewPicks(){
+  var h = '<h2>Group Picks</h2>';
+  if (!isLocked()) return h + '<p class="muted">How everyone picked shows up here at tip-off, '+esc(lockText())+'.</p>';
+  h += '<div class="seg">';
+  for (var r = 5; r >= 0; r--) h += '<button type="button" data-pr="'+r+'" aria-pressed="'+(S.pickRound===r)+'">'+REACH[r]+'</button>';
+  h += '</div>';
+  var rr = S.pickRound, by = {};
+  PLAYERS.forEach(function(p){ var pk = rowOf(p).picks || {}; GAMES.forEach(function(g){ if (g.r === rr && pk[g.id]) (by[pk[g.id]] = by[pk[g.id]] || []).push(p); }); });
+  var list = Object.keys(by).sort(function(a,b){ return by[b].length - by[a].length || seedOf(a) - seedOf(b); });
+  h += '<p class="muted" style="font-size:14px">Who picked each team to '+(rr === 5 ? 'win it all' : 'reach the '+REACH[rr])+'.</p><div class="dist">';
+  list.forEach(function(s){
+    var pc = Math.round(by[s].length / PLAYERS.length * 100), dead = ELIM[s] != null && ELIM[s] <= rr;
+    h += '<div class="d'+(dead ? ' dead' : '')+'"><span class="fill" style="width:'+pc+'%"></span><span class="sd">'+seedOf(s)+'</span>'+(logo(s)||'<span></span>')+'<span class="nm">'+esc(slotName(s))+'<small class="pickers">'+by[s].map(esc).join(', ')+'</small></span><span class="pc">'+by[s].length+'<small>of '+PLAYERS.length+'</small></span></div>';
+  });
+  return h + '</div>';
+}
+
+/* ---------- scores (CFP-style cards) ---------- */
+function pickersFor(gid, s){ return PLAYERS.filter(function(p){ return (rowOf(p).picks || {})[gid] === s; }); }
+function teamLabel(s){ return SLOTS[s] ? slotName(s) : '—'; }
+function scoreCard(g, e){
+  // g: bracket game (or null for Opening Round); e: ESPN event (may be null)
+  var locked = isLocked();
+  var at = g ? actualParts(g) : e.slots;
+  var w = g ? R[g.id] : null;
+  if (!g && e && e.done) w = e.c[0].winner ? 'a' : 'b';
+  var state = e && e.live ? 'live' : ((w || (e && e.done)) ? 'final' : 'pre');
+  var title = g ? (g.r === 5 ? 'National Championship' : ROUNDS[g.r] + (g.r < 4 ? ' · ' + SET.regions[g.region] : '')) : 'Opening Round · ' + (SLOTS[e.slots[0]] ? SET.regions[SLOTS[e.slots[0]].region] + ' ' + seedOf(e.slots[0]) + ' seed' : '');
+  var head = state === 'live' ? '<span class="tag live">Live</span> '+esc(e.detail) : state === 'final' ? '<span class="tag">Final</span>' : (e ? esc(fmtET(e.date, { weekday: 'short', month: 'short', day: 'numeric' }) + ' · ' + fmtET(e.date, { hour: 'numeric', minute: '2-digit' }) + ' ET') : esc(g ? RWHEN[g.r] : ''));
+  var h = '<article class="sc-card '+state+'"><div class="sc-head"><b>'+esc(title)+'</b><span>'+head+'</span></div>';
+  [0,1].forEach(function(i){
+    var s = at[i];
+    if (!s){
+      var src = G[g.kids[i]], pp = actualParts(src);
+      var lbl = pp[0] && pp[1] ? teamLabel(pp[0]) + ' / ' + teamLabel(pp[1]) + ' winner' : 'TBD';
+      h += '<div class="sc-team tbd"><span class="seed"></span><span></span><span class="nm">'+esc(lbl)+'</span></div>'; return;
+    }
+    var t = e && e.teams ? e.teams[i] : slotTeam(s);
+    var c = e ? e.c[e.slots.indexOf(s) >= 0 && !e.playin ? e.slots.indexOf(s) : i] : null;
+    var won = g ? w === s : (c && c.winner), lost = state === 'final' && !won;
+    var pk = g && locked ? pickersFor(g.id, s) : [];
+    var sc = c && c.score != null && state !== 'pre' ? c.score : '';
+    h += '<div class="sc-team'+(lost?' lost':'')+(won?' won':'')+'"><span class="seed">'+seedOf(s)+'</span>'+(img(teamLogo(t) || (c && c.logo)) || '<span></span>')+'<span class="nm">'+esc(t ? t.name : teamLabel(s))+'<small>'+esc(c && c.rec ? c.rec : '')+'</small></span>';
+    h += '<span class="pk" title="'+esc(pk.join(', '))+'">'+(pk.length ? pk.length+' picked' : '')+'</span><span class="pts-big">'+sc+'</span></div>';
+  });
+  if (g && locked && at[0] && at[1]){
+    h += '<div class="sc-picks">';
+    at.forEach(function(s){
+      var pk = pickersFor(g.id, s); if (!pk.length) return;
+      var cls = w ? (w === s ? 'hit' : 'miss') : '';
+      h += '<div><b>'+esc(teamLabel(s))+':</b> '+pk.map(function(p){ return '<span class="who-chip '+cls+'">'+esc(p)+'</span>'; }).join(' ')+'</div>';
+    });
+    var none = PLAYERS.filter(function(p){ var x = (rowOf(p).picks || {})[g.id]; return !x || at.indexOf(x) < 0; });
+    if (none.length) h += '<div class="muted">Busted here: '+none.map(esc).join(', ')+'</div>';
+    h += '</div>';
+  }
+  if (e && state !== 'pre'){
+    var nq = Math.max(e.c[0].lines.length, e.c[1].lines.length);
+    if (nq){
+      h += '<table class="lines"><tr><th></th>';
+      for (var q = 0; q < nq; q++) h += '<th>'+(q < 2 ? (q+1)+'H' : 'OT'+(q > 2 ? q-1 : ''))+'</th>';
+      h += '<th>T</th></tr>';
+      e.c.forEach(function(c, i){
+        h += '<tr><td>'+esc(e.teams[i].short || e.teams[i].name)+'</td>';
+        for (var q2 = 0; q2 < nq; q2++) h += '<td>'+esc(c.lines[q2] != null ? c.lines[q2] : '')+'</td>';
+        h += '<td><b>'+esc(c.score)+'</b></td></tr>';
+      });
+      h += '</table>';
+    }
+    var bx = BOX[e.id] || {};
+    h += '<button type="button" class="boxbtn" data-box="'+esc(e.id)+'" aria-expanded="'+!!bx.open+'">'+(bx.open?'Hide':'Show')+' box score</button>';
+    if (bx.open) h += boxHTML(bx, e);
+  }
+  if (e && (e.tv || e.venue)) h += '<div class="sc-foot">'+esc([e.tv, e.venue].filter(Boolean).join(' · '))+'</div>';
+  return h + '</article>';
+}
+var STATS = [/^FG$/, /^FG%$/, /^3PT$/, /^3P%$/, /^FT$/, /^FT%$/, /^Rebounds$|^REB$/, /^Assists$|^AST$/, /^Turnovers$|^TO$/, /^Steals$|^STL$/, /^Blocks$|^BLK$/, /^Largest Lead$/];
+function boxHTML(bx, e){
+  if (bx.loading && !bx.data) return '<div class="box muted">Loading box score…</div>';
+  if (!bx.data) return '<div class="box muted">Box score isn’t available yet.</div>';
+  var d = bx.data, ids = e.c.map(function(c){ return c.espn; });
+  var h = '<div class="box"><table class="stats"><tr><th></th><th>'+esc(e.teams[0].short || e.teams[0].name)+'</th><th>'+esc(e.teams[1].short || e.teams[1].name)+'</th></tr>';
+  STATS.forEach(function(re){
+    var a = d.stats[ids[0]] || {}, b = d.stats[ids[1]] || {};
+    var lab = Object.keys(a).filter(function(k){ return re.test(k); })[0] || Object.keys(b).filter(function(k){ return re.test(k); })[0];
+    if (!lab) return;
+    h += '<tr><td>'+esc(lab)+'</td><td>'+esc(a[lab] == null ? '—' : a[lab])+'</td><td>'+esc(b[lab] == null ? '—' : b[lab])+'</td></tr>';
+  });
+  h += '</table><div class="leaders">';
+  ids.forEach(function(id, i){
+    var L = d.leaders[id]; if (!L || !L.length) return;
+    h += '<div><h4>'+esc(e.teams[i].name)+' leaders</h4>'+L.map(function(x){ return '<p><span>'+esc(x.cat)+'</span><b>'+esc(x.who)+'</b> '+esc(x.line)+'</p>'; }).join('')+'</div>';
+  });
+  return h + '</div></div>';
+}
+function loadBox(id){
+  var bx = BOX[id] = BOX[id] || {}; bx.loading = true;
+  return fetch(ESPN+'summary?event='+encodeURIComponent(id)).then(function(r){ return r.json(); }).then(function(j){
+    var stats = {}, leaders = {};
+    ((j.boxscore||{}).teams||[]).forEach(function(t){
+      var k = String((t.team||{}).id||''); stats[k] = {};
+      (t.statistics||[]).forEach(function(s){ stats[k][s.label || s.name] = s.displayValue; });
+    });
+    (j.leaders||[]).forEach(function(t){
+      var k = String((t.team||{}).id||'');
+      leaders[k] = (t.leaders||[]).filter(function(c){ return /^(points|rebounds|assists)$/.test(c.name); }).map(function(c){
+        var top = (c.leaders||[])[0] || {};
+        return { cat: c.displayName, who: (top.athlete||{}).shortName || (top.athlete||{}).displayName || '', line: top.displayValue || '' };
+      }).filter(function(x){ return x.who; });
+    });
+    bx.data = { stats: stats, leaders: leaders };
+  }).catch(function(){}).then(function(){ bx.loading = false; });
+}
+function viewScores(){
+  var h = '<h2>Scores</h2>';
+  var evs = (S.espn.events || []).filter(function(e){ return e.slots; });
+  var gameEv = {}; GAMES.forEach(function(g){ var e = eventFor(g); if (e) gameEv[g.id] = e; });
+  var live = [];
+  GAMES.forEach(function(g){ var e = gameEv[g.id]; if (e && e.live) live.push(scoreCard(g, e)); });
+  evs.forEach(function(e){ if (e.playin && e.live) live.push(scoreCard(null, e)); });
+  if (live.length) h += '<section class="sc-round"><h3 class="live-h">Live now</h3><div class="sc-grid">'+live.join('')+'</div></section>';
+  // current round first, then later rounds, then earlier rounds newest-first
+  var cur = [0,1,2,3,4,5].filter(function(r){ return GAMES.some(function(g){ return g.r === r && !R[g.id]; }); })[0];
+  if (cur == null) cur = 5;
+  var seq = [0,1,2,3,4,5].filter(function(r){ return r >= cur; }).concat([0,1,2,3,4,5].filter(function(r){ return r < cur; }).reverse());
+  var shown = 0;
+  seq.forEach(function(r){
+    var gs = GAMES.filter(function(g){ var e = gameEv[g.id]; if (e && e.live) return false; var p = actualParts(g); return g.r === 0 || p[0] || p[1]; }).filter(function(g){ return g.r === r; });
+    if (!gs.length || (r > cur + 1)) return;
+    gs.sort(function(a,b){ var ea = gameEv[a.id], eb = gameEv[b.id]; return (ea ? new Date(ea.date) : 9e15) - (eb ? new Date(eb.date) : 9e15) || a.n - b.n; });
+    if (r === 0 && !Object.keys(gameEv).length && !S.hasField) return;
+    shown++;
+    h += '<section class="sc-round"><h3>'+ROUNDS[r]+' <span>'+RWHEN[r]+' · '+SET.points[r]+' pt'+(SET.points[r]>1?'s':'')+' each</span></h3><div class="sc-grid">'+gs.map(function(g){ return scoreCard(g, gameEv[g.id] || null); }).join('')+'</div></section>';
+  });
+  var pi = evs.filter(function(e){ return e.playin && !e.live; });
+  if (pi.length) h += '<section class="sc-round"><h3>Opening Round <span>Mar 16–17 · no points, the winner fills the slot</span></h3><div class="sc-grid">'+pi.map(function(e){ return scoreCard(null, e); }).join('')+'</div></section>';
+  if (!shown && !pi.length && !live.length) h += '<p class="muted">Scores show up here starting with the Opening Round on Tuesday, March 16, and update on their own every 30 seconds while games are on.</p>';
+  return h;
+}
+
+function viewChat(){
+  var msgs = (S.server && S.server.messages) || [], locked = isLocked();
+  var h = '<h2>Trash Talk</h2><div class="chat" id="chatlist">';
+  if (!msgs.length) h += '<p class="muted">Quiet in here. Somebody say something.</p>';
+  msgs.forEach(function(m){ h += '<div class="msg'+(m.name===S.me?' me':'')+'"><div class="who">'+esc(m.name)+'<small>'+esc(ago(m.t))+'</small></div><p>'+esc(m.text)+'</p></div>'; });
+  h += '</div>';
+  var canPost = S.me && (locked || S.pins[S.me]);
+  if (!canPost && !locked) return h + '<p class="muted" style="margin-top:12px">Tap your name on the Bracket tab to post.</p>';
+  var sel = '<select id="chatas" aria-label="Posting as">'+PLAYERS.map(function(p){ return '<option'+(p===S.me?' selected':'')+'>'+esc(p)+'</option>'; }).join('')+'</select>';
+  return h + '<form class="compose" id="compose">'+(locked ? sel : '')+'<textarea id="msg" maxlength="500" placeholder="Talk your talk…" aria-label="Message"></textarea><button class="btn o" type="submit">Post</button></form>';
+}
+
+function viewRules(){
+  var p = SET.points, h = '<div class="rules"><h2>Rules</h2>';
+  h += '<p>Pick the winner of all 63 games, from the Round of 64 through the national championship. Picks lock at the first Round of 64 tip-off, <b>'+esc(lockText())+'</b>.</p>';
+  h += '<h3>Your passcode</h3><p>The first time you tap your name, you make a 4-number passcode (entered twice). Before the lock, you need it to see or change your picks, and nobody else can see them. Once picks lock, every bracket is open to everyone and no passcode is needed. Forgot it? Ask Levi to reset it.</p>';
+  h += '<h3>Scoring</h3><table class="tbl"><thead><tr><th>Round</th><th class="num">Games</th><th class="num">Per pick</th><th class="num">Round max</th></tr></thead><tbody>';
+  var tot = 0;
+  [32,16,8,4,2,1].forEach(function(n, r){ tot += n*p[r]; h += '<tr><td>'+ROUNDS[r]+'</td><td class="num">'+n+'</td><td class="num">'+p[r]+'</td><td class="num">'+(n*p[r])+'</td></tr>'; });
+  h += '<tr><td><b>Perfect bracket</b></td><td></td><td></td><td class="num"><b>'+tot+(SET.bonus!=='none'?'+':'')+'</b></td></tr></tbody></table>';
+  if (SET.bonus === 'add') h += '<p><b>Upset bonus:</b> each correct pick also earns the winning team’s seed.</p>';
+  if (SET.bonus === 'multiply') h += '<p><b>Seed multiplier:</b> each correct pick is worth the round’s points times the winning team’s seed.</p>';
+  h += '<h3>Tiebreaker</h3><p>Guess the total points scored by both teams in the national championship game. Ties go to the closest guess, over or under, then to the higher max possible.</p>';
+  h += '<h3>Family standings</h3><p>The McNeelys, Andersons, Blatherwicks, and Olsons are ranked by average points per person.</p>';
+  h += '<h3>Opening Round</h3><p>2027 is the first 76-team tournament, with 12 Opening Round games on March 16 and 17, before the lock. Those slots show both teams (like “A / B”) until the play-in is played. Pick the slot, and you get credit for whichever team wins it.</p>';
+  h += '<h3>Results</h3><p>Results and live scores come in on their own from ESPN. Levi can correct a result if something looks off.</p></div>';
+  return h;
+}
+
+/* ======================= render ======================= */
+function render(){
+  SET = settings();
+  buildField(); computeResults(); renderStatus();
+  document.querySelectorAll('nav.tabs button').forEach(function(b){ b.setAttribute('aria-selected', b.dataset.tab === S.tab); });
+  var sx = 0, sc = $('.bk-scroll'); if (sc) sx = sc.scrollLeft;
+  var h = '';
+  if (S.err) h += '<div class="banner err">'+esc(S.err)+'</div>';
+  if (S.tab === 'bracket') h += viewBracket();
+  else if (S.tab === 'standings') h += viewStandings();
+  else if (S.tab === 'picks') h += viewPicks();
+  else if (S.tab === 'scores') h += viewScores();
+  else if (S.tab === 'chat') h += viewChat();
+  else h += viewRules();
+  $('#main').innerHTML = '<div class="wrap'+(S.tab === 'bracket' && wide() ? ' xl' : '')+'">'+h+'</div>';
+  var sc2 = $('.bk-scroll'); if (sc2) sc2.scrollLeft = sx;
+  var segOn = $('.seg [data-region][aria-pressed=true]'); if (segOn && segOn.parentNode.scrollWidth > segOn.parentNode.clientWidth) segOn.parentNode.scrollLeft = segOn.offsetLeft - 20;
+  renderSaveBar();
+}
+function renderSaveBar(){
+  var bar = $('#savebar');
+  var on = S.tab === 'bracket' && S.hasField && !isLocked() && S.me && S.pins[S.me] && S.my[S.me] && S.my[S.me].loaded;
+  bar.classList.toggle('on', !!on);
+  if (!on){ bar.innerHTML = ''; return; }
+  var rec = S.my[S.me], n = countPicks(rec.picks), dt = dirty(S.me);
+  var note = n < 63 ? (63 - n) + ' to go' : (rec.tb === '' ? 'Add your tiebreaker' : 'Bracket complete');
+  bar.innerHTML = '<div class="wrap"><div class="prog">'+n+' of 63 picks<small>'+esc(note)+(dt ? ' · unsaved changes' : ' · saved')+'</small><div class="bar"><i style="width:'+Math.round(n/63*100)+'%"></i></div></div><span class="spacer"></span>'+
+    '<div class="menu"><button class="btn ghost sm" data-act="menu" aria-expanded="'+S.menu+'">Quick pick ▾</button>'+(S.menu ? '<div class="menu-list"><button data-qp="fav">Favorites<small>Fill empty games with the better seed</small></button><button data-qp="rand">Random<small>Fill empty games, weighted by seed</small></button><button data-qp="clear">Clear all picks</button></div>' : '')+'</div>'+
+    '<button class="btn o" data-act="save"'+(dt ? '' : ' disabled')+'>Save picks</button></div>';
+}
+
+/* ======================= actions ======================= */
+function loadMine(p){
+  var rec = myRec(p); if (rec.loading) return; rec.loading = true;
+  var draft = load('draft_'+p);
+  api({ action: 'load', player: p, pin: S.pins[p] }).then(function(j){
+    rec.loading = false;
+    if (!j.ok){
+      if (/passcode/i.test(j.error||'')){ delete S.pins[p]; store('pins', S.pins); S.me = null; store('me', null); toast(j.error); }
+      else S.err = j.error || '';
+      render(); return;
+    }
+    rec.picks = j.picks || {}; rec.tb = j.tb == null ? '' : String(j.tb);
+    rec.saved = JSON.stringify(rec.picks) + '|' + rec.tb; rec.loaded = true;
+    if (draft && !isLocked() && (JSON.stringify(draft.picks)+'|'+draft.tb) !== rec.saved){ rec.picks = prune(draft.picks || {}); rec.tb = draft.tb || ''; }
+    render();
+  });
+}
+function saveDraft(){ var rec = S.my[S.me]; if (rec) store('draft_'+S.me, { picks: rec.picks, tb: rec.tb }); }
+function save(){
+  var rec = S.my[S.me]; if (!rec) return;
+  var btn = $('[data-act=save]'); if (btn){ btn.disabled = true; btn.textContent = 'Saving…'; }
+  api({ action: 'save', player: S.me, pin: S.pins[S.me], picks: rec.picks, tiebreak: rec.tb }).then(function(j){
+    if (j.ok){
+      rec.saved = JSON.stringify(rec.picks) + '|' + rec.tb; unstore('draft_'+S.me);
+      toast(countPicks(rec.picks) === 63 && rec.tb !== '' ? 'Picks saved. Good luck!' : 'Saved. '+(63 - countPicks(rec.picks))+' picks to go.');
+      fetchServer().then(render);
+    } else toast(j.error || 'Couldn’t save.');
+    render();
+  });
+}
+function choose(p){
+  if (isLocked()){ S.view = S.view === p ? null : p; S.region = 0; render(); return; }
+  if (S.me && S.me !== p && dirty(S.me) && !confirm(S.me+' has unsaved picks. Switch anyway?')) return;
+  if (S.pins[p]){ S.me = p; store('me', p); render(); return; }
+  openPin(p, !rowOf(p).hasPin);
+}
+function openPin(p, isNew){
+  var d = $('#dlg');
+  d.innerHTML = '<form id="f-pin"><div class="dlg-h">'+(isNew ? 'Hi, '+esc(p)+'!' : 'Welcome back, '+esc(p))+'</div><div class="dlg-b">'+
+    (isNew ? '<p style="margin:0">Make a 4-number passcode. It keeps your picks private until tip-off, and you’ll use it to open your bracket on any device.</p>' : '<p style="margin:0">Enter your passcode.</p>')+
+    '<div class="fld"><label for="pin1">'+(isNew ? 'New passcode' : 'Passcode')+'</label><input id="pin1" class="pin" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" type="password"></div>'+
+    (isNew ? '<div class="fld"><label for="pin2">Enter it again</label><input id="pin2" class="pin" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" type="password"></div>' : '<div class="hint muted" style="font-size:13px">Forgot it? Ask Levi to reset it.</div>')+
+    '<div class="dlg-err" id="f-err"></div><div class="row"><span class="spacer"></span><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn o" type="submit">'+(isNew ? 'Set passcode' : 'Open')+'</button></div></div></form>';
+  if (d.showModal) d.showModal(); else d.setAttribute('open','');
+  d.querySelector('[data-close]').onclick = function(){ d.close(); };
+  d.querySelectorAll('.pin').forEach(function(inp){ inp.addEventListener('input', function(){ inp.value = inp.value.replace(/\D/g,'').slice(0,4); if (inp.value.length === 4 && inp.id === 'pin1' && $('#pin2')) $('#pin2').focus(); }); });
+  d.querySelector('form').onsubmit = function(ev){
+    ev.preventDefault();
+    var err = $('#f-err'), sub = d.querySelector('[type=submit]'), a = $('#pin1').value, b = $('#pin2') ? $('#pin2').value : a;
+    err.textContent = '';
+    if (!/^\d{4}$/.test(a)){ err.textContent = 'Use exactly 4 numbers.'; return; }
+    if (a !== b){ err.textContent = 'Those don’t match. Try again.'; $('#pin2').value = ''; $('#pin2').focus(); return; }
+    sub.disabled = true;
+    var go = isNew ? api({ action: 'setpin', player: p, pin: a }) : Promise.resolve({ ok: true });
+    go.then(function(j){
+      if (!j.ok){ sub.disabled = false; err.textContent = j.error || 'Something went wrong.'; if (/already/.test(j.error||'')) setTimeout(function(){ d.close(); openPin(p, false); }, 900); return null; }
+      return api({ action: 'load', player: p, pin: a });
+    }).then(function(j){
+      if (!j) return;
+      sub.disabled = false;
+      if (!j.ok){ err.textContent = j.error || 'Wrong passcode.'; $('#pin1').value = ''; $('#pin1').focus(); return; }
+      S.pins[p] = a; store('pins', S.pins); S.me = p; store('me', p);
+      var rec = myRec(p); rec.picks = j.picks || {}; rec.tb = j.tb == null ? '' : String(j.tb); rec.saved = JSON.stringify(rec.picks)+'|'+rec.tb; rec.loaded = true;
+      d.close(); toast(isNew ? 'Passcode set. Start picking!' : 'You’re in.');
+      S.region = 0; fetchServer().then(render); render();
+    });
+  };
+  setTimeout(function(){ $('#pin1').focus(); }, 30);
+}
+
+document.addEventListener('click', function(ev){
+  var t = ev.target.closest('button,tr[data-view],.mem[data-view]');
+  if (!t){ if (S.menu){ S.menu = false; renderSaveBar(); } return; }
+  if (t.closest('nav.tabs')){ S.tab = t.dataset.tab; S.menu = false; history.replaceState(null, '', '#'+S.tab); render(); window.scrollTo(0, Math.min(window.scrollY, $('nav.tabs').offsetTop)); return; }
+  if (t.dataset.who){ choose(t.dataset.who); return; }
+  if (t.dataset.g && t.dataset.s){
+    var rec = S.my[S.me]; if (!rec || isLocked() || rec.picks[t.dataset.g] === t.dataset.s) return;
+    rec.picks[t.dataset.g] = t.dataset.s; prune(rec.picks); saveDraft(); render(); return;
+  }
+  if (t.dataset.region != null){ S.region = +t.dataset.region; render(); return; }
+  if (t.dataset.view){ S.view = t.dataset.view; S.tab = 'bracket'; S.region = 0; history.replaceState(null, '', '#bracket'); render(); window.scrollTo(0, $('nav.tabs').offsetTop); return; }
+  if (t.dataset.sort){ S.sortBy = t.dataset.sort; render(); return; }
+  if (t.dataset.bv){ S.boardView = t.dataset.bv; render(); return; }
+  if (t.dataset.pr != null){ S.pickRound = +t.dataset.pr; render(); return; }
+  if (t.dataset.box){ var bx = BOX[t.dataset.box] = BOX[t.dataset.box] || {}; bx.open = !bx.open; render(); if (bx.open && !bx.data) loadBox(t.dataset.box).then(render); return; }
+  if (t.dataset.qp){
+    var r2 = S.my[S.me]; S.menu = false;
+    if (t.dataset.qp === 'clear'){ if (confirm('Clear every pick?')) r2.picks = {}; }
+    else quickFill(r2.picks, t.dataset.qp);
+    saveDraft(); render(); return;
+  }
+  var a = t.dataset.act;
+  if (a === 'menu'){ S.menu = !S.menu; renderSaveBar(); return; }
+  if (a === 'save'){ save(); return; }
+  if (a === 'logout'){ if (dirty(S.me) && !confirm('You have unsaved picks. Leave anyway?')) return; S.me = null; store('me', null); render(); return; }
+  if (S.menu && !t.closest('.menu')){ S.menu = false; renderSaveBar(); }
+});
+document.addEventListener('input', function(ev){
+  if (ev.target.id === 'tb'){ var rec = S.my[S.me]; if (!rec) return; var v = ev.target.value.replace(/[^0-9]/g,''); rec.tb = v === '' ? '' : String(Math.min(400, +v)); saveDraft(); renderSaveBar(); }
+});
+document.addEventListener('submit', function(ev){
+  if (ev.target.id !== 'compose') return;
+  ev.preventDefault();
+  var ta = $('#msg'), text = ta.value.trim(); if (!text) return;
+  var who = $('#chatas') ? $('#chatas').value : S.me;
+  if ($('#chatas')){ S.me = who; store('me', who); }
+  ta.disabled = true;
+  api({ action: 'chat', player: who, pin: S.pins[who], text: text }).then(function(j){
+    ta.disabled = false;
+    if (!j.ok){ toast(j.error || 'Couldn’t post.'); return; }
+    ta.value = ''; fetchServer().then(render);
+  });
+});
+window.addEventListener('beforeunload', function(ev){ if (S.me && dirty(S.me)){ ev.preventDefault(); ev.returnValue = ''; } });
+var rz; window.addEventListener('resize', function(){ clearTimeout(rz); rz = setTimeout(function(){ if (S.tab === 'bracket') render(); }, 150); });
+
+/* ======================= boot + live updates ======================= */
+$('#yr').textContent = new Date().getFullYear();
+var hash = location.hash.replace('#',''); if (['bracket','standings','picks','scores','chat','rules'].indexOf(hash) >= 0) S.tab = hash;
+SET = settings();
+if (S.server) render();
+Promise.all([fetchServer(), fetchEspn()]).then(function(){
+  if (isLocked() && S.tab === 'standings' && !location.hash) S.tab = 'standings';
+  render();
+});
+function busy(){ return (S.me && dirty(S.me)) || $('#dlg').open || (document.activeElement && /^(msg|tb|chatas)$/.test(document.activeElement.id)); }
+function tick(){
+  var inWindow = Date.now() > new Date('2027-03-16T12:00:00-04:00').getTime() && Date.now() < new Date('2027-04-07T00:00:00-04:00').getTime();
+  var p = [fetchServer()]; if (inWindow || anyLive()) p.push(fetchEspn());
+  Promise.all(p).then(function(){
+    Object.keys(BOX).forEach(function(id){ var e = (S.espn.events||[]).filter(function(x){ return x.id === id; })[0]; if (BOX[id].open && e && e.live) loadBox(id).then(function(){ if (!busy()) render(); }); });
+    if (!busy()) render(); else renderStatus();
+  });
+  setTimeout(tick, anyLive() ? 30000 : (inWindow ? 60000 : 120000));
+}
+setTimeout(tick, 30000);
+document.addEventListener('visibilitychange', function(){ if (!document.hidden) Promise.all([fetchServer(), fetchEspn()]).then(function(){ if (!busy()) render(); }); });
+setInterval(function(){ if (!isLocked()) renderStatus(); }, 60000);
+})();
+</script>
+</body>
+</html>
