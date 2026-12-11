@@ -21,7 +21,7 @@ window.AC_CONFIG = {
     [2019, "Levi", "Virginia"],
     [2020, "", "", "No tournament (COVID)"],
     [2021, "JC", "Baylor"],
-    [2022, "Levi", "Kansas", "won it with UNC"],
+    [2022, "Levi", "Kansas"],
     [2023, "DJ", "UConn"],
     [2024, "DJ", "UConn"],
     [2025, "DJ", "Florida"],
