@@ -1,0 +1,14 @@
+{
+  "name": "Masters Picks",
+  "short_name": "Masters",
+  "description": "The family flag, since 2014.",
+  "start_url": "/masters/",
+  "scope": "/masters/",
+  "display": "standalone",
+  "background_color": "#0b4d36",
+  "theme_color": "#0b4d36",
+  "icons": [
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

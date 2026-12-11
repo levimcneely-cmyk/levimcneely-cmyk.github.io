@@ -15,6 +15,10 @@
 <meta property="og:url" content="https://levimcneely.com/masters/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Masters Picks">
 <link rel="preconnect" href="https://site.api.espn.com">
 <link rel="preconnect" href="https://a.espncdn.com">
@@ -200,7 +204,7 @@
   footer p{margin:10px 0 0}
 
   @media (max-width:820px){
-    .grid2{grid-template-columns:1fr}
+    .grid2{grid-template-columns:minmax(0,1fr)}
     .hide-n{display:none}
     main.wrap{padding-top:30px}
     h2{font-size:36px}
@@ -222,6 +226,66 @@
     .flag li{grid-template-columns:44px 1fr auto;gap:8px;font-size:18px}
     .flag .fin{font-size:15px}
   }
+
+  /* ---------- iPhone ---------- */
+  html{-webkit-tap-highlight-color:transparent}
+  button,a,input{touch-action:manipulation}
+  .show-n{display:none}
+  .sub{font-family:var(--sans);font-size:13px;letter-spacing:0;color:var(--muted);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+  nav.tabs button svg{display:none}
+  @media (max-width:820px){
+    body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+    .show-n{display:block}
+    header.hd{padding-top:env(safe-area-inset-top)}
+    .hd .wrap{padding-top:12px;padding-bottom:26px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+    .hd h1{margin-top:16px;font-size:clamp(46px,13vw,60px)}
+    .rule{margin:14px auto 12px;width:44px}
+    .kicker{font-size:19px}
+    .when{font-size:13px}
+    .status{margin-top:14px}
+    nav.tabs{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:10;border-top:1px solid rgba(255,255,255,.12);box-shadow:0 -8px 24px rgba(0,30,20,.18);padding-bottom:env(safe-area-inset-bottom);background:rgba(11,77,54,.97);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px)}
+    nav.tabs .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:0;padding:0}
+    nav.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 2px 7px;font-size:15px;min-height:58px}
+    nav.tabs button svg{display:block;width:22px;height:22px;opacity:.7}
+    nav.tabs button[aria-selected=true] svg{opacity:1;color:var(--flag)}
+    nav.tabs button::after{top:0;bottom:auto;left:30%;right:30%}
+    main.wrap{padding:26px 16px 36px}
+    h2{font-size:34px}
+    .lede{font-size:16px;margin-bottom:20px}
+    .board{margin-bottom:22px}
+    .board-hd b{font-size:23px}
+    .grid2{gap:18px}
+    .grid2.me-up > :last-child{order:-1}
+    .fld{max-height:none;overflow:visible}
+    .board table{table-layout:fixed}
+    .board th.pos{width:46px}
+    .board th.ctr{width:64px}
+    .fld th:last-child{width:80px}
+    .order td.n{width:38px}
+    td{overflow:hidden}
+    .gname > div{min-width:0;flex:1}
+    .names{gap:7px}
+    .names button{min-height:44px;padding:6px 14px;font-size:21px}
+    .btn{min-height:40px}
+    .btn.sm{min-height:38px;padding:6px 12px;font-size:14px}
+    .qlist button.x{min-width:40px;min-height:40px}
+    .search{font-size:16px;padding:12px 14px}
+    .clock{padding:18px 14px 16px;margin-bottom:20px}
+    .order td.n{width:34px;font-size:23px}
+    .order .num{white-space:normal}
+    .order .num b{font-size:17px}
+    td.who{font-size:21px;max-width:52vw}
+    .gname{gap:8px}
+    .toast{bottom:calc(80px + env(safe-area-inset-bottom))}
+    footer{padding:28px 16px 24px}
+    footer p{font-size:12px}
+    dialog{margin:auto 0 0;max-width:none;width:100%;padding-bottom:env(safe-area-inset-bottom)}
+    dialog[open]{animation:sheet .28s var(--ease)}
+    .dlg-ft{gap:10px}
+    .dlg-ft .btn{flex:1;min-height:50px;font-size:16px}
+  }
+  @keyframes sheet{from{transform:translateY(100%)}to{transform:none}}
+  @media (display-mode:standalone){ .crumb{visibility:hidden} }
   @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -238,10 +302,10 @@
 </header>
 <nav class="tabs" aria-label="Sections">
   <div class="wrap" role="tablist">
-    <button role="tab" data-tab="board" aria-selected="false">Leaderboard</button>
-    <button role="tab" data-tab="draft" aria-selected="true">Picks</button>
-    <button role="tab" data-tab="history" aria-selected="false">The Flag</button>
-    <button role="tab" data-tab="rules" aria-selected="false">Rules</button>
+    <button role="tab" data-tab="board" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16"/><path d="M3.5 9h17M9 9v11"/></svg>Leaderboard</button>
+    <button role="tab" data-tab="draft" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M7 21V3"/><path d="M7 4c4-1.6 6.5 1.6 11 0l-1.6 4.4L18 13c-4.5 1.6-7-1.6-11 0" fill="currentColor" fill-opacity=".18"/></svg>Picks</button>
+    <button role="tab" data-tab="history" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4" y="4" width="16" height="13"/><circle cx="6.5" cy="6.5" r="1"/><circle cx="6.5" cy="14.5" r="1"/><path d="M10 8h7M10 11h7M10 14h5"/></svg>The Flag</button>
+    <button role="tab" data-tab="rules" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 3.5h9l3 3V20.5H6z"/><path d="M9 10h6M9 13.5h6M9 17h4"/></svg>Rules</button>
   </div>
 </nav>
 <main class="wrap" id="main" aria-live="polite"></main>
@@ -622,13 +686,13 @@ function viewBoard(){
     var fam = familyRows(B);
     var note = !B ? 'Scores show up here once the tournament is on ESPN.' : B.done ? 'Final. Closest to the green jacket takes the flag.' : B.round ? 'Round '+B.round+(B.live ? ', live' : '')+'. Updates every minute.' : 'Waiting on the first tee shot.';
     h += '<p class="lede">'+esc(note)+'</p>';
-    h += '<div class="board"><div class="board-hd"><b>The Family</b><span>'+(B && B.done ? 'Final' : B && B.round ? 'Round '+B.round : fam.length+' picks')+'</span></div><div class="tblwrap"><table><thead><tr><th class="pos">#</th><th>Who</th><th>Golfer</th><th class="ctr">Pos</th><th class="ctr">To par</th><th class="ctr hide-n">Today</th><th class="ctr">Thru</th></tr></thead><tbody>';
+    h += '<div class="board"><div class="board-hd"><b>The Family</b><span>'+(B && B.done ? 'Final' : B && B.round ? 'Round '+B.round : fam.length+' picks')+'</span></div><div class="tblwrap"><table><thead><tr><th class="pos">#</th><th>Who</th><th class="hide-n">Golfer</th><th class="ctr hide-n">Pos</th><th class="ctr">To par</th><th class="ctr hide-n">Today</th><th class="ctr">Thru</th></tr></thead><tbody>';
     fam.forEach(function(r, i){
       var g = r.g;
       var lead = i === 0 && g && !g.gone && B && B.started;
-      h += '<tr class="'+(lead?'lead ':'')+(g && g.gone?'mc ':'')+(S.me === r.p.player?'me':'')+'"><td class="pos">'+(r.tie?'T':'')+r.place+'</td><td class="who">'+esc(r.p.player)+(lead ? ' <span class="chip y">'+(B.done ? 'Flag' : 'Leader')+'</span>' : '')+'</td>';
-      h += '<td>'+golferCell(g || { name: r.p.golfer, id: r.p.id }, 'Pick '+r.p.n+(r.p.how === 'auto-pick list' ? ', from list' : ''))+'</td>';
-      h += '<td class="ctr pos">'+(g ? esc(g.pos) : '—')+'</td><td class="ctr">'+(g && !g.out ? scoreBox(g.toPar) : '—')+'</td><td class="ctr hide-n">'+(g && g.today != null ? '<span class="'+(g.today<0?'ru':g.today>0?'ro':'')+'">'+parStr(g.today)+'</span>' : '')+'</td><td class="ctr">'+(g ? esc(g.thru) : '')+'</td></tr>';
+      h += '<tr class="'+(lead?'lead ':'')+(g && g.gone?'mc ':'')+(S.me === r.p.player?'me':'')+'"><td class="pos">'+(r.tie?'T':'')+r.place+'</td><td class="who">'+esc(r.p.player)+(lead ? ' <span class="chip y">'+(B.done ? 'Flag' : 'Leader')+'</span>' : '')+'<span class="show-n sub">'+esc(g ? g.name : r.p.golfer)+(g && g.pos && g.pos !== '—' ? ', '+esc(g.pos) : '')+'</span></td>';
+      h += '<td class="hide-n">'+golferCell(g || { name: r.p.golfer, id: r.p.id }, 'Pick '+r.p.n+(r.p.how === 'auto-pick list' ? ', from list' : ''))+'</td>';
+      h += '<td class="ctr pos hide-n">'+(g ? esc(g.pos) : '—')+'</td><td class="ctr">'+(g && !g.out ? scoreBox(g.toPar) : '—')+'</td><td class="ctr hide-n">'+(g && g.today != null ? '<span class="'+(g.today<0?'ru':g.today>0?'ro':'')+'">'+parStr(g.today)+'</span>' : '')+'</td><td class="ctr">'+(g ? esc(g.thru) : '')+'</td></tr>';
     });
     h += '</tbody></table></div></div>';
   }
@@ -685,13 +749,13 @@ function fieldTable(B, mode){
   var q = (S.q[S.me] || []), qids = q.map(function(x){ return x.id; });
   var list = B.list.filter(function(x){ return !x.out && (!S.search || norm(x.name).indexOf(norm(S.search)) >= 0); });
   var h = '<input class="search" id="search" type="search" placeholder="Find a golfer" value="'+esc(S.search)+'" autocomplete="off">';
-  h += '<div class="board fld"><table><thead><tr><th class="pos">Pos</th><th>Golfer</th><th class="ctr">R1</th><th class="ctr">To par</th><th></th></tr></thead><tbody>';
+  h += '<div class="board fld"><table><thead><tr><th class="pos">Pos</th><th>Golfer</th><th class="ctr hide-n">R1</th><th class="ctr">To par</th><th></th></tr></thead><tbody>';
   list.forEach(function(x){
     var by = takenBy(B, x);
     var act = by ? '<span class="chip g">'+esc(by)+'</span>' :
       mode === 'pick' ? '<button class="btn sm y" data-take="'+esc(x.id)+'">Take</button>' :
       mode === 'queue' ? (qids.indexOf(x.id) >= 0 ? '<span class="chip">On list</span>' : '<button class="btn sm ghost" data-q="'+esc(x.id)+'"'+(q.length >= MAXQ ? ' disabled' : '')+'>+ List</button>') : '';
-    h += '<tr class="'+(by?'taken':'')+'"><td class="pos">'+esc(x.pos)+'</td><td>'+golferCell(x)+'</td><td class="ctr">'+(x.r1 || '')+'</td><td class="ctr">'+scoreBox(x.toPar)+'</td><td class="num">'+act+'</td></tr>';
+    h += '<tr class="'+(by?'taken':'')+'"><td class="pos">'+esc(x.pos)+'</td><td>'+golferCell(x, x.r1 ? '<span class="show-n">Thursday '+x.r1+'</span>' : '')+'</td><td class="ctr hide-n">'+(x.r1 || '')+'</td><td class="ctr">'+scoreBox(x.toPar)+'</td><td class="num">'+act+'</td></tr>';
   });
   if (!list.length) h += '<tr><td colspan="5" class="muted">No golfers match.</td></tr>';
   return h + '</tbody></table></div>';
@@ -730,7 +794,7 @@ function viewDraft(){
   h += up ? '<div class="clock"><div class="lbl">On the clock with pick '+(n+1)+' of '+total+'</div><div class="nm">'+esc(up)+'</div><div class="meta">Picking closes '+esc(whenET(lockAt()))+'</div></div>'
           : '<div class="clock"><div class="lbl">All '+total+' picks are in</div><div class="nm">See you Friday</div></div>';
   h += '<p class="ask">Who’s picking?</p>' + namePicker();
-  h += '<div class="grid2"><div>'+orderCard()+'</div><div>';
+  h += '<div class="grid2'+(S.me && S.me === up ? ' me-up' : '')+'"><div>'+orderCard()+'</div><div>';
   if (!B){ h += '<div class="banner">The field isn’t loading from ESPN right now. Try again in a minute.</div>'; return h + '</div></div>'; }
   if (!S.me) h += '<p class="muted">Tap your name above to pick.</p>' + fieldTable(B, 'view');
   else if (pickOf(S.me)) h += '<div class="banner">'+esc(S.me)+' has <b>'+esc(pickOf(S.me).golfer)+'</b>.</div>' + fieldTable(B, 'view');
