@@ -548,37 +548,67 @@ function anyLive(){ return Object.keys(S.espn).some(function(k){ return S.espn[k
 /* =========================================================
    Network
    ========================================================= */
-function fetchEspn(){
-  var url = 'https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?seasontype=3&groups=80&limit=300&dates=20261218-20270126';
-  return fetch(url).then(function(r){ return r.json(); }).then(function(j){
-    var map = {};
-    (j.events || []).forEach(function(ev){
-      var comp = ev.competitions && ev.competitions[0]; if (!comp) return;
-      var cs = comp.competitors || [];
-      var ks = cs.map(function(c){ var t = c.team || {}; return BY_ESPN[Number(t.id)] || BY_NAME[String(t.location||'').toLowerCase()] || null; });
-      if (cs.length !== 2 || !ks[0] || !ks[1]) return;
-      var st = (comp.status || ev.status || {}).type || {};
-      var bc = (comp.broadcasts||[])[0], sit = comp.situation || {};
-      var e = {
-        id: ev.id, date: ev.date, done: !!st.completed, live: st.state === 'in',
-        detail: st.shortDetail || '', score: {}, winner: null, total: 0, lines: {}, rec: {},
-        tv: bc && bc.names ? bc.names.join('/') : '',
-        venue: comp.venue ? [comp.venue.fullName, comp.venue.address && comp.venue.address.city].filter(Boolean).join(' · ') : '',
-        sit: sit.downDistanceText || sit.shortDownDistanceText || '',
-        poss: sit.possession ? BY_ESPN[Number(sit.possession)] || null : null,
-        rz: !!sit.isRedZone
-      };
-      cs.forEach(function(c,i){
-        var sc = parseInt(c.score,10); e.score[ks[i]] = isNaN(sc) ? null : sc;
-        e.total += isNaN(sc) ? 0 : sc;
-        if (c.winner) e.winner = ks[i];
-        e.lines[ks[i]] = (c.linescores||[]).map(function(l){ return l.value != null ? l.value : l.displayValue; });
-        var r = (c.records||[])[0]; if (r) e.rec[ks[i]] = r.summary;
-      });
-      map[pairKey(ks[0],ks[1])] = e;
+// ESPN rejects date ranges, so ask for each playoff game day on its own (ET dates).
+var DAYS = ['20261218','20261219','20261230','20261231','20270101','20270102','20270114','20270115','20270116','20270125','20270126'];
+var DAYCACHE = load('espnDays') || {};   // day -> {m: events, done: true once every game that day is final}
+var SB = 'https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard';
+function ymdET(t){ return new Date(t).toLocaleDateString('en-CA',{timeZone:'America/New_York'}).replace(/-/g,''); }
+function parseEvents(j){
+  var map = {};
+  (j.events || []).forEach(function(ev){
+    var comp = ev.competitions && ev.competitions[0]; if (!comp) return;
+    var cs = comp.competitors || [];
+    var ks = cs.map(function(c){ var t = c.team || {}; return BY_ESPN[Number(t.id)] || BY_NAME[String(t.location||'').toLowerCase()] || null; });
+    if (cs.length !== 2 || !ks[0] || !ks[1]) return;
+    var st = (comp.status || ev.status || {}).type || {};
+    var bc = (comp.broadcasts||[])[0], sit = comp.situation || {};
+    var e = {
+      id: ev.id, date: ev.date, done: !!st.completed, live: st.state === 'in',
+      detail: st.shortDetail || '', score: {}, winner: null, total: 0, lines: {}, rec: {},
+      tv: bc && bc.names ? bc.names.join('/') : '',
+      venue: comp.venue ? [comp.venue.fullName, comp.venue.address && comp.venue.address.city].filter(Boolean).join(' · ') : '',
+      sit: sit.downDistanceText || sit.shortDownDistanceText || '',
+      poss: sit.possession ? BY_ESPN[Number(sit.possession)] || null : null,
+      rz: !!sit.isRedZone
+    };
+    cs.forEach(function(c,i){
+      var sc = parseInt(c.score,10); e.score[ks[i]] = isNaN(sc) ? null : sc;
+      e.total += isNaN(sc) ? 0 : sc;
+      if (c.winner) e.winner = ks[i];
+      e.lines[ks[i]] = (c.linescores||[]).map(function(l){ return l.value != null ? l.value : l.displayValue; });
+      var r = (c.records||[])[0]; if (r) e.rec[ks[i]] = r.summary;
     });
-    S.espn = map; store('espn', map);
-  }).catch(function(){});
+    // A final with no winner flag yet: decide it from the score.
+    if (e.done && !e.winner && e.score[ks[0]] != null && e.score[ks[1]] != null && e.score[ks[0]] !== e.score[ks[1]])
+      e.winner = e.score[ks[0]] > e.score[ks[1]] ? ks[0] : ks[1];
+    map[pairKey(ks[0],ks[1])] = e;
+  });
+  return map;
+}
+var lastFuture = 0;
+function fetchEspn(){
+  var today = ymdET(Date.now()), tomorrow = ymdET(Date.now() + 864e5), now = Date.now();
+  var future = now - lastFuture > 30*60e3;           // upcoming days: refresh kickoff times every 30 min
+  var need = DAYS.filter(function(d){
+    var c = DAYCACHE[d];
+    if (c && c.done) return false;                    // that day is over and final; never refetch
+    if (d <= tomorrow) return true;                   // today, tonight, and anything unfinished
+    return future || !c;
+  });
+  if (future) lastFuture = now;
+  return Promise.all(need.map(function(d){
+    return fetch(SB + '?dates=' + d + '&limit=100&_=' + now, {cache:'no-store'})
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(j){
+        if (!j) return;
+        var m = parseEvents(j), keys = Object.keys(m);
+        DAYCACHE[d] = {m: m, done: d < today && keys.every(function(k){ return m[k].done; })};
+      }).catch(function(){});
+  })).then(function(){
+    var all = {};
+    DAYS.forEach(function(d){ var c = DAYCACHE[d]; if (c) Object.keys(c.m).forEach(function(k){ all[k] = c.m[k]; }); });
+    S.espn = all; store('espnDays', DAYCACHE); store('espn', all);
+  });
 }
 function fetchServer(){
   if (!API) return Promise.resolve();
@@ -1207,17 +1237,35 @@ render();
 refresh().then(function(){ if (S.me) loadMine(); });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawLines);
 
-var tick = 0, wasLocked = locked();
+var wasLocked = locked(), lastServer = Date.now(), lastAll = 0;
 setInterval(function(){
   headerRow();
   if (locked() !== wasLocked){ wasLocked = locked(); lastHTML = ''; refresh(); }
 }, 1000);
+// Every 20 seconds while a game is on (or about to start), so scores and standings move as soon as ESPN does.
+// Otherwise every 2 minutes. The Sheet only changes before the lock, so it's checked every 5 minutes.
+function gameWindow(){
+  var now = Date.now();
+  return anyLive() || Object.keys(S.espn).some(function(k){
+    var e = S.espn[k], t = +new Date(e.date) - now;
+    return !e.done && t < 20*60e3 && t > -6*36e5;
+  });
+}
 setInterval(function(){
-  tick++;
   if (document.hidden) return;
-  var soon = anyLive() || Object.keys(S.espn).some(function(k){ var e = S.espn[k], t = +new Date(e.date) - Date.now(); return !e.done && t < 30*60e3 && t > -6*36e5; });
-  if (soon || tick % 5 === 0) refresh();
-}, 60000);
+  var now = Date.now(), hot = gameWindow();
+  if (!hot && now - lastAll < 120e3) return;
+  lastAll = now;
+  var jobs = [fetchEspn()];
+  if (now - lastServer > 300e3 || !locked()){ lastServer = now; jobs.push(fetchServer()); }
+  var wasLive = Object.keys(S.espn).filter(function(k){ return S.espn[k].live; });
+  Promise.all(jobs).then(function(){
+    refreshOpenBoxes();
+    var ended = wasLive.filter(function(k){ return S.espn[k] && S.espn[k].done; });
+    if (ended.length){ var e = S.espn[ended[0]]; if (e.winner) toast('Final: ' + TEAMS[e.winner].n + ' wins. Standings updated.', 'ok'); }
+    render();
+  });
+}, 20000);
 })();
 </script>
 </body>
