@@ -56,7 +56,7 @@ canvas.hero{height:200px}.hero{width:calc(100% + 28px);max-width:none;margin:cal
 .grp{display:grid;grid-template-columns:64px 34px minmax(0,1fr);gap:8px;padding:5px 0;border-top:2px solid var(--line);font-size:15px;align-items:baseline}.grp:first-child{border-top:0}.grp.me{background:#fff3b8;margin:0 -14px;padding-inline:14px}
 .say{min-height:44px;font-weight:600;padding-bottom:8px}
 .opt{display:block;width:100%;text-align:left;background:#fff;border:var(--b);box-shadow:3px 3px 0 var(--ink);padding:9px 12px;margin-top:9px;min-height:56px}.opt:active{transform:translate(3px,3px);box-shadow:none}.opt b{display:block;font-size:17px}.opt span{font-size:14px;color:var(--mut)}
-.my{display:flex;gap:6px}.my div{flex:1;font-size:13px;overflow:hidden;white-space:nowrap}.my .bar{height:9px;margin-top:2px}
+.my{display:flex;gap:6px}.my div{flex:1;text-overflow:ellipsis;font-size:13px;overflow:hidden;white-space:nowrap}.my .bar{height:9px;margin-top:2px}
 .jz{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center;font-size:13px}.jz svg{display:block;margin:0 auto 3px}
 .sw{width:12px;height:12px;border:2px solid var(--ink);display:inline-block;flex:none}
 .big{font:400 34px/1 "Jersey 15",Barlow,sans-serif}
