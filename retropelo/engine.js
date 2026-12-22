@@ -239,11 +239,12 @@ function finishStage(st,res){
   g.rest=[];G.cash=+(G.cash+prize).toFixed(2);
   if(race.gt){g.st++;if(g.st>=21)endRace()}else endRace(res,rc);
 }
+const myWins=()=>G.race.res.filter(x=>x.w>=0?R(x.w).tm===G.ti:-1-x.w===G.ti).map(x=>[x.i,x.w>=0?x.w:0]);
 function gcTable(){const g=G.race;const a=g.ent.filter(i=>!g.out.includes(i)).sort((x,y)=>g.gc[x]-g.gc[y]);const b=g.gc[a[0]];return a.map(i=>[i,g.gc[i]-b])}
-function jerseys(){const g=G.race,a=g.ent.filter(i=>!g.out.includes(i)),gc=gcTable(),mx=o=>a.reduce((b,i)=>o[i]>o[b]?i:b,a[0]);return{gc:gc[0][0],pt:mx(g.pt),km:mx(g.km),yg:(gc.find(x=>R(x[0]).age<=25)||gc[0])[0]}}
+function jerseys(){const g=G.race,a=g.ent.filter(i=>!g.out.includes(i)),gc=gcTable(),mx=o=>{const b=a.reduce((b,i)=>o[i]>o[b]?i:b,a[0]);return o[b]>0?b:0};return{gc:gc[0][0],pt:mx(g.pt),km:mx(g.km),yg:(gc.find(x=>R(x[0]).age<=25)||gc[0])[0]}}
 function endRace(res,rc){
   const g=G.race,race=RACES[G.ev],my=G.ti;let prize=0,sum={id:race.id,y:G.yr};
-  if(race.gt){const t=gcTable(),mul=race.id==="tour"?1:.85,j=jerseys();t.slice(0,10).forEach((x,i)=>award(x[0],Math.round(PG[i]*mul)));award(j.pt,Math.round(210*mul));award(j.km,Math.round(210*mul));award(j.yg,Math.round(100*mul));const b=t.findIndex(x=>R(x[0]).tm===my);sum.top=t.slice(0,10);sum.b=[t[b][0],b+1];sum.j=j;if(b<3){G.gp.gc3++;prize+=[2.5,1.4,.8][b]}if(b<10){G.gp.gc10++;prize+=.3}for(const k of["pt","km","yg"])if(R(j[k]).tm===my)prize+=.25;sum.sw=G.race.res.filter(x=>x.w>=0?R(x.w).tm===my:-1-x.w===my).length;sum.rc=recapGT(sum,t)}
+  if(race.gt){const t=gcTable(),mul=race.id==="tour"?1:.85,j=jerseys();t.slice(0,10).forEach((x,i)=>award(x[0],Math.round(PG[i]*mul)));award(j.pt,Math.round(210*mul));award(j.km,Math.round(210*mul));award(j.yg,Math.round(100*mul));const b=t.findIndex(x=>R(x[0]).tm===my);sum.top=t.slice(0,10);sum.b=[t[b][0],b+1];sum.j=j;if(b<3){G.gp.gc3++;prize+=[2.5,1.4,.8][b]}if(b<10){G.gp.gc10++;prize+=.3}for(const k of["pt","km","yg"])if(R(j[k]).tm===my)prize+=.25;sum.wl=myWins();sum.sw=sum.wl.length;sum.rc=recapGT(sum,t)}
   else{const b=res.findIndex(x=>x.tm===my);sum.top=res.slice(0,10).map(x=>[x.id,x.gap]);sum.b=[res[b].id,b+1];sum.rc=rc;if(b===0){G.gp.mon++;prize+=1.1}if(b<10){G.gp.m10++;prize+=.2}}
   const w=R(sum.top[0][0]);w.wins++;w.hist.push(`${G.yr} ${race.n}`);G.pal.push({y:G.yr,id:race.id,w:w.n,t:TEAMS[w.tm][1],me:w.tm===my?1:0});
   sum.prize=+prize.toFixed(1);const exp=G.rk0<=4?3:G.rk0<=13?9:16;G.conf=cl(G.conf+cl((exp-sum.b[1])*(sum.b[1]<exp?1.1:.35),-7,12)+(sum.sw||0)*1.5,0,100);
