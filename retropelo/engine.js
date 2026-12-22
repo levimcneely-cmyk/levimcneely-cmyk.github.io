@@ -290,28 +290,49 @@ function endRace(res,rc){
 const ord=n=>n%100>10&&n%100<14?"th":["th","st","nd","rd"][n%10]||"th";
 function grow(r,k){const o=ovr(r);if(o>=r.pot)return;const t=ARC[r.train||typ(r)],n=(r.pot-o)*k*(.6+rnd()*.8);r.a=r.a.map((v,i)=>Math.min(99,+(v+n*(t[i]>=-2?1.1:t[i]>=-8?.7:.3)).toFixed(1)))}
 // ---------- market ----------
-function price(r){if(r.tm===-1)return+(value(r)*.8).toFixed(2);const t=G.r.filter(x=>x.tm===r.tm).sort((a,b)=>value(b)-value(a)).indexOf(r);return+(value(r)*(t<2?1.5:t<5?1.25:1.08)).toFixed(2)}
+function price(r){if(r.tm===-1)return+(value(r)*.8).toFixed(2);const t=G.r.filter(x=>x.tm===r.tm).sort((a,b)=>value(b)-value(a)).indexOf(r);return+(value(r)*(t<2?1.5:t<5?1.25:1.08)*(r.yrs<=1?.75:1)).toFixed(2)}
 function judge(r,cash,give){const g=give?value(give)*.9:0,p=price(r);if(G.race)return[0,"The transfer window is closed during a race."];if(cash>G.cash+1e-9)return[0,"You don't have that much cash."];const nb=bill(G.ti)-(give?give.w:0)+r.w;if(nb>G.inc*1.12+Math.max(0,G.cash-cash)*.5)return[0,`Your sponsors won't cover his €${r.w.toFixed(1)}M wage.`];if(!give&&mine().length>=26)return[0,"Your squad is full at 26 riders."];const x=(cash+g)/p;return x>=1?[1,"They would accept this."]:[0,x>.85?"Close. They want a little more.":x>.6?"Not enough yet.":"They laughed at this one."]}
-function deal(r,cash,give){const[ok,m]=judge(r,cash,give);if(!ok)return[0,m];const from=r.tm;G.cash=+(G.cash-cash).toFixed(2);r.tm=G.ti;r.plan={};r.yrs=ri(2,3);if(give){give.tm=from;give.plan={};give.skip={}}note(`${r.n} joins from ${from<0?"a smaller team":TEAMS[from][1]}${give?`, ${give.n} goes the other way`:""}.`);return[1,"Done"]}
+function deal(r,cash,give){const[ok,m]=judge(r,cash,give);if(!ok)return[0,m];const from=r.tm;G.cash=+(G.cash-cash).toFixed(2);r.tm=G.ti;r.plan={};r.wm=0;r.w=wage(r);r.yrs=ri(2,3);if(give){give.wm=0;give.tm=from;give.plan={};give.skip={}}note(`${r.n} joins from ${from<0?"a smaller team":TEAMS[from][1]}${give?`, ${give.n} goes the other way`:""}.`);return[1,"Done"]}
 function aiOffer(){const m=mine();if(m.length<14)return;const r=pick([...m].sort((a,b)=>value(b)-value(a)).slice(0,10)),t=pick(TEAMS.map((_,i)=>i).filter(i=>i!==G.ti));G.offers=[{id:r.id,t,c:+(value(r)*(1+rnd()*.5)).toFixed(1)}]}
 function acceptOffer(o){const r=R(o.id);r.tm=o.t;r.plan={};G.cash=+(G.cash+o.c).toFixed(2);G.offers=[];note(`${r.n} sold to ${TEAMS[o.t][1]} for €${o.c}M.`)}
 const release=r=>{r.tm=-1;r.plan={};G.cash=+(G.cash-r.w*.4).toFixed(2);note(`${r.n} released.`)};
 const renewCost=r=>+(wage(r)*.35).toFixed(2);
-function renew(r){G.cash=+(G.cash-renewCost(r)).toFixed(2);r.w=wage(r);r.yrs=r.age>33?1:3}
+function renew(r){r.wm=0;G.cash=+(G.cash-renewCost(r)).toFixed(2);r.w=wage(r);r.yrs=dealYears(r)+1}
+const dealYears=r=>r.age>33?1:3;
+// Expected overall for the next three seasons, using the same growth and aging as nextSeason()
+// ---------- free agency, open between seasons ----------
+// Rivals re-sign most of their riders first, stars above all. The rest can talk to you.
+function openFA(){G.fa=[];G.faNo=[];G.faIn=[];TEAMS.forEach((_,t)=>{if(t===G.ti)return;const sq=G.r.filter(r=>r.tm===t).sort((a,b)=>ovr(b)-ovr(a));sq.forEach((r,i)=>{if(r.yrs>1||quitRisk(r.age+1)>=.6)return;const o=ovr(r);if(rnd()>(o>=93?.85:i<2?.7:.45))G.fa.push(r.id)})});
+  G.r.filter(r=>r.tm===-1&&quitRisk(r.age+1)<.6).sort((a,b)=>ovr(b)-ovr(a)).slice(0,12).forEach(r=>G.fa.push(r.id))}
+const staying=()=>mine().filter(r=>r.yrs>1),nextBill=()=>+staying().reduce((a,r)=>a+r.w,0).toFixed(2),RAISE=[1,1.2,1.4];
+const payCap=()=>+(G.inc*1.1+Math.max(0,G.cash)*.25).toFixed(2);
+function faOffer(r,k){const w=+(wage(r)*RAISE[k]).toFixed(2),fee=+(w*.35).toFixed(2),odds=cl([.3,.58,.84][k]+(12-myRank())*.012+(r.tm<0?.25:0)-(ovr(r)>=90?.12:0),.05,.95);
+  const no=staying().length>=26?"Your squad is full at 26 riders.":fee>G.cash?"You can't afford the signing fee.":nextBill()+w>payCap()?"Your sponsors won't cover this wage.":"";return{w,fee,odds:Math.round(odds*100),no}}
+function faSign(r,k){const o=faOffer(r,k);if(o.no||!G.fa.includes(r.id))return[0,o.no||"He is no longer available."];G.fa=G.fa.filter(i=>i!==r.id);
+  if(rnd()*100>=o.odds){G.faNo.push(r.id);return[0,`${r.n} turned you down and is signing elsewhere.`]}
+  const from=r.tm;r.tm=G.ti;r.plan={};r.wm=RAISE[k]>1?RAISE[k]:0;r.w=o.w;r.yrs=dealYears(r)+1;G.cash=+(G.cash-o.fee).toFixed(2);G.faIn.push(r.id);note(`${r.n} signs from ${from<0?"a smaller team":TEAMS[from][1]} as a free agent.`);return[1,`${r.n} has signed.`]}
+const quitRisk=age=>age>=36?Math.min(1,(age-34)*.2):0;
+function outlook(r){let o=ovr(r),age=r.age;const left=Math.max(0,(RACES.length-G.ev)/RACES.length),y=[],peak=r.age<=25?Math.max(o,r.pot):o;
+  if(r.tm===G.ti&&age<=24&&!G.off)o+=Math.max(0,r.pot-o)*(1-Math.pow(.93,8*left));
+  for(let i=0;i<3;i++){age++;if(age<=25)o+=Math.max(0,r.pot-o)*.3;else if(age>=33)o-=Math.max(.35,(age-32)*.5);y.push(Math.round(o));if(age<=24)o+=Math.max(0,r.pot-o)*(1-Math.pow(.93,8))}
+  return{y,peak:Math.round(peak),quit:quitRisk(r.age+1),trend:y[2]-ovr(r)}}
 const acCost=()=>[2,3.5,5.5,8][G.ac.lvl-1];
 function promote(r){G.ac.j=G.ac.j.filter(x=>x!==r);r.tm=G.ti;r.w=Math.max(.06,wage(r));r.yrs=3;delete r.scout;G.r.push(r);note(`${r.n} (${r.age}) turns professional with us.`)}
 // ---------- season change ----------
 function endSeason(){
   const rk=myRank(),done=G.goals.filter(goalDone).length;G.conf=cl(G.conf+(done-1.5)*14,0,100);const bon=+(done*.8+Math.max(0,(12-rk)*.12)).toFixed(1);
   G.seas.push({y:G.yr,rk,pts:G.tp[G.ti],done,bon,top:ranking().slice(0,5).map(x=>[x.i,x.p]),best:[...G.r].filter(r=>r.tm>=0).sort((a,b)=>b.pts-a.pts).slice(0,5).map(r=>[r.n,r.tm,r.pts])});
-  G.cash=+(G.cash+bon).toFixed(2);G.inc=+(G.inc*(1+cl((G.rk0-rk)*.012+(done-1)*.02,-.08,.14))+.4).toFixed(1);G.off=1;
+  G.cash=+(G.cash+bon).toFixed(2);G.inc=+(G.inc*(1+cl((G.rk0-rk)*.012+(done-1)*.02,-.08,.14))+.4).toFixed(1);G.off=1;openFA();
   if(G.conf<=8)G.over=1;
 }
 function nextSeason(){
   const my=G.ti;G.yr++;const gone=[];
-  G.r=G.r.filter(r=>{r.age++;r.yrs--;if(r.age<=25)grow(r,.3);else if(r.age>=33)r.a=r.a.map((v,i)=>Math.round(v-Math.max(0,gs(.8)+(r.age-32)*.5)*(i===4||i===5?.5:1)));r.fat=0;r.form=gs(1.1);r.pts=0;r.plan={};r.w=wage(r);if(r.age>=36&&rnd()<(r.age-34)*.2){gone.push(r);return false}return true});
+  G.r=G.r.filter(r=>{r.age++;r.yrs--;if(r.age<=25)grow(r,.3);else if(r.age>=33)r.a=r.a.map((v,i)=>Math.round(v-Math.max(0,gs(.8)+(r.age-32)*.5)*(i===4||i===5?.5:1)));r.fat=0;r.form=gs(1.1);r.pts=0;r.plan={};r.w=+(wage(r)*(r.wm||1)).toFixed(2);if(rnd()<quitRisk(r.age)){gone.push(r);return false}return true});
   gone.filter(r=>r.tm===my||ovr(r)>=80).forEach(r=>note(`${r.n} retires at ${r.age}.`));
   G.r.filter(r=>r.tm===my&&r.yrs<=0).forEach(r=>{let t=ri(0,22);if(t===my)t=(t+1)%23;r.tm=t;r.yrs=2;note(`${r.n} leaves at the end of his contract.`)});
+  // free agents we didn't sign move on or re-sign, and every rival contract is renewed
+  const cnt=t=>G.r.filter(r=>r.tm===t).length;(G.fa||[]).concat(G.faNo||[]).forEach(i=>{const r=R(i);if(!r||r.tm===my)return;if(r.tm>=0&&(rnd()<.6||G.faNo.includes(i))||r.tm<0&&G.faNo.includes(i)){let t=ri(0,22),k=0;while((t===my||t===r.tm||cnt(t)>=22)&&k++<40)t=ri(0,22);if(t!==my&&k<40){r.tm=t;if(ovr(r)>=85)note(`${r.n} joins ${TEAMS[t][1]} as a free agent.`)}}});
+  G.r.forEach(r=>{if(r.tm!==my&&r.yrs<=0)r.yrs=ri(1,3)});G.fa=G.faNo=G.faIn=null;
   // rival teams trade among themselves and bring in young riders
   for(let i=0;i<22;i++){const a=ri(0,22),b=ri(0,22);if(a===b||a===my||b===my)continue;const x=pick(G.r.filter(r=>r.tm===a)),y=G.r.filter(r=>r.tm===b).sort((p,q)=>Math.abs(value(p)-value(x))-Math.abs(value(q)-value(x)))[0];x.tm=b;y.tm=a;if(ovr(x)>=87)note(`${x.n} moves to ${TEAMS[b][1]}.`)}
   TEAMS.forEach((_,t)=>{if(t===my)return;const n=()=>G.r.filter(r=>r.tm===t).length;let k=0;while(n()<15||k<1&&n()<21){const r=fake(t,ri(19,21),66,75);r.pot=cl(Math.round(80+gs(6)),72,97);r.w=wage(r);G.r.push(r);k++}while(n()>22){const w=G.r.filter(r=>r.tm===t).sort((a,b)=>value(a)-value(b))[0];w.tm=-1}});
@@ -321,5 +342,5 @@ function nextSeason(){
   G.ev=0;G.off=0;G.tp=TEAMS.map(()=>0);G.log=[];G.offers=[];aiPlans();autoPlan();setGoals();note(`The ${G.yr} season begins.`);
 }
 // ---------- save format ----------
-function pack(){const p=r=>[r.id,r.n,r.nat,r.age,r.a,r.pot,r.tm,+r.fat.toFixed(1),+r.form.toFixed(1),r.yrs,r.plan,r.w,r.pts,r.wins,r.hist.slice(-6),r.neo||0,r.skip||0,r.scout||0,r.train||0];return JSON.stringify({...G,r:G.r.map(p),ac:{lvl:G.ac.lvl,j:G.ac.j.map(p)}})}
-function unpack(s){const g=JSON.parse(s),u=x=>{const r={id:x[0],n:x[1],nat:x[2],age:x[3],a:x[4],pot:x[5],tm:x[6],fat:x[7],form:x[8],yrs:x[9],plan:x[10],w:x[11],pts:x[12],wins:x[13],hist:x[14]};if(x[15])r.neo=1;r.skip=x[16]||{};if(x[17])r.scout=x[17];if(x[18])r.train=x[18];return r};g.r=g.r.map(u);g.ac.j=g.ac.j.map(u);return g}
+function pack(){const p=r=>[r.id,r.n,r.nat,r.age,r.a,r.pot,r.tm,+r.fat.toFixed(1),+r.form.toFixed(1),r.yrs,r.plan,r.w,r.pts,r.wins,r.hist.slice(-6),r.neo||0,r.skip||0,r.scout||0,r.train||0,r.wm||0];return JSON.stringify({...G,r:G.r.map(p),ac:{lvl:G.ac.lvl,j:G.ac.j.map(p)}})}
+function unpack(s){const g=JSON.parse(s),u=x=>{const r={id:x[0],n:x[1],nat:x[2],age:x[3],a:x[4],pot:x[5],tm:x[6],fat:x[7],form:x[8],yrs:x[9],plan:x[10],w:x[11],pts:x[12],wins:x[13],hist:x[14]};if(x[15])r.neo=1;r.skip=x[16]||{};if(x[17])r.scout=x[17];if(x[18])r.train=x[18];if(x[19])r.wm=x[19];if(r.tm!==g.ti&&r.yrs<1)r.yrs=r.id%3+1;return r};g.r=g.r.map(u);g.ac.j=g.ac.j.map(u);return g}
