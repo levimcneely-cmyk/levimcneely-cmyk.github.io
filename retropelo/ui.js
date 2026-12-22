@@ -41,7 +41,7 @@ function scene(cv){const W=132,lo=document.createElement("canvas"),c=lo.getConte
     [...rs].sort((a,b)=>a.l-b.l).forEach(o=>{const x=pos.get(o.id)+Math.sin(off*.03+o.id)*.8,y=ty(x+7)-9+o.l*8;rider(x,y,o.a,o.b,Math.floor(off*.2+o.id),o);if(o.tag)tags.push([o,x+7,y-top])});
     big.imageSmoothingEnabled=false;big.drawImage(lo,0,0,bw,bh);const z=bw/W;
     big.textBaseline="middle";big.textAlign="center";big.font=`700 ${Math.round(13*d)}px Barlow,sans-serif`;
-    tags.forEach(([o,x,y])=>{const t=o.tag.length>14?o.tag.slice(0,13)+"…":o.tag,w=big.measureText(t).width+12*d,h=19*d,X=cl(x*z,w/2+4*d,bw-w/2-4*d),Y=Math.max(h/2+5*d,y*z-h/2-6*d);big.fillStyle=K;big.fillRect(X-w/2-2*d,Y-h/2-2*d,w+4*d,h+4*d);big.fillRect(x*z-2*d,Y+h/2,4*d,6*d);big.fillStyle=o.me?"#ffd21f":"#fff";big.fillRect(X-w/2,Y-h/2,w,h);big.fillStyle=K;big.fillText(t,X,Y+d)})}}}
+    tags.forEach(([o,x,y])=>{const t=o.tag.length>17?o.tag.slice(0,16)+"…":o.tag,w=big.measureText(t).width+12*d,h=19*d,X=cl(x*z,w/2+4*d,bw-w/2-4*d),Y=Math.max(h/2+5*d,y*z-h/2-6*d);big.fillStyle=K;big.fillRect(X-w/2-2*d,Y-h/2-2*d,w+4*d,h+4*d);big.fillRect(x*z-2*d,Y+h/2,4*d,6*d);big.fillStyle=o.me?"#ffd21f":"#fff";big.fillRect(X-w/2,Y-h/2,w,h);big.fillStyle=K;big.fillText(t,X,Y+d)})}}}
 // slot riders: up to three tagged at the back of the road, the rest in two lanes in front
 function lineUp(ids,tagIds){const out=[],mk1=(id,x,l,tag)=>{const r=R(id);out.push({id,a:TEAMS[Math.max(0,r.tm)][2],b:TEAMS[Math.max(0,r.tm)][3],x,l,me:r.tm===G.ti,lead:live&&live.snap&&id===live.snap.lead.id,tag:tag?last(r.n):""})};
   tagIds.forEach((id,i)=>mk1(id,[92,52,12][i],0,1));ids.filter(i=>!tagIds.includes(i)).slice(0,9).forEach((id,i)=>mk1(id,(i%2?98:106)-Math.floor(i/2)*23,1+i%2,0));return out}

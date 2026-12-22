@@ -8,7 +8,10 @@ const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h};
 const scores=a=>({C:.72*a[0]+.13*a[3]+.15*a[5],P:.74*a[1]+.13*a[0]+.13*a[2],S:.93*a[2]+.07*a[1],K:.66*a[4]+.2*a[1]+.14*a[2],T:.9*a[3]+.1*a[5]-2});
 function ovr(r){const s=Object.values(scores(r.a)).sort((x,y)=>y-x);return Math.round(s[0]*.93+s[1]*.07+.8)}
 function typ(r){const s=scores(r.a);return Object.keys(s).reduce((b,k)=>s[k]>s[b]?k:b,"C")}
-const last=n=>{const p=n.split(" ");let i=p.findIndex((w,j)=>j>0&&/^(van|de|del|di|den)$/i.test(w));return i>0?p.slice(i).join(" "):p.length>2&&/^[A-Z]\.$/.test(p[1])?p.slice(2).join(" "):p.length>2&&!/Halland|Koller|Strand|Lund|Harold|Pablo|Felipe|José|Manuel|Juan|Guillermo|Ramiro/.test(n)?p.slice(1).join(" "):p[p.length-1]};
+const surname=n=>{const p=n.split(" ");let i=p.findIndex((w,j)=>j>0&&/^(van|de|del|di|den)$/i.test(w));return i>0?p.slice(i).join(" "):p.length>2&&/^[A-Z]\.$/.test(p[1])?p.slice(2).join(" "):p.length>2&&!/Halland|Koller|Strand|Lund|Harold|Pablo|Felipe|José|Manuel|Juan|Guillermo|Ramiro/.test(n)?p.slice(1).join(" "):p[p.length-1]};
+// Riders who share a surname get a first initial, so name tags are never ambiguous.
+let dupKey="",dups=new Set();
+const last=n=>{const s=surname(n);if(!G||!G.r.length)return s;const k=[G.cid,G.yr,G.r.length,G.nid].join();if(k!==dupKey){dupKey=k;const seen=new Set();dups=new Set();G.r.forEach(r=>{const x=surname(r.n);if(seen.has(x))dups.add(x);seen.add(x)})}return dups.has(s)?n[0]+". "+s:s};
 // ---------- career ----------
 let G=null;
 const setG=g=>{G=g};
