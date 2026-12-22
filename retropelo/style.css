@@ -43,12 +43,14 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 #sheet>div{background:#fff;border:var(--b);border-bottom:0;width:100%;max-width:640px;max-height:90dvh;overflow-y:auto;padding:16px 16px calc(20px + env(safe-area-inset-bottom));overscroll-behavior:contain}
 #toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-200%);background:var(--ink);color:#fff;padding:10px 16px;z-index:20;font-weight:600;transition:transform .2s;width:max-content;max-width:88vw}#toast.on{transform:translate(-50%,0)}
 canvas{display:block;width:100%;image-rendering:pixelated;background:var(--sky)}
-.hero{width:calc(100% + 28px);max-width:none;margin:calc(-12px - env(safe-area-inset-top)) -14px 14px;border-bottom:var(--b)}
+canvas.hero{height:200px}.hero{width:calc(100% + 28px);max-width:none;margin:calc(-12px - env(safe-area-inset-top)) -14px 14px;border-bottom:var(--b)}
 /* race */
 .rtop{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;background:var(--ink);color:#fff}
 .rtop .px{font-size:24px}
-#scene{height:34dvh;min-height:170px;object-fit:cover;border-bottom:var(--b)}
-#prof{height:66px;background:#fff;border-bottom:var(--b);image-rendering:auto}
+#view{position:relative;flex:none;height:35dvh;min-height:175px}#scene{height:100%}#cap{position:absolute;left:8px;bottom:8px;background:var(--ink);color:#fff;padding:3px 9px;font-size:14px}#cap:empty{display:none}
+#flash{position:absolute;left:50%;top:24%;transform:translate(-50%,-50%);background:var(--red);color:#fff;border:var(--b);padding:4px 14px;font:400 26px/1.1 "Jersey 15",Barlow,sans-serif;white-space:nowrap;opacity:0;pointer-events:none}#flash.on{animation:fl 1.7s}@keyframes fl{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}12%,75%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0}}
+#strip{flex:none;display:flex;align-items:center;justify-content:center;gap:4px;background:var(--ink);padding:6px 8px;min-height:56px}#strip:empty{display:none}#strip button{flex:0 1 auto;min-height:44px;background:#fff;border:3px solid #fff;padding:1px 8px;font-size:13px;line-height:1.2;white-space:nowrap}#strip button b{display:block;font-size:15px}#strip .you{background:var(--y);border-color:var(--y)}#strip .on{border-color:var(--red)}.gapt{color:#fff;font-weight:700;font-size:14px;white-space:nowrap}
+#prof{flex:none;height:92px;background:#fff;border-bottom:var(--b);image-rendering:auto}
 .rmid{flex:1;overflow-y:auto;padding:10px 14px;background:#fff}
 .rbot{padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:var(--y);border-top:var(--b)}
 .grp{display:grid;grid-template-columns:64px 34px minmax(0,1fr);gap:8px;padding:5px 0;border-top:2px solid var(--line);font-size:15px;align-items:baseline}.grp:first-child{border-top:0}.grp.me{background:#fff3b8;margin:0 -14px;padding-inline:14px}
@@ -60,6 +62,9 @@ canvas{display:block;width:100%;image-rendering:pixelated;background:var(--sky)}
 .big{font:400 34px/1 "Jersey 15",Barlow,sans-serif}
 input[type=text],textarea,select{width:100%;min-height:46px;border:2px solid var(--ink);background:#fff;padding:8px 10px;font-size:16px;border-radius:0}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-@media(max-height:620px){#scene{min-height:130px;height:26dvh}#prof{height:48px}}
+@media(max-height:620px){#view{min-height:140px;height:28dvh}#prof{height:64px}}
 .rc h2{margin-bottom:12px}.rc h3{margin:14px 0 6px}.rc h2+h3{margin-top:0}.rc ul{margin:0;padding-left:20px}.rc li{margin-bottom:5px}.up{color:var(--ok)}.dn{color:var(--red)}
 summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer;border-top:2px solid var(--line);margin-top:4px;text-decoration:underline}
+.asking .rmid{display:none}.asking #view{flex:1 1 0;height:auto;min-height:96px}.asking .rbot{flex:none;max-height:72dvh;overflow-y:auto}
+@media(max-width:400px){#strip{gap:3px;padding-inline:4px}#strip button{padding-inline:5px;font-size:12px}#strip button b{font-size:14px}.gapt{font-size:13px}}
+@media(max-height:680px){.asking #prof{display:none}.asking .opt{margin-top:7px;padding-block:5px;min-height:48px}.asking .rbot{padding-top:8px}.asking .rbot h2{font-size:25px}.asking .rbot p{font-size:15px;line-height:1.25}}
