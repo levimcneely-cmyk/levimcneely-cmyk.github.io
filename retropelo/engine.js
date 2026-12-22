@@ -16,12 +16,15 @@ const last=n=>{const s=surname(n);if(!G||!G.r.length)return s;const k=[G.cid,G.y
 let G=null;
 const setG=g=>{G=g};
 function mk(id,name,nat,age,a,tm){return{id,n:name,nat,age,a,pot:0,tm,fat:0,form:gs(1.1),yrs:ri(1,3),plan:{},w:0,pts:0,wins:0,hist:[]}}
-const potFor=(r,o)=>r.age<=20?Math.min(98,o+ri(4,10)):r.age<=23?Math.min(98,o+ri(2,6)):r.age<=25?o+ri(0,2):o;
+// Room to grow by age. Riders improve through 28, hold until 32, then decline. Growth is harder near the top.
+const GROW=28,ROOM=[[20,7,14],[22,5,11],[24,3,9],[26,1,6],[28,0,4]];
+const potFor=(r,o)=>{const x=ROOM.find(q=>r.age<=q[0]);return x?Math.min(98,Math.max(o,Math.round(o+ri(x[1],x[2])*Math.min(1,Math.max(.2,(101-o)/20))))):o};
+const yearly=age=>age<=GROW?.3:0,perRace=age=>age<=24?.07:age<=GROW?.05:0,fade=age=>age>=33?(age-32)*.4:0;
 const wage=r=>+(.12*Math.exp((ovr(r)-66)*.127)).toFixed(2);
 function value(r){const o=ovr(r),up=Math.max(0,r.pot-o);const v=.12*Math.exp((o+up*.55-66)*.127)*2.4*(r.age<24?1.15:r.age<30?1:r.age<33?.7:r.age<36?.4:.18);return Math.max(.05,+v.toFixed(2))}
 function fake(tm,age,lo,hi){const nat=pick(Object.keys(JR)),[f,l]=JR[nat].map((s,i)=>i?s.split(/ (?=[A-ZÀ-Ž])/):s.split(" "));let nm,k=0;do{nm=pick(f)+" "+pick(l)}while(G.r.some(r=>r.n===nm)&&k++<20);const t=pick("CCPPSKTR"),L=ri(lo,hi),a=ARC[t].map(d=>cl(Math.round(L+d+gs(2)),35,97));return Object.assign(mk(G.nid++,nm,nat,age,a,tm),{neo:1})}
 function newCareer(ti){
-  G={v:1,cid:Date.now(),yr:2027,ti,ev:0,wk:0,nid:1,r:[],cash:0,conf:60,race:null,news:[],offers:[],log:[],pal:[],ac:{lvl:1,j:[]},tp:TEAMS.map(()=>0),over:0,seas:[]};
+  G={v:1,gv:2,cid:Date.now(),yr:2027,ti,ev:0,wk:0,nid:1,r:[],cash:0,conf:60,race:null,news:[],offers:[],log:[],pal:[],ac:{lvl:1,j:[]},tp:TEAMS.map(()=>0),over:0,seas:[]};
   const add=(line,tm)=>{const[n,nat,age,x]=line.split(";");let a;if(/^[A-Z]\d\d$/.test(x)){const L=+x.slice(1),h=hash(n);a=ARC[x[0]].map((d,i)=>cl(L+d+(d?((h>>(i*3))%7)-3:0),32,99))}else a=x.split(" ").map(Number);const r=mk(G.nid++,n,nat,+age+1,a,tm);r.pot=potFor(r,ovr(r));r.w=wage(r);G.r.push(r)};
   TEAMS.forEach((t,i)=>{t[4].split("\n").forEach(l=>add(l,i));while(G.r.filter(r=>r.tm===i).length<15){const r=fake(i,ri(20,23),66,73);r.pot=potFor(r,ovr(r));r.w=wage(r);G.r.push(r)}});
   POOL.split("\n").forEach(l=>add(l,-1));
@@ -284,7 +287,7 @@ function endRace(res,rc){
   note(w.tm===my?`${w.n} wins ${race.n} for us!`:`${w.n} wins ${race.n}. Our best was ${R(sum.b[0]).n} in ${sum.b[1]}${ord(sum.b[1])}.`);
   G.race=null;G.ev++;G.done=sum;
   const nx=RACES[G.ev],wk=nx?nx.wk:0;G.r.forEach(r=>{r.fat*=Math.pow(.89,wk);r.form=cl(r.form*.6+gs(1.1),-3,3)});
-  G.ac.j.forEach(r=>grow(r,.16*(1+G.ac.lvl*.22)));mine().filter(r=>r.age<=24).forEach(r=>grow(r,.07));
+  G.ac.j.forEach(r=>grow(r,.16*(1+G.ac.lvl*.22)));mine().forEach(r=>{if(perRace(r.age))grow(r,perRace(r.age))});
   if(nx&&rnd()<.55)aiOffer();
 }
 const ord=n=>n%100>10&&n%100<14?"th":["th","st","nd","rd"][n%10]||"th";
@@ -312,9 +315,9 @@ function faSign(r,k){const o=faOffer(r,k);if(o.no||!G.fa.includes(r.id))return[0
   if(rnd()*100>=o.odds){G.faNo.push(r.id);return[0,`${r.n} turned you down and is signing elsewhere.`]}
   const from=r.tm;r.tm=G.ti;r.plan={};r.wm=RAISE[k]>1?RAISE[k]:0;r.w=o.w;r.yrs=dealYears(r)+1;G.cash=+(G.cash-o.fee).toFixed(2);G.faIn.push(r.id);note(`${r.n} signs from ${from<0?"a smaller team":TEAMS[from][1]} as a free agent.`);return[1,`${r.n} has signed.`]}
 const quitRisk=age=>age>=36?Math.min(1,(age-34)*.2):0;
-function outlook(r){let o=ovr(r),age=r.age;const left=Math.max(0,(RACES.length-G.ev)/RACES.length),y=[],peak=r.age<=25?Math.max(o,r.pot):o;
-  if(r.tm===G.ti&&age<=24&&!G.off)o+=Math.max(0,r.pot-o)*(1-Math.pow(.93,8*left));
-  for(let i=0;i<3;i++){age++;if(age<=25)o+=Math.max(0,r.pot-o)*.3;else if(age>=33)o-=Math.max(.35,(age-32)*.5);y.push(Math.round(o));if(age<=24)o+=Math.max(0,r.pot-o)*(1-Math.pow(.93,8))}
+function outlook(r){let o=ovr(r),age=r.age;const left=Math.max(0,(RACES.length-G.ev)/RACES.length),y=[],peak=r.age<=GROW?Math.max(o,r.pot):o;
+  if(r.tm===G.ti&&!G.off)o+=Math.max(0,r.pot-o)*(1-Math.pow(1-perRace(age),8*left));
+  for(let i=0;i<3;i++){age++;if(age<=GROW)o+=Math.max(0,r.pot-o)*yearly(age);else if(age>=33)o-=Math.max(.35,fade(age));y.push(Math.round(o));if(r.tm===G.ti||G.off)o+=Math.max(0,r.pot-o)*(1-Math.pow(1-perRace(age),8))}
   return{y,peak:Math.round(peak),quit:quitRisk(r.age+1),trend:y[2]-ovr(r)}}
 const acCost=()=>[2,3.5,5.5,8][G.ac.lvl-1];
 function promote(r){G.ac.j=G.ac.j.filter(x=>x!==r);r.tm=G.ti;r.w=Math.max(.06,wage(r));r.yrs=3;delete r.scout;G.r.push(r);note(`${r.n} (${r.age}) turns professional with us.`)}
@@ -327,7 +330,7 @@ function endSeason(){
 }
 function nextSeason(){
   const my=G.ti;G.yr++;const gone=[];
-  G.r=G.r.filter(r=>{r.age++;r.yrs--;if(r.age<=25)grow(r,.3);else if(r.age>=33)r.a=r.a.map((v,i)=>Math.round(v-Math.max(0,gs(.8)+(r.age-32)*.5)*(i===4||i===5?.5:1)));r.fat=0;r.form=gs(1.1);r.pts=0;r.plan={};r.w=+(wage(r)*(r.wm||1)).toFixed(2);if(rnd()<quitRisk(r.age)){gone.push(r);return false}return true});
+  G.r=G.r.filter(r=>{r.age++;r.yrs--;if(r.age<=GROW)grow(r,yearly(r.age));else if(r.age>=33)r.a=r.a.map((v,i)=>Math.round(v-Math.max(0,gs(.8)+fade(r.age))*(i===4||i===5?.5:1)));r.fat=0;r.form=gs(1.1);r.pts=0;r.plan={};r.w=+(wage(r)*(r.wm||1)).toFixed(2);if(rnd()<quitRisk(r.age)||r.tm!==G.ti&&r.age>=33&&ovr(r)<75&&rnd()<.4){gone.push(r);return false}return true});
   gone.filter(r=>r.tm===my||ovr(r)>=80).forEach(r=>note(`${r.n} retires at ${r.age}.`));
   G.r.filter(r=>r.tm===my&&r.yrs<=0).forEach(r=>{let t=ri(0,22);if(t===my)t=(t+1)%23;r.tm=t;r.yrs=2;note(`${r.n} leaves at the end of his contract.`)});
   // free agents we didn't sign move on or re-sign, and every rival contract is renewed
@@ -335,7 +338,7 @@ function nextSeason(){
   G.r.forEach(r=>{if(r.tm!==my&&r.yrs<=0)r.yrs=ri(1,3)});G.fa=G.faNo=G.faIn=null;
   // rival teams trade among themselves and bring in young riders
   for(let i=0;i<22;i++){const a=ri(0,22),b=ri(0,22);if(a===b||a===my||b===my)continue;const x=pick(G.r.filter(r=>r.tm===a)),y=G.r.filter(r=>r.tm===b).sort((p,q)=>Math.abs(value(p)-value(x))-Math.abs(value(q)-value(x)))[0];x.tm=b;y.tm=a;if(ovr(x)>=87)note(`${x.n} moves to ${TEAMS[b][1]}.`)}
-  TEAMS.forEach((_,t)=>{if(t===my)return;const n=()=>G.r.filter(r=>r.tm===t).length;let k=0;while(n()<15||k<1&&n()<21){const r=fake(t,ri(19,21),66,75);r.pot=cl(Math.round(80+gs(6)),72,97);r.w=wage(r);G.r.push(r);k++}while(n()>22){const w=G.r.filter(r=>r.tm===t).sort((a,b)=>value(a)-value(b))[0];w.tm=-1}});
+  TEAMS.forEach((_,t)=>{if(t===my)return;const n=()=>G.r.filter(r=>r.tm===t).length;let k=0;while(n()<16||k<2&&n()<21){const r=fake(t,ri(19,21),66,75);r.pot=cl(Math.round(80+gs(6)),72,97);r.w=wage(r);G.r.push(r);k++}while(n()>22){const w=G.r.filter(r=>r.tm===t).sort((a,b)=>value(a)-value(b))[0];w.tm=-1}});
   const fa=G.r.filter(r=>r.tm===-1).sort((a,b)=>value(b)-value(a));if(fa.length>45){const cut=new Set(fa.slice(45));G.r=G.r.filter(r=>!cut.has(r))}
   G.ac.j.forEach(r=>{r.age++;grow(r,.2)});G.ac.j=G.ac.j.filter(r=>{if(r.age>21){note(`${r.n} has outgrown the academy and leaves.`);return false}return true});for(let i=0;i<2+Math.ceil(G.ac.lvl/2)&&G.ac.j.length<8;i++)G.ac.j.push(junior());
   while(mine().length<12){const r=fake(my,ri(20,22),66,71);r.pot=potFor(r,ovr(r));r.w=wage(r);G.r.push(r)}
@@ -343,4 +346,6 @@ function nextSeason(){
 }
 // ---------- save format ----------
 function pack(){const p=r=>[r.id,r.n,r.nat,r.age,r.a,r.pot,r.tm,+r.fat.toFixed(1),+r.form.toFixed(1),r.yrs,r.plan,r.w,r.pts,r.wins,r.hist.slice(-6),r.neo||0,r.skip||0,r.scout||0,r.train||0,r.wm||0];return JSON.stringify({...G,r:G.r.map(p),ac:{lvl:G.ac.lvl,j:G.ac.j.map(p)}})}
-function unpack(s){const g=JSON.parse(s),u=x=>{const r={id:x[0],n:x[1],nat:x[2],age:x[3],a:x[4],pot:x[5],tm:x[6],fat:x[7],form:x[8],yrs:x[9],plan:x[10],w:x[11],pts:x[12],wins:x[13],hist:x[14]};if(x[15])r.neo=1;r.skip=x[16]||{};if(x[17])r.scout=x[17];if(x[18])r.train=x[18];if(x[19])r.wm=x[19];if(r.tm!==g.ti&&r.yrs<1)r.yrs=r.id%3+1;return r};g.r=g.r.map(u);g.ac.j=g.ac.j.map(u);return g}
+function unpack(s){const g=JSON.parse(s),u=x=>{const r={id:x[0],n:x[1],nat:x[2],age:x[3],a:x[4],pot:x[5],tm:x[6],fat:x[7],form:x[8],yrs:x[9],plan:x[10],w:x[11],pts:x[12],wins:x[13],hist:x[14]};if(x[15])r.neo=1;r.skip=x[16]||{};if(x[17])r.scout=x[17];if(x[18])r.train=x[18];if(x[19])r.wm=x[19];if(r.tm!==g.ti&&r.yrs<1)r.yrs=r.id%3+1;return r};g.r=g.r.map(u);g.ac.j=g.ac.j.map(u);
+  // careers from before growth ran to 28: give riders the room they should have had
+  if((g.gv||1)<2){g.gv=2;g.r.forEach(r=>{if(r.age<=GROW)r.pot=Math.max(r.pot,potFor(r,ovr(r)))})}return g}
