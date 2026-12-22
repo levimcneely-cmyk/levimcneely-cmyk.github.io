@@ -1,0 +1,236 @@
+// Race engine and season logic. No page code in here, so it can be tested on its own.
+if(typeof require!=="undefined"&&typeof TEAMS==="undefined")Object.assign(globalThis,require("./data.js"));
+const rnd=()=>Math.random(),gs=(s=1)=>s*(rnd()+rnd()+rnd()+rnd()-2)*1.73,ri=(a,b)=>a+Math.floor(rnd()*(b-a+1)),pick=a=>a[Math.floor(rnd()*a.length)],cl=(x,a,b)=>Math.max(a,Math.min(b,x));
+const A=["clm","hil","spr","tt","cob","rec"],AN=["Climb","Hills","Sprint","Time trial","Cobbles","Endurance"];
+const TYPES={C:"Climber",P:"Puncheur",S:"Sprinter",K:"Classics",T:"Time trialist",R:"Rouleur"};
+const ARC={C:[0,-3,-32,-6,-38,0],P:[-4,0,-6,-7,-14,-2],S:[-38,-12,0,-13,-6,-8],K:[-16,-1,-2,-2,0,-1],T:[-16,-6,-14,0,-6,-3],R:[-10,-2,-6,-1,-2,1]};
+const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h};
+const scores=a=>({C:.72*a[0]+.13*a[3]+.15*a[5],P:.74*a[1]+.13*a[0]+.13*a[2],S:.93*a[2]+.07*a[1],K:.66*a[4]+.2*a[1]+.14*a[2],T:.9*a[3]+.1*a[5]-2});
+function ovr(r){const s=Object.values(scores(r.a)).sort((x,y)=>y-x);return Math.round(s[0]*.93+s[1]*.07+.8)}
+function typ(r){const s=scores(r.a);return Object.keys(s).reduce((b,k)=>s[k]>s[b]?k:b,"C")}
+const last=n=>{const p=n.split(" ");let i=p.findIndex((w,j)=>j>0&&/^(van|de|del|di|den)$/i.test(w));return i>0?p.slice(i).join(" "):p.length>2&&/^[A-Z]\.$/.test(p[1])?p.slice(2).join(" "):p.length>2&&!/Halland|Koller|Strand|Lund|Harold|Pablo|Felipe|José|Manuel|Juan|Guillermo|Ramiro/.test(n)?p.slice(1).join(" "):p[p.length-1]};
+// ---------- career ----------
+let G=null;
+const setG=g=>{G=g};
+function mk(id,name,nat,age,a,tm){return{id,n:name,nat,age,a,pot:0,tm,fat:0,form:gs(1.1),yrs:ri(1,3),plan:{},w:0,pts:0,wins:0,hist:[]}}
+const potFor=(r,o)=>r.age<=20?Math.min(98,o+ri(4,10)):r.age<=23?Math.min(98,o+ri(2,6)):r.age<=25?o+ri(0,2):o;
+const wage=r=>+(.12*Math.exp((ovr(r)-66)*.127)).toFixed(2);
+function value(r){const o=ovr(r),up=Math.max(0,r.pot-o);const v=.12*Math.exp((o+up*.55-66)*.127)*2.4*(r.age<24?1.15:r.age<30?1:r.age<33?.7:r.age<36?.4:.18);return Math.max(.05,+v.toFixed(2))}
+function fake(tm,age,lo,hi){const nat=pick(Object.keys(JR)),[f,l]=JR[nat].map((s,i)=>i?s.split(/ (?=[A-ZÀ-Ž])/):s.split(" "));let nm,k=0;do{nm=pick(f)+" "+pick(l)}while(G.r.some(r=>r.n===nm)&&k++<20);const t=pick("CCPPSKTR"),L=ri(lo,hi),a=ARC[t].map(d=>cl(Math.round(L+d+gs(2)),35,97));return Object.assign(mk(G.nid++,nm,nat,age,a,tm),{neo:1})}
+function newCareer(ti){
+  G={v:1,cid:Date.now(),yr:2027,ti,ev:0,wk:0,nid:1,r:[],cash:0,conf:60,race:null,news:[],offers:[],log:[],pal:[],ac:{lvl:1,j:[]},tp:TEAMS.map(()=>0),over:0,seas:[]};
+  const add=(line,tm)=>{const[n,nat,age,x]=line.split(";");let a;if(/^[A-Z]\d\d$/.test(x)){const L=+x.slice(1),h=hash(n);a=ARC[x[0]].map((d,i)=>cl(L+d+(d?((h>>(i*3))%7)-3:0),32,99))}else a=x.split(" ").map(Number);const r=mk(G.nid++,n,nat,+age+1,a,tm);r.pot=potFor(r,ovr(r));r.w=wage(r);G.r.push(r)};
+  TEAMS.forEach((t,i)=>{t[4].split("\n").forEach(l=>add(l,i));while(G.r.filter(r=>r.tm===i).length<15){const r=fake(i,ri(20,23),66,73);r.pot=potFor(r,ovr(r));r.w=wage(r);G.r.push(r)}});
+  POOL.split("\n").forEach(l=>add(l,-1));
+  G.cash=+(4+bill(ti)*.12).toFixed(1);G.inc=+(bill(ti)*1.02+1).toFixed(1);
+  for(let i=0;i<5;i++)G.ac.j.push(junior());
+  aiPlans();G.r.filter(r=>r.tm===ti).forEach(r=>r.plan={});autoPlan();setGoals();
+  note(`Welcome to ${TEAMS[ti][1]}. Set your race plan, then head to Milan-San Remo.`);
+}
+function junior(){const r=fake(-2,ri(17,19),56,66);r.pot=cl(Math.round(76+gs(6.5)),66,97);if(rnd()<.06)r.pot=ri(90,97);r.scout=cl(r.pot+ri(-4,4),60,98);r.train=typ(r);return r}
+const mine=()=>G.r.filter(r=>r.tm===G.ti),R=id=>G.r.find(r=>r.id===id),bill=t=>+G.r.reduce((s,r)=>s+(r.tm===t?r.w:0),0).toFixed(2);
+const note=(t)=>{G.news.unshift({t,y:G.yr,e:G.ev});G.news.length=Math.min(G.news.length,30)};
+function suit(r,race){const a=r.a,s=scores(a);if(race.gt)return Math.max(s.C+.5,s.S*.975,s.P*.965,s.K*.92,s.T*.95);return race.suit==="k"?.68*a[4]+.2*a[1]+.12*a[2]:race.suit==="p"?.8*a[1]+.2*a[0]:race.suit==="c"?.5*a[1]+.5*a[0]:.62*a[1]+.38*a[2]}
+function aiPlans(){for(const r of G.r){r.skip={};if(ovr(r)>=80){const x=rnd();r.skip[x<.5?"giro":x<.88?"vuelta":"tour"]=1;if(r.age>32&&rnd()<.5)r.skip.vuelta=1}}}
+function lineup(t,race){return G.r.filter(r=>r.tm===t).map(r=>[r,suit(r,race)-r.fat*.2-(r.skip&&r.skip[race.id]?45:0)]).sort((a,b)=>b[1]-a[1]).slice(0,race.size).map(x=>x[0])}
+// planner: plan[raceId] = 1 ride, 2 lead
+function autoPlan(only){const m=mine();for(const race of RACES){if(only&&race.id!==only)continue;const load=r=>Object.keys(r.plan).reduce((s,k)=>s+(k===race.id?0:RACES.find(x=>x.id===k).gt?12:1.5),0);m.forEach(r=>delete r.plan[race.id]);const s=m.map(r=>[r,suit(r,race)-load(r)*.9]).sort((a,b)=>b[1]-a[1]).slice(0,race.size);s.forEach(([r],i)=>r.plan[race.id]=1);const L=s.map(x=>x[0]).sort((a,b)=>(race.gt?scores(b.a).C-scores(a.a).C:suit(b,race)-suit(a,race)))[0];if(L)L.plan[race.id]=2}}
+// how tired a rider will be when each planned race starts
+function forecast(r){let f=r.fat;const o={};for(let i=G.ev;i<RACES.length;i++){const c=RACES[i];if(i>G.ev)f*=Math.pow(.89,c.wk);o[c.id]=Math.round(f);if(r.plan[c.id]||(i===G.ev&&G.race&&G.race.ent.includes(r.id)))f=cl(f+(c.gt?(r.plan[c.id]===2?2.15:2.7)*(21-(i===G.ev&&G.race?G.race.st:0)):9)*(1.42-r.a[5]/140),0,100)}return o}
+const tired=f=>f<12?"Fresh":f<25?"Good":f<40?"Tired":"Exhausted";
+const planned=id=>mine().filter(r=>r.plan[id]);
+function setGoals(){const rank=TEAMS.map((_,i)=>[i,G.r.filter(r=>r.tm===i).map(ovr).sort((a,b)=>b-a).slice(0,8).reduce((a,b)=>a+b,0)]).sort((a,b)=>b[1]-a[1]).findIndex(x=>x[0]===G.ti)+1;G.rk0=rank;
+  G.goals=rank<=4?[["mon",1,"Win a Monument"],["gc3",1,"Put a rider on a Grand Tour podium"],["rank",5,"Finish top 5 in the team ranking"]]:rank<=13?[["st",2,"Win 2 Grand Tour stages"],["gc10",1,"Top 10 overall in a Grand Tour"],["rank",Math.max(6,rank-1),`Finish top ${Math.max(6,rank-1)} in the team ranking`]]:[["st",1,"Win a Grand Tour stage"],["m10",1,"Top 10 in a Monument"],["rank",Math.min(20,rank),`Finish top ${Math.min(20,rank)} in the team ranking`]];G.gp={mon:0,gc3:0,gc10:0,st:0,m10:0}}
+const ranking=()=>G.tp.map((p,i)=>({i,p})).sort((a,b)=>b.p-a.p),myRank=()=>ranking().findIndex(x=>x.i===G.ti)+1;
+const goalDone=g=>g[0]==="rank"?myRank()<=g[1]&&G.tp[G.ti]>0:G.gp[g[0]]>=g[1];
+// ---------- stages ----------
+function gtStages(id){return GT[id].split("|").map((s,i)=>{const m=s.match(/^(.*)>(.*) ([\d.]+) (\w)$/);return{i,from:m[1],to:m[2],km:+m[3],k:m[4],gt:id}})}
+const KN={f:"Flat",h:"Hilly",u:"Uphill finish",m:"Mountains",i:"Time trial",t:"Team time trial",x:"Monument"};
+const isKey=s=>"muit".includes(s.k);
+function segsOf(st){
+  if(st.segs)return st.segs.map(s=>({k:s[0],h:s[1],n:s[2]}));
+  let q=hash(st.from+st.to);const R0=()=>((q=(q*1103515245+12345)&0x7fffffff)>>8)/8388608;const S=Array.from({length:20},()=>({k:"flat",h:0,n:""}));const put=(i,k,h)=>S[i]={k,h,n:""};
+  if(st.k==="f"){put(4+Math.floor(R0()*4),"hill",.3);put(10+Math.floor(R0()*4),"hill",.35)}
+  if(st.k==="h"||st.k==="u"){for(const i of[3,6,9,12,14])if(R0()<.8)put(i,"hill",.5+R0()*.4);put(16,"hill",.9+R0()*.3);if(st.k==="h")put(R0()<.5?17:18,"hill",.9+R0()*.35);else{put(18,"climb",1);put(19,"climb",1.1);S[19].n=st.to}}
+  if(st.k==="m"){const c=[3,8+Math.floor(R0()*2),12+Math.floor(R0()*2)];c.forEach((i,j)=>{put(i,"climb",.8+R0()*.4);put(i+1,"climb",.9+R0()*.4);put(i+2,"desc",0)});for(const i of[17,18,19]){put(i,"climb",1.25+R0()*.3);S[i].n=st.to}}
+  return S}
+const finOf=st=>st.k==="m"?"climb":st.k==="u"?"hill":"flat";
+const BASE={flat:a=>.5*a[3]+.3*a[5]+.2*a[4],desc:a=>.5*a[3]+.5*a[5],hill:a=>.76*a[1]+.24*a[0],climb:a=>.92*a[0]+.08*a[5],cob:a=>.8*a[4]+.2*a[3]};
+const fmt=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s/60)%60,x=String(s%60).padStart(2,"0");return h?`${h}:${String(m).padStart(2,"0")}:${x}`:`${m}:${x}`};
+const START={flat:190,hill:235,climb:330,desc:135,cob:215};
+// ---------- road race. Yields {seg} for each part and {ask} when the manager has a call to make ----------
+function*road(st,entries,o){
+  const segs=segsOf(st),N=20,my=o.my,gt=st.gt,lateSel=(()=>{let i=N-1;while(i>0&&!segs[i].h)i--;return i})();
+  const P=entries.map(e=>({r:e.r,tm:e.r.tm,adj:e.r.form*.8+gs(1.5)-e.r.fat*.17+(e.boost||0)-(o.rest&&o.rest.includes(e.r.id)?6:0),rest:o.rest&&o.rest.includes(e.r.id)?1:0,t:0,e:100,brk:0,lead:e.lead,gc:e.gc||0,att:0,save:0,work:0,sc:0,kom:0}));
+  const pw=(x,k)=>BASE[k](x.r.a)+x.adj-(100-x.e)*.12;
+  const M=P.filter(x=>x.tm===my),fin=finOf(st);
+  const finS=x=>{const a=x.r.a;return(fin==="flat"?a[2]:fin==="hill"?.6*a[1]+.4*a[2]:.85*a[0]+.15*a[1])+x.adj-(100-x.e)*.05};
+  const dayS=x=>{const a=x.r.a;if(gt)return st.k==="f"?a[2]:st.k==="h"?.5*a[1]+.35*a[2]+.15*a[0]:st.k==="u"?.6*a[1]+.4*a[0]:a[0];return suit(x.r,o.race)};
+  const L=M.find(x=>x.r.id===o.leader)||[...M].sort((a,b)=>dayS(b)-dayS(a))[0];
+  const best=[...M].sort((a,b)=>dayS(b)+b.adj*.5-dayS(a)-a.adj*.5)[0];
+  const boss=M.find(x=>x.r.id===o.gcLeader);const nm=x=>last(x.r.n);let log=[];const say=t=>log.push(t);
+  const helpers=(n,g)=>M.filter(x=>x!==L&&x!==best&&x!==boss&&!x.brk&&!x.rest&&(g==null||Math.abs(x.t-g)<8)).sort((a,b)=>b.e-a.e).slice(0,n);
+  let resid=st.k==="f"?ri(-130,-10):st.k==="x"?ri(-190,-20):st.k==="h"||st.k==="u"?ri(-150,260):ri(-170,420),maxGap=st.k==="f"?ri(130,230):ri(220,560),pace=0,shield=0,brkOn=0,caught=0,event=rnd()<.45?ri(4,13):-1;
+  const goBreak=(xs)=>{const c=P.filter(x=>x.tm!==my&&!x.lead&&(!gt||x.gc>(st.i>4?300:0)||st.i<2)).map(x=>[x,x.r.a[1]*.35+x.r.a[3]*.25+(st.k==="m"?x.r.a[0]*.6:0)+gs(9)-(st.k==="f"&&x.r.a[2]>84?30:0)]).sort((a,b)=>b[1]-a[1]);const n=ri(3,st.k==="f"?5:8);const used={};const br=[];for(const[x]of c){if(br.length>=n)break;if((used[x.tm]||0)>0)continue;used[x.tm]=1;br.push(x)}xs.forEach(x=>br.push(x));br.forEach(x=>{x.brk=1;x.t-=20});brkOn=1;if(gt){const g=Math.min(...br.map(x=>x.gc));if(g<240&&st.i>4){resid-=160;maxGap=Math.min(maxGap,130)}}say(`${br.length} riders go clear: ${br.slice(0,3).map(nm).join(", ")}${br.length>3?" and others":""}.`);return br};
+  const front=()=>Math.min(...P.map(x=>x.t)),bun=()=>{const m={};P.forEach(x=>{if(!x.brk)m[x.t]=(m[x.t]||0)+1});const ks=Object.keys(m).map(Number).sort((a,b)=>a-b);let b=ks[0];for(const k of ks)if(k<b+240&&m[k]>m[b]*1.6&&!segs.slice(12).some(s=>0))b=k;return b};
+  const snap=(i)=>{const f=front(),g={};P.forEach(x=>{const k=Math.round(x.t-f);(g[k]=g[k]||[]).push(x)});const gr=Object.keys(g).map(Number).sort((a,b)=>a-b).map(k=>({gap:k,n:g[k].length,tms:g[k].map(x=>x.tm),mine:g[k].filter(x=>x.tm===my).map(x=>x.r.id),top:[...g[k]].sort((a,b)=>dayS(b)-dayS(a)).slice(0,4).map(nm),brk:g[k].every(x=>x.brk)}));const l=log;log=[];return{i,k:segs[i]?segs[i].k:"flat",name:segs[i]?segs[i].n:"",gr,lead:{id:L.r.id,e:Math.round(L.e),gap:Math.round(L.t-f)},best:{id:best.r.id,e:Math.round(best.e),gap:Math.round(best.t-f)},my:M.map(x=>({id:x.r.id,e:Math.round(x.e),gap:Math.round(x.t-f),brk:x.brk})),log:l}};
+  const settle=()=>{const s=[...P].sort((a,b)=>a.t-b.t);let g=s[0].t;for(const x of s){if(x.t-g<=6)x.t=g;else g=x.t}const b=bun();P.forEach(x=>{if(x.brk&&x.t>=b-1){x.brk=0;x.t=Math.max(x.t,b)}});if(brkOn&&!caught&&!P.some(x=>x.brk)){caught=1;say("The break is caught.")}};
+  const ask=(t,x,opts,def)=>({ask:{t,x,opts,def}});
+  let asked={};
+  for(let i=0;i<N;i++){
+    const s=segs[i],p=i/(N-1);
+    // --- calls ---
+    if(i===1){const c=M.filter(x=>x!==L&&x!==best&&x!==boss).sort((a,b)=>(b.r.a[1]*.5+b.r.a[3]*.2+(st.k==="m"?b.r.a[0]*.6:0)+b.adj-b.rest*60-(ovr(b.r)>=90?15:0))-(a.r.a[1]*.5+a.r.a[3]*.2+(st.k==="m"?a.r.a[0]*.6:0)+a.adj-a.rest*60-(ovr(a.r)>=90?15:0))).slice(0,2);
+      const v=yield ask("The break is going",`A move is forming at the front. Do you want someone in it?`,[[`Send ${nm(c[0])}`,"A shot at the win, and rivals have to chase"],[`Send ${nm(c[0])} and ${nm(c[1])}`,"More firepower, less help for your leader"],["Let them go","Everyone stays fresh around your leader"]],st.k==="f"?2:0);goBreak(v===0?[c[0]]:v===1?c:[])}
+    const f0=front(),b0=bun(),gap=b0-f0,brk=P.filter(x=>x.brk),myB=brk.filter(x=>x.tm===my);
+    if(i===event){const sel=rnd();
+      if(sel<.4&&s.k==="flat"&&!L.brk){const h=helpers(3,L.t);const v=yield ask("Crosswinds","The road turns into an open plain and the wind is up. The bunch could split.",[["Go to the front and push","Costs three helpers a lot, could drop rivals"],[`Shelter ${nm(L)} near the front`,"Costs one helper, mostly safe"],["Stay where you are","Free, but risky"]],1);const push=v===0;if(push)h.forEach(x=>x.e-=14);if(v===1&&h[0])h[0].e-=8;const ch=push?.8:.4;if(rnd()<ch){let n=0;P.forEach(x=>{if(x.brk||Math.abs(x.t-L.t)>8&&x.tm===my)return;const safe=x.tm===my?(push?.95:x===L?(v===1?.9:.55):.55):x.lead?.68:.42;if(rnd()>safe){x.t+=ri(22,45);n++}});say(`Echelons! ${n} riders are caught behind.`)}else say("The wind drops. No splits.")}
+      else if(!L.brk){const h=helpers(3,L.t),v=yield ask(`${nm(L)} has a puncture`,"The team car is there, but the bunch is not waiting.",[["Three helpers drop back","Fast return, tired helpers"],["One helper waits","A slower chase back on"],[`${nm(L)} chases alone`,"Helpers stay fresh, your leader pays"]],0);if(v===0){h.forEach(x=>x.e-=9);L.e-=2;L.t+=rnd()<.85?0:20}else if(v===1){if(h[0])h[0].e-=12;L.e-=6;L.t+=rnd()<.6?0:25}else{L.e-=12;L.t+=rnd()<.4?0:40}say(L.t>b0+5?`${nm(L)} is still ${Math.round(L.t-b0)} seconds behind the bunch.`:`${nm(L)} is back in the bunch.`)}}
+    if(i===9&&brk.length&&!asked.mid){asked.mid=1;
+      if(myB.length){const x=myB[0];const v=yield ask(`${nm(x)} is in the break`,`${brk.length} riders lead by ${fmt(gap)}. How hard should he work?`,[["Drive the break","Best chance of staying away, burns energy"],["Share the work","Balanced"],["Sit on","Saves legs, but the gap will suffer"]],1);if(v===0){resid+=45;x.e-=9}if(v===2){resid-=30;x.e+=7}}
+      else{const v=yield ask("Do we chase?",`${brk.length} riders lead by ${fmt(gap)}. None of them are yours.`,[["Put two on the front","Brings the break back, tires two helpers"],["Let other teams work","Free, but no guarantee"],["Ride hard with four","Almost certain catch, nobody left for the finish"]],st.k==="f"||st.k==="x"?0:1);if(v===0){resid-=60;helpers(2,L.t).forEach(x=>x.e-=15)}if(v===2){resid-=140;helpers(4,L.t).forEach(x=>x.e-=22)}}}
+    if(!asked.pos&&i>=13&&s.h>=.7&&!L.brk&&L.t<b0+20){asked.pos=1;const h=helpers(3,L.t),where=s.n||(s.k==="cob"?"the cobbles":"the climb");
+      const v=yield ask(`${where.replace(/^the/,"The")} is coming`,`${nm(L)} has ${Math.round(L.e)}% energy. ${h.length} helpers are with him.`,[["Set a hard pace","Thins the group, helpers are finished after"],[`Lead ${nm(L)} in at the front`,"Saves his energy for later"],["Stay hidden","Let others do the damage"]],1);if(v===0){pace=4;h.forEach(x=>x.e-=26)}if(v===1){shield=4;h.slice(0,2).forEach(x=>x.e-=14)}}
+    const lateSelective=s.h>=.7&&i>=lateSel-2&&i<=lateSel;
+    let myAtt=0,follow=0;
+    if(lateSelective&&!asked["l"+i]&&(i===lateSel||i===lateSel-2||!segs[lateSel-2].h)){asked["l"+i]=1;const A1=myB.length&&gap>25?myB[0]:(L.t<=b0+25?L:null);
+      if(A1){const g=P.filter(x=>Math.abs(x.t-A1.t)<7),riv=g.filter(x=>x!==A1&&x.tm!==my).sort((a,b)=>pw(b,s.k)-pw(a,s.k)),better=riv.filter(x=>pw(x,s.k)>pw(A1,s.k)).length,look=better===0?"looks like the strongest here":better<3?`looks strong, only ${riv.slice(0,better).map(nm).join(" and ")} seem${better>1?"":"s"} better`:better<9?"is hanging in there":"is suffering";
+        const v=yield ask(i===lateSel?"Last chance to split it":"The race is on",`${nm(A1)} ${look}. ${Math.round(A1.e)}% energy, ${g.length} in the group.`,[["Attack now","Big gap if he has the legs, trouble if not"],[`Follow ${riv[0]?nm(riv[0]):"the wheels"}`,"Goes with the best rival move"],["Ride his own pace","Steady effort, avoids blowing up"]],better<3?0:better<8?1:2);if(v===0)myAtt=A1;if(v===1)follow=A1;if(v===2)A1.save=1}
+      else if(!asked.drop){asked.drop=1;const h=helpers(3,L.t),v=yield ask(`${nm(L)} is dropped`,`He is ${fmt(L.t-f0)} behind the front with ${Math.round(L.e)}% energy.`,[["Everyone waits for him","Limits the damage"],["Leave him to ride tempo","He saves something for another day"]],gt?0:1);if(v===0){L.t-=cl((L.t-b0)*.35,0,40);h.forEach(x=>x.e-=12)}}}
+    // --- racing ---
+    const groups={};P.forEach(x=>{(groups[x.t]=groups[x.t]||[]).push(x)});const keys=Object.keys(groups).map(Number).sort((a,b)=>a-b);let bunchD=0,brkD=null;const upd=[];
+    for(const k of keys){const g=groups[k];
+      if(s.h){const ps=g.map(x=>pw(x,s.k)).sort((a,b)=>b-a);const isB=g.every(x=>x.brk);const slack=isB?6:(1-p)**1.15*30+(i>=lateSel-2?2.2:5)-(g.some(x=>x===L)?pace:0);const top=ps[Math.min(ps.length-1,ps.length>8?3:ps.length>3?1:0)];const Lg=Math.min(top,96)-Math.max(0,slack);const c=s.h*1.55;
+        // attacks
+        const at=[];if(i>=lateSel-2&&p>.65&&g.length>1){g.forEach(x=>{if(x.tm!==my&&pw(x,s.k)>=ps[Math.min(4,ps.length-1)]&&x.e>30&&rnd()<(i===lateSel?.42:.24))at.push(x)})}if(myAtt&&myAtt.t===k)at.push(myAtt);
+        let mv=null;if(at.length){at.sort((a,b)=>pw(b,s.k)-pw(a,s.k));mv=at.find(x=>x===myAtt)||at[0];at.length=Math.min(at.length,3);if(!at.includes(mv))at.push(mv);at.forEach(x=>{x.att=4.5;x.e-=5});if(k-f0<120)say(`${nm(mv)} attacks${s.n?" on "+s.n:""}!`)}
+        const amax=at.length?Math.max(...at.map(x=>pw(x,s.k)+4.5)):0;
+        g.forEach(x=>{let q=pw(x,s.k)+(x.save?1.2:0)+(shield&&x===L?1.2:0),v;if(x.att){v=Math.max(Math.min(q+x.att,99),Math.min(q,Lg));if(q+x.att<Lg)x.e-=7;x.att=0}else if(at.length&&(x===follow||x.tm!==my&&x.lead&&rnd()<.45)&&q>=amax-(x===follow?6.5:5)){v=Math.max(Lg,Math.min(amax-.3,q+4));x.e-=4}else v=Math.min(q,Lg);x.save=0;
+          x.d=START[s.k]+cl((88-v)*c,-30,80);x.e-=s.h*2.3*(1.35-x.r.a[5]/200)*(shield&&x===L?.6:1)*(x.brk?1.25:1)*(x.lead?.9:1)});
+      }else{const n=g.length,iB=g.some(x=>x.brk),tt=g.map(x=>pw(x,"flat")).sort((a,b)=>b-a).slice(0,4).reduce((a,b,_,z)=>a+b/z.length,0),v=70+Math.min(12,3.2*Math.log(n))+(tt-78)*.3+(iB?4:0);g.forEach(x=>{x.d=START[s.k]+(84-v)*(s.k==="desc"?.55:1.15);x.e-=(n<12?1.7:.75)*(x.brk?1.3:1)*(1.35-x.r.a[5]/200)})}
+    }
+    // bunch controls the break on easier roads
+    if(brkOn&&!caught&&brk.length&&!s.h&&i>1){const bt=Math.min(...brk.map(x=>x.t+x.d)),q=(i+1)/N,des=q<.35?maxGap*q/.35:maxGap*(1-(q-.35)/.65)+resid*(q-.35)/.65,want=cl(des,-20,600),now=b0+(P.find(x=>!x.brk&&x.t===b0)||P[0]).d-bt,ch=cl((want-now)*.7,-75,75);P.forEach(x=>{if(!x.brk&&x.t<=b0+1)x.d+=ch})}
+    P.forEach(x=>x.t+=x.d);
+    if(!s.h&&p<.8){const b=bun();P.forEach(x=>{if(!x.brk&&x.t>b&&x.t-b<150)x.t=b+(x.t-b)*.55})}
+    else if(!s.h){const b=bun();P.forEach(x=>{if(x.t>b&&x.t-b<14)x.t=b})}
+    P.forEach(x=>{x.t=Math.round(x.t);x.e=cl(x.e,3,100)});
+    if(s.h>=.7){[...P].sort((a,b)=>a.t-b.t||finS(b)-finS(a)).slice(0,4).forEach((x,j)=>x.kom+=Math.round([10,6,3,1][j]*s.h))}
+    if(pace)pace--;if(shield)shield--;settle();
+    if(!gt&&rnd()<.05||gt&&rnd()<.03){const x=pick(P);if(x.t<=bun()+20){x.t+=ri(20,90);x.e-=8;say(`${nm(x)} crashes, but gets back up.`)}}
+    yield{seg:snap(i)};
+  }
+  // --- finish ---
+  const f=front(),fg=P.filter(x=>x.t===f),me=fg.filter(x=>x.tm===my).sort((a,b)=>finS(b)-finS(a))[0];let bonus={},sure={};
+  if(me&&fg.length>1){const h=M.filter(x=>x!==me&&x.t===f&&x.e>12).sort((a,b)=>b.r.a[2]-a.r.a[2]),top=fg.filter(x=>x!==me).sort((a,b)=>finS(b)-finS(a));
+    const v=yield ask("Final kilometer",`${nm(me)} is in a group of ${fg.length} with ${top.slice(0,2).map(nm).join(" and ")}.`,[[h.length>1&&fin==="flat"?`Full lead-out, ${h.length} helpers`:"Sit on the best wheel","The reliable choice"],["Launch early","Surprise them, or get swallowed"],["Wait until the last moment","Wins big or gets boxed in"]],0);
+    if(v===0)bonus[me.r.id]=Math.min(4,h.length)*(fin==="flat"?.65:.25)+.3;if(v===1)bonus[me.r.id]=rnd()<.4?6:-6;if(v===2)bonus[me.r.id]=rnd()<.52?4.5:-4.5}
+  P.forEach(x=>{const own=P.filter(y=>y.tm===x.tm&&y!==x&&y.t===x.t).length;x.sc=finS(x)+gs(fin==="climb"?2:2.9)+(x.tm===my?bonus[x.r.id]||0:x.lead||x.r.a[2]>85?Math.min(3,own)*.8:0)-(x!==best&&x!==L&&x!==me&&x.tm===my||0?2:0)});
+  const ord=[...P].sort((a,b)=>a.t-b.t||b.sc-a.sc);let g0=-1,j=0;const base=ord[0].t;ord.forEach(x=>{if(x.t!==g0){g0=x.t;j=0}x.ft=x.t+(fin==="climb"?Math.min(24,Math.round(j*1.3)):fin==="hill"?Math.min(8,Math.round(j*.4)):0);j++});
+  let mx=0;ord.forEach(x=>{mx=x.ft=Math.max(mx,x.ft)});
+  const real=st.km*(st.k==="m"?97:st.k==="f"?80:87);
+  return ord.map((x,i)=>({id:x.r.id,tm:x.tm,gap:x.ft-base,time:real+x.ft-base,e:x.e,kom:x.kom}));
+}
+// ---------- time trials ----------
+function*tt(st,entries,o){
+  const my=o.my,team=st.k==="t",M=entries.filter(e=>e.r.tm===my),pwt=e=>.88*e.r.a[3]+.06*e.r.a[5]+.06*e.r.a[0]+e.r.form*.7-e.r.fat*.13;
+  const E=entries.map(e=>({e,p:pwt(e)+gs(1.6)})),me=M.find(e=>e.r.id===o.leader)||[...M].sort((a,b)=>pwt(b)-pwt(a))[0],star=[...M].sort((a,b)=>pwt(b)-pwt(a))[0],A1=team?me:(o.gcLeader&&M.find(e=>e.r.id===o.gcLeader))||star;
+  let adj=0,en=100;const pace=p=>st.km*(66+(99-p)*(team?.3:.36)),nm=e=>last(e.r.n);
+  const val=()=>team?null:E.find(x=>x.e===A1).p;
+  const teamP=t=>E.filter(x=>x.e.r.tm===t).map(x=>x.p).sort((a,b)=>b-a).slice(0,5).reduce((a,b)=>a+b/5,0);
+  const bestP=team?Math.max(...TEAMS.map((_,t)=>t===my?0:teamP(t))):Math.max(...E.filter(x=>x.e!==A1).map(x=>x.p));
+  for(let c=0;c<3;c++){
+    const cur=(team?teamP(my):val())+adj,diff=(pace(cur)-pace(bestP))*c/3;
+    const v=yield{ask:{t:c===0?(team?"Team time trial":`${nm(A1)} rolls down the ramp`):c===1?"First time check":"Second time check",x:(c?`${diff<0?`Fastest so far by ${Math.abs(diff).toFixed(0)} seconds`:`${diff.toFixed(0)} seconds down on the best time`}. `:"")+`${en}% energy left.`,opts:[["Go hard",c===2?"Empty the tank":"Gains time now, may crack later"],["Steady effort","Even pacing"],["Hold back",c===2?"Safe finish":"Saves energy for the end"]],def:c===2?0:1}};
+    if(v===0){en-=c===2?34:42;adj+=1.1}else if(v===1)en-=31;else{en-=20;adj-=.8}
+    if(en<0){adj-=2.6;en=0}
+    for(let q=0;q<4;q++)yield{seg:{i:c*4+q,k:"flat",tt:1,name:"",gr:[{gap:0,n:team?8:1,tms:Array(team?8:1).fill(my),mine:[A1.r.id],top:[nm(A1)]}],lead:{id:A1.r.id,e:cl(en,3,100),gap:0},best:{id:A1.r.id,e:en,gap:0},my:[{id:A1.r.id,e:cl(en,3,100),gap:0}],diff:(pace((team?teamP(my):val())+adj)-pace(bestP))*(c*4+q+1)/12,log:[]}};
+  }
+  if(en>25)adj-=.5;
+  const out=E.map(x=>{const p=team?teamP(x.e.r.tm)+(x.e.r.tm===my?adj:0):x.p+(x.e===A1?adj:0);return{id:x.e.r.id,tm:x.e.r.tm,time:Math.round(pace(p)+(team&&x.p<p-9?25:0)),e:55,kom:0,s:p+x.p/100}}).sort((a,b)=>a.time-b.time||b.s-a.s);
+  const b=out[0].time;out.forEach(x=>x.gap=x.time-b);return out;
+}
+// ---------- running a race inside the career ----------
+function startRace(){
+  const race=RACES[G.ev],ent=[];
+  TEAMS.forEach((_,t)=>{if(t!==G.ti)lineup(t,race).forEach(r=>ent.push(r.id))});
+  let m=planned(race.id);if(m.length<race.size){const more=mine().filter(r=>!m.includes(r)).sort((a,b)=>suit(b,race)-b.fat*.2-suit(a,race)+a.fat*.2).slice(0,race.size-m.length);more.forEach(r=>r.plan[race.id]=1);m=m.concat(more)}m=m.slice(0,race.size);
+  if(!m.some(r=>r.plan[race.id]===2)){const b=[...m].sort((a,b)=>race.gt?scores(b.a).C-scores(a.a).C:suit(b,race)-suit(a,race))[0];if(b)b.plan[race.id]=2}
+  m.forEach(r=>ent.push(r.id));
+  G.race={id:race.id,ent,st:0,gc:{},pt:{},km:{},out:[],last:null,res:[],team0:TEAMS.map((_,t)=>{const l=ent.map(R).filter(r=>r.tm===t);return race.gt?l.sort((a,b)=>scores(b.a).C-scores(a.a).C)[0].id:l.sort((a,b)=>suit(b,race)-suit(a,race))[0].id})};
+  const L=m.find(r=>r.plan[race.id]===2);G.race.team0[G.ti]=L.id;ent.forEach(i=>{G.race.gc[i]=0;G.race.pt[i]=0;G.race.km[i]=0});
+}
+const curStage=()=>{const race=RACES[G.ev];return race.gt?gtStages(race.id)[G.race.st]:{i:0,from:race.n,to:"",km:race.km,k:"x",segs:race.segs}};
+function entries(st){const g=G.race,race=RACES[G.ev],alive=g.ent.filter(i=>!g.out.includes(i)),mn=Math.min(...alive.map(i=>g.gc[i]));
+  const nl=mine().filter(r=>Object.values(r.plan).includes(2)).length;
+  return alive.map(id=>{const r=R(id),ld=g.team0[r.tm]===id;let stageLead=ld;if(race.gt&&!ld){const best=alive.map(R).filter(x=>x.tm===r.tm);const sc=x=>st.k==="f"?x.a[2]:st.k==="h"?.5*x.a[1]+.35*x.a[2]+.15*x.a[0]:0;if((st.k==="f"||st.k==="h")&&best.every(x=>sc(x)<=sc(r)))stageLead=true}
+    const lc=r.tm===G.ti?Object.values(r.plan).filter(x=>x===2).length:2;return{r,lead:stageLead,gc:g.gc[id]-mn,boost:ld?(r.tm===G.ti?2.4/Math.sqrt(Math.max(1,lc)):1.7):0}})}
+function stageGen(st,leader){const race=RACES[G.ev],o={my:G.ti,leader:leader||G.race.team0[G.ti],race,gcLeader:G.race.team0[G.ti],rest:G.race.rest||[]};return("it".includes(st.k)?tt:road)(st,entries(st),o)}
+function quick(gen){let r=gen.next();while(!r.done)r=gen.next(r.value.ask?r.value.ask.def:undefined);return r.value}
+const PM=[800,640,520,440,360,280,240,200,160,135],PG=[1300,1040,880,720,580,460,380,340,300,260],PS=[210,150,110,90,70],PJ=[25,20,16,13,11,9,7,5,3,1];
+const effort=e=>cl(1.9-e/65,.5,1.75);
+const award=(id,p)=>{const r=R(id);r.pts+=p;G.tp[r.tm]+=p};
+function finishStage(st,res){
+  const g=G.race,race=RACES[G.ev],my=G.ti,N=res.length;let prize=0;
+  res.forEach((x,i)=>{const r=R(x.id),h=race.gt?(st.k==="m"?3.9:"it".includes(st.k)?2:3):11;r.fat=cl(r.fat+h*(1.42-r.a[5]/140)*effort(x.e)*(g.rest&&g.rest.includes(x.id)?.45:1),0,100);
+    if(race.gt){g.gc[x.id]+=x.time-("it".includes(st.k)?0:[10,6,4][i]||0);g.pt[x.id]+=st.k==="t"?0:(PJ[i]||0)*(st.k==="f"?2:st.k==="h"?1.5:1);g.km[x.id]+=x.kom;if(st.k!=="t"&&i<5)award(x.id,PS[i]);else if(st.k==="t"&&i<40)award(x.id,i<8?25:5)}else if(i<10)award(x.id,PM[i])});
+  const w=R(res[0].id),mb=res.findIndex(x=>x.tm===my),mr=R(res[mb].id);
+  if(race.gt){w.wins++;if(w.tm===my&&st.k!=="t"){G.gp.st++;prize+=.12;w.hist.push(`${G.yr} ${race.s} stage ${g.st+1}`)}else if(w.tm===my){G.gp.st++;prize+=.12}
+    g.res.push({i:g.st,w:st.k==="t"?-1-w.tm:w.id,b:mr.id,p:mb+1});
+    const drop=res.filter(()=>rnd()<.0035).map(x=>x.id);drop.forEach(id=>{const r=R(id);if(r.tm===my&&rnd()<.5)return;g.out.push(id);if(r.tm===my||ovr(r)>88)note(`${r.n} has left the ${race.s} after a crash.`)});
+  }
+  g.last={st:g.st,k:st.k,from:st.from,to:st.to,top:res.slice(0,10).map(x=>[x.id,x.gap]),mine:res.map((x,i)=>[x.id,x.gap,i+1]).filter(x=>R(x[0]).tm===my).slice(0,8)};
+  g.rest=[];G.cash=+(G.cash+prize).toFixed(2);
+  if(race.gt){g.st++;if(g.st>=21)endRace()}else endRace(res);
+}
+function gcTable(){const g=G.race;const a=g.ent.filter(i=>!g.out.includes(i)).sort((x,y)=>g.gc[x]-g.gc[y]);const b=g.gc[a[0]];return a.map(i=>[i,g.gc[i]-b])}
+function jerseys(){const g=G.race,a=g.ent.filter(i=>!g.out.includes(i)),gc=gcTable(),mx=o=>a.reduce((b,i)=>o[i]>o[b]?i:b,a[0]);return{gc:gc[0][0],pt:mx(g.pt),km:mx(g.km),yg:(gc.find(x=>R(x[0]).age<=25)||gc[0])[0]}}
+function endRace(res){
+  const g=G.race,race=RACES[G.ev],my=G.ti;let prize=0,sum={id:race.id,y:G.yr};
+  if(race.gt){const t=gcTable(),mul=race.id==="tour"?1:.85,j=jerseys();t.slice(0,10).forEach((x,i)=>award(x[0],Math.round(PG[i]*mul)));award(j.pt,Math.round(210*mul));award(j.km,Math.round(210*mul));award(j.yg,Math.round(100*mul));const b=t.findIndex(x=>R(x[0]).tm===my);sum.top=t.slice(0,10);sum.b=[t[b][0],b+1];sum.j=j;if(b<3){G.gp.gc3++;prize+=[2.5,1.4,.8][b]}if(b<10){G.gp.gc10++;prize+=.3}for(const k of["pt","km","yg"])if(R(j[k]).tm===my)prize+=.25;sum.sw=G.race.res.filter(x=>x.w>=0?R(x.w).tm===my:-1-x.w===my).length}
+  else{const b=res.findIndex(x=>x.tm===my);sum.top=res.slice(0,10).map(x=>[x.id,x.gap]);sum.b=[res[b].id,b+1];if(b===0){G.gp.mon++;prize+=1.1}if(b<10){G.gp.m10++;prize+=.2}}
+  const w=R(sum.top[0][0]);w.wins++;w.hist.push(`${G.yr} ${race.n}`);G.pal.push({y:G.yr,id:race.id,w:w.n,t:TEAMS[w.tm][1],me:w.tm===my?1:0});
+  sum.prize=+prize.toFixed(1);const exp=G.rk0<=4?3:G.rk0<=13?9:16;G.conf=cl(G.conf+cl((exp-sum.b[1])*(sum.b[1]<exp?1.1:.35),-7,12)+(sum.sw||0)*1.5,0,100);
+  G.cash=+(G.cash+prize+G.inc/8-bill(my)/8).toFixed(2);G.log.push(sum);
+  note(w.tm===my?`${w.n} wins ${race.n} for us!`:`${w.n} wins ${race.n}. Our best was ${R(sum.b[0]).n} in ${sum.b[1]}${ord(sum.b[1])}.`);
+  G.race=null;G.ev++;G.done=sum;
+  const nx=RACES[G.ev],wk=nx?nx.wk:0;G.r.forEach(r=>{r.fat*=Math.pow(.89,wk);r.form=cl(r.form*.6+gs(1.1),-3,3)});
+  G.ac.j.forEach(r=>grow(r,.16*(1+G.ac.lvl*.22)));mine().filter(r=>r.age<=24).forEach(r=>grow(r,.07));
+  if(nx&&rnd()<.55)aiOffer();
+}
+const ord=n=>n%100>10&&n%100<14?"th":["th","st","nd","rd"][n%10]||"th";
+function grow(r,k){const o=ovr(r);if(o>=r.pot)return;const t=ARC[r.train||typ(r)],n=(r.pot-o)*k*(.6+rnd()*.8);r.a=r.a.map((v,i)=>Math.min(99,+(v+n*(t[i]>=-2?1.1:t[i]>=-8?.7:.3)).toFixed(1)))}
+// ---------- market ----------
+function price(r){if(r.tm===-1)return+(value(r)*.8).toFixed(2);const t=G.r.filter(x=>x.tm===r.tm).sort((a,b)=>value(b)-value(a)).indexOf(r);return+(value(r)*(t<2?1.5:t<5?1.25:1.08)).toFixed(2)}
+function judge(r,cash,give){const g=give?value(give)*.9:0,p=price(r);if(G.race)return[0,"The transfer window is closed during a race."];if(cash>G.cash+1e-9)return[0,"You don't have that much cash."];const nb=bill(G.ti)-(give?give.w:0)+r.w;if(nb>G.inc*1.12+Math.max(0,G.cash-cash)*.5)return[0,`Your sponsors won't cover his €${r.w.toFixed(1)}M wage.`];if(!give&&mine().length>=26)return[0,"Your squad is full at 26 riders."];const x=(cash+g)/p;return x>=1?[1,"They would accept this."]:[0,x>.85?"Close. They want a little more.":x>.6?"Not enough yet.":"They laughed at this one."]}
+function deal(r,cash,give){const[ok,m]=judge(r,cash,give);if(!ok)return[0,m];const from=r.tm;G.cash=+(G.cash-cash).toFixed(2);r.tm=G.ti;r.plan={};r.yrs=ri(2,3);if(give){give.tm=from;give.plan={};give.skip={}}note(`${r.n} joins from ${from<0?"a smaller team":TEAMS[from][1]}${give?`, ${give.n} goes the other way`:""}.`);return[1,"Done"]}
+function aiOffer(){const m=mine();if(m.length<14)return;const r=pick([...m].sort((a,b)=>value(b)-value(a)).slice(0,10)),t=pick(TEAMS.map((_,i)=>i).filter(i=>i!==G.ti));G.offers=[{id:r.id,t,c:+(value(r)*(1+rnd()*.5)).toFixed(1)}]}
+function acceptOffer(o){const r=R(o.id);r.tm=o.t;r.plan={};G.cash=+(G.cash+o.c).toFixed(2);G.offers=[];note(`${r.n} sold to ${TEAMS[o.t][1]} for €${o.c}M.`)}
+const release=r=>{r.tm=-1;r.plan={};G.cash=+(G.cash-r.w*.4).toFixed(2);note(`${r.n} released.`)};
+const renewCost=r=>+(wage(r)*.35).toFixed(2);
+function renew(r){G.cash=+(G.cash-renewCost(r)).toFixed(2);r.w=wage(r);r.yrs=r.age>33?1:3}
+const acCost=()=>[2,3.5,5.5,8][G.ac.lvl-1];
+function promote(r){G.ac.j=G.ac.j.filter(x=>x!==r);r.tm=G.ti;r.w=Math.max(.06,wage(r));r.yrs=3;delete r.scout;G.r.push(r);note(`${r.n} (${r.age}) turns professional with us.`)}
+// ---------- season change ----------
+function endSeason(){
+  const rk=myRank(),done=G.goals.filter(goalDone).length;G.conf=cl(G.conf+(done-1.5)*14,0,100);const bon=+(done*.8+Math.max(0,(12-rk)*.12)).toFixed(1);
+  G.seas.push({y:G.yr,rk,pts:G.tp[G.ti],done,bon,top:ranking().slice(0,5).map(x=>[x.i,x.p]),best:[...G.r].filter(r=>r.tm>=0).sort((a,b)=>b.pts-a.pts).slice(0,5).map(r=>[r.n,r.tm,r.pts])});
+  G.cash=+(G.cash+bon).toFixed(2);G.inc=+(G.inc*(1+cl((G.rk0-rk)*.012+(done-1)*.02,-.08,.14))+.4).toFixed(1);G.off=1;
+  if(G.conf<=8)G.over=1;
+}
+function nextSeason(){
+  const my=G.ti;G.yr++;const gone=[];
+  G.r=G.r.filter(r=>{r.age++;r.yrs--;if(r.age<=25)grow(r,.3);else if(r.age>=33)r.a=r.a.map((v,i)=>Math.round(v-Math.max(0,gs(.8)+(r.age-32)*.5)*(i===4||i===5?.5:1)));r.fat=0;r.form=gs(1.1);r.pts=0;r.plan={};r.w=wage(r);if(r.age>=36&&rnd()<(r.age-34)*.2){gone.push(r);return false}return true});
+  gone.filter(r=>r.tm===my||ovr(r)>=80).forEach(r=>note(`${r.n} retires at ${r.age}.`));
+  G.r.filter(r=>r.tm===my&&r.yrs<=0).forEach(r=>{let t=ri(0,22);if(t===my)t=(t+1)%23;r.tm=t;r.yrs=2;note(`${r.n} leaves at the end of his contract.`)});
+  // rival teams trade among themselves and bring in young riders
+  for(let i=0;i<22;i++){const a=ri(0,22),b=ri(0,22);if(a===b||a===my||b===my)continue;const x=pick(G.r.filter(r=>r.tm===a)),y=G.r.filter(r=>r.tm===b).sort((p,q)=>Math.abs(value(p)-value(x))-Math.abs(value(q)-value(x)))[0];x.tm=b;y.tm=a;if(ovr(x)>=87)note(`${x.n} moves to ${TEAMS[b][1]}.`)}
+  TEAMS.forEach((_,t)=>{if(t===my)return;const n=()=>G.r.filter(r=>r.tm===t).length;let k=0;while(n()<15||k<1&&n()<21){const r=fake(t,ri(19,21),66,75);r.pot=cl(Math.round(80+gs(6)),72,97);r.w=wage(r);G.r.push(r);k++}while(n()>22){const w=G.r.filter(r=>r.tm===t).sort((a,b)=>value(a)-value(b))[0];w.tm=-1}});
+  const fa=G.r.filter(r=>r.tm===-1).sort((a,b)=>value(b)-value(a));if(fa.length>45){const cut=new Set(fa.slice(45));G.r=G.r.filter(r=>!cut.has(r))}
+  G.ac.j.forEach(r=>{r.age++;grow(r,.2)});G.ac.j=G.ac.j.filter(r=>{if(r.age>21){note(`${r.n} has outgrown the academy and leaves.`);return false}return true});for(let i=0;i<2+Math.ceil(G.ac.lvl/2)&&G.ac.j.length<8;i++)G.ac.j.push(junior());
+  while(mine().length<12){const r=fake(my,ri(20,22),66,71);r.pot=potFor(r,ovr(r));r.w=wage(r);G.r.push(r)}
+  G.ev=0;G.off=0;G.tp=TEAMS.map(()=>0);G.log=[];G.offers=[];aiPlans();autoPlan();setGoals();note(`The ${G.yr} season begins.`);
+}
+// ---------- save format ----------
+function pack(){const p=r=>[r.id,r.n,r.nat,r.age,r.a,r.pot,r.tm,+r.fat.toFixed(1),+r.form.toFixed(1),r.yrs,r.plan,r.w,r.pts,r.wins,r.hist.slice(-6),r.neo||0,r.skip||0,r.scout||0,r.train||0];return JSON.stringify({...G,r:G.r.map(p),ac:{lvl:G.ac.lvl,j:G.ac.j.map(p)}})}
+function unpack(s){const g=JSON.parse(s),u=x=>{const r={id:x[0],n:x[1],nat:x[2],age:x[3],a:x[4],pot:x[5],tm:x[6],fat:x[7],form:x[8],yrs:x[9],plan:x[10],w:x[11],pts:x[12],wins:x[13],hist:x[14]};if(x[15])r.neo=1;r.skip=x[16]||{};if(x[17])r.scout=x[17];if(x[18])r.train=x[18];return r};g.r=g.r.map(u);g.ac.j=g.ac.j.map(u);return g}
